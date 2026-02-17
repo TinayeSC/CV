@@ -1,114 +1,305 @@
+/* ============================================
+   GENERAL STYLES
+   ============================================ */
 
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-/* Add a black background color to the top navigation */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  line-height: 1.6;
+  color: #333;
+  background-color: #fff;
+}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+
 .topnav {
-	background-color:  rgb(30, 30, 30);
-	font-family: Times New Roman;
-	overflow: hidden;
-	size: 200px;
-  }
-  
-  /* Style the links inside the navigation bar */
-  .topnav a {
-	float: left;
-	color: white;
-	text-align: center;
-	padding: 18px 18px;
-	text-decoration: none;
-	font-size: 17px;
-  }
-  
-  /* Change the color of links on hover */
-  .topnav a:hover {
-	color: black;
-	background-color:white;
-  }
-
-  
-
-
-
-.row{
-	color: white;
-	font-family: Times New Roman;
-	background-color: black;
-	padding: 16px;
-	padding-bottom: 20px;
-	display:flex;
-	flex-wrap: wrap;
-	font-size: large;
+  background-color: rgb(30, 30, 30);
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-body .row .col-md-4 img#ofMe{
-	border-radius: 50%;
-	-webkit-filter: grayscale(50%);
-	filter: grayscale(50%);
+.topnav a, .topnav button {
+  float: left;
+  color: white;
+  text-align: center;
+  padding: 16px 18px;
+  text-decoration: none;
+  font-size: 16px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
 }
+
+.topnav a:hover, .topnav button:hover {
+  color: black;
+  background-color: white;
+}
+
+/* ============================================
+   ROWS & SECTIONS
+   ============================================ */
+
+.row {
+  color: white;
+  background-color: black;
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.col-md-9, .col-md-3, .col-md-4, .col-md-6, .col-md-10, .col-md-12 {
+  padding: 12px;
+}
+
+.col-md-9 { width: 75%; }
+.col-md-10 { width: 83.333%; }
+.col-md-6 { width: 50%; }
+.col-md-4 { width: 33.333%; }
+.col-md-3 { width: 25%; }
+.col-md-12 { width: 100%; }
+
+/* ============================================
+   IMAGES
+   ============================================ */
+
+img#ofMe {
+  border-radius: 50%;
+  filter: grayscale(70%);
+  transition: all 0.3s ease;
+}
+
+img#ofMe:hover {
+  filter: grayscale(30%);
+}
+
+.w-100 {
+  width: 100%;
+  height: auto;
+}
+
+.shadow-1-strong {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.rounded {
+  border-radius: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 1.5rem;
+}
+
+.mb-lg-0 {
+  margin-bottom: 0;
+}
+
+/* ============================================
+   LINKS & TEXT
+   ============================================ */
 
 a {
-	color:white;
-	text-decoration: none;
-
+  color: white;
+  text-decoration: none;
+  transition: opacity 0.3s ease;
 }
 
-a h2{
-	color:white;
-	text-decoration: none;
+.row a {
+  color: white;
+}
 
+a:hover {
+  opacity: 0.85;
+}
+
+a h2 {
+  color: white;
+  text-decoration: none;
 }
 
 a h2:hover {
-	opacity:80%;
-	text-decoration: none;
-
+  opacity: 0.85;
 }
 
-a:hover{
-	opacity:80%;
-	
+h1, h2, h3, h4, h5, h6 {
+  margin: 1rem 0 0.8rem 0;
+  line-height: 1.3;
 }
 
-table,th,td{
-	padding-left: 5px;
-
+h2 {
+  font-size: 1.8rem;
 }
 
-table.row, th{
-	padding-top: 2px;
+h3 {
+  font-size: 1.3rem;
 }
 
-
-
-		
-
-	
-.row a{
-	color:white;
-	text-decoration: none;
+h4 {
+  font-size: 1.1rem;
 }
 
-
-
-
-
-
-
-
-.row th,tr,td{
-	padding: 20px;
-	padding-right:80px;
-
+p {
+  margin-bottom: 1rem;
+  line-height: 1.8;
 }
 
-.btn-warning{
-	background-color: black;
-	color: white;
-	border: none;
+/* ============================================
+   TABLES
+   ============================================ */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  table-layout: fixed;
 }
 
-.btn-warning:hover{
-	background-color: white;
-	color:black;
-	border:none;
+table th,
+table td {
+  padding: 16px;
+  text-align: left;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+table th:nth-child(3),
+table td:nth-child(3) {
+  white-space: nowrap;
+}
+
+table th:first-child,
+table td:first-child {
+  width: 15%;
+}
+
+table th:nth-child(2),
+table td:nth-child(2) {
+  width: 15%;
+}
+
+table th {
+  font-weight: 600;
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ============================================
+   BUTTONS & FORMS
+   ============================================ */
+
+.btn {
+  display: inline-block;
+  padding: 10px 16px;
+  margin: 4px;
+  background-color: rgb(50, 50, 50);
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+}
+
+.btn:hover {
+  background-color: white;
+  color: black;
+}
+
+.btn-warning {
+  background-color: rgb(100, 100, 100);
+  color: white;
+  border: none;
+}
+
+.btn-warning:hover {
+  background-color: white;
+  color: black;
+}
+
+input[type="email"],
+input[type="text"],
+textarea {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+input[type="email"]:focus,
+input[type="text"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: #666;
+  box-shadow: 0 0 5px rgba(100, 100, 100, 0.3);
+}
+
+button[type="submit"] {
+  padding: 10px 20px;
+  background-color: rgb(100, 100, 100);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+button[type="submit"]:hover {
+  background-color: white;
+  color: black;
+}
+
+/* ============================================
+   COLLAPSE
+   ============================================ */
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .col-md-9, .col-md-10 { width: 100%; }
+  .col-md-6 { width: 100%; }
+  .col-md-4 { width: 100%; }
+  .col-md-3 { width: 100%; }
+  
+  .row {
+    padding: 16px;
+  }
+  
+  table th,
+  table td {
+    padding: 12px 8px;
+    font-size: 0.9rem;
+  }
+  
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.3rem; }
+  h3 { font-size: 1.1rem; }
 }
 
