@@ -286,11 +286,14 @@ button[type="submit"]:hover {
    ============================================ */
 
 @media (max-width: 768px) {
-  /* Layout */
-  .col-md-9, .col-md-10 { width: 100%; }
-  .col-md-6 { width: 100%; }
-  .col-md-4 { width: 100%; }
-  .col-md-3 { width: 0%; }
+  /* Layout - Full width on mobile */
+  .col-md-9, .col-md-10 { width: 100% !important; }
+  .col-md-6 { width: 100% !important; }
+  .col-md-4 { width: 100% !important; }
+  .col-md-3 { 
+    width: 100% !important;
+    display: block !important;
+  }
   
   /* Navigation */
   .topnav {
@@ -300,16 +303,42 @@ button[type="submit"]:hover {
   
   .topnav a, .topnav button {
     float: none;
-    padding: 12px 14px;
-    font-size: 14px;
+    padding: 12px 10px;
+    font-size: 13px;
     flex: 1;
-    min-width: 80px;
+    min-width: 70px;
     text-align: center;
   }
   
   /* Sections & Spacing */
   .row {
     padding: 20px;
+    flex-direction: column;
+  }
+  
+  /* Hero Section */
+  .col-md-9[style*="background-image"] {
+    height: 350px !important;
+    width: 100% !important;
+  }
+  
+  /* Sidebar Links - Full width and stacked */
+  .col-md-3[style*="background-color: rgb(30, 30, 30)"] {
+    padding: 20px !important;
+    width: 100% !important;
+    background-color: rgb(30, 30, 30) !important;
+  }
+  
+  .col-md-3[style*="background-color: rgb(30, 30, 30)"] img {
+    width: 100px;
+    height: auto;
+  }
+  
+  .col-md-3[style*="background-color: rgb(30, 30, 30)"] p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
   
   /* About Section */
@@ -329,16 +358,7 @@ button[type="submit"]:hover {
     overflow-wrap: break-word;
   }
   
-  /* Hero Section */
-  .col-md-9[style*="background-image"] {
-    height: 400px !important;
-  }
-  
-  .col-md-3[style*="background-color"] {
-    padding: 20px 12px;
-  }
-  
-  /* Tables - Convert to card layout on mobile */
+  /* Tables - Complete card layout on mobile */
   table {
     display: block;
     width: 100%;
@@ -357,7 +377,7 @@ button[type="submit"]:hover {
   
   table tr {
     display: block;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 6px;
     padding: 15px;
@@ -367,31 +387,43 @@ button[type="submit"]:hover {
   table th,
   table td {
     display: block;
-    width: 100%;
-    padding: 12px 0;
+    width: 100% !important;
+    padding: 8px 0 !important;
     text-align: left;
-    border: none;
-    border-bottom: none;
-    border-top: none;
+    border: none !important;
     word-wrap: break-word;
     overflow-wrap: break-word;
-    white-space: normal;
+    white-space: normal !important;
   }
   
+  /* Reset column widths for mobile */
+  table th:first-child,
+  table td:first-child {
+    width: 100% !important;
+  }
+  
+  table th:nth-child(2),
+  table td:nth-child(2) {
+    width: 100% !important;
+  }
+  
+  table th:nth-child(3),
+  table td:nth-child(3) {
+    width: 100% !important;
+    white-space: normal !important;
+  }
+  
+  /* First cell styling (titles) */
   table td:first-child {
     font-weight: bold;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     margin-bottom: 10px;
-    padding-top: 0;
-  }
-  
-  table td:nth-child(2) {
-    padding-bottom: 0;
+    padding-top: 0 !important;
   }
   
   /* Typography */
-  h1 { font-size: 1.5rem; }
-  h2 { font-size: 1.2rem; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.15rem; }
   h3 { font-size: 1rem; }
   h4 { font-size: 0.95rem; }
   
