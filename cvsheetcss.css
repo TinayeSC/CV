@@ -30,20 +30,23 @@ body {
   top: 0;
   z-index: 1000;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-wrap: wrap;
 }
 
 .topnav a, .topnav button {
-  float: left;
   color: white;
   text-align: center;
-  padding: 16px 18px;
+  padding: 14px 16px;
   text-decoration: none;
-  font-size: 16px;
+  font-size: 15px;
   border: none;
   background: none;
   cursor: pointer;
   transition: all 0.3s ease;
   font-family: inherit;
+  flex: 1;
+  min-width: 80px;
 }
 
 .topnav a:hover, .topnav button:hover {
@@ -283,23 +286,107 @@ button[type="submit"]:hover {
    ============================================ */
 
 @media (max-width: 768px) {
+  /* Layout */
   .col-md-9, .col-md-10 { width: 100%; }
   .col-md-6 { width: 100%; }
   .col-md-4 { width: 100%; }
-  .col-md-3 { width: 100%; }
+  .col-md-3 { width: 0%; }
   
+  /* Navigation */
+  .topnav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  
+  .topnav a, .topnav button {
+    float: none;
+    padding: 12px 14px;
+    font-size: 14px;
+    flex: 1;
+    min-width: 80px;
+    text-align: center;
+  }
+  
+  /* Sections & Spacing */
   .row {
-    padding: 16px;
+    padding: 20px;
+  }
+  
+  /* About Section */
+  .row[style*="background-color: rgb(79, 79, 79)"] {
+    padding: 20px;
+  }
+  
+  .row[style*="background-color: rgb(79, 79, 79)"] h3 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+  }
+  
+  .row[style*="background-color: rgb(79, 79, 79)"] p {
+    font-size: 1rem;
+    line-height: 1.8;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  
+  /* Hero Section */
+  .col-md-9[style*="background-image"] {
+    height: 400px !important;
+  }
+  
+  .col-md-3[style*="background-color"] {
+    padding: 20px 12px;
+  }
+  
+  /* Tables */
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
   
   table th,
   table td {
-    padding: 12px 8px;
-    font-size: 0.9rem;
+    padding: 10px 8px;
+    font-size: 0.85rem;
   }
   
+  table th {
+    font-size: 0.8rem;
+  }
+  
+  /* Typography */
   h1 { font-size: 1.5rem; }
-  h2 { font-size: 1.3rem; }
-  h3 { font-size: 1.1rem; }
+  h2 { font-size: 1.2rem; }
+  h3 { font-size: 1rem; }
+  h4 { font-size: 0.95rem; }
+  
+  p, li, a {
+    font-size: 0.95rem;
+  }
+  
+  /* Forms */
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  input[type="email"],
+  input[type="text"],
+  button[type="submit"] {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  
+  /* Images in projects */
+  [style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+    max-width: 100% !important;
+  }
+  
+  /* Book containers */
+  .gr_grid_container {
+    justify-content: center !important;
+  }
 }
 
