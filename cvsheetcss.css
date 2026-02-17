@@ -338,21 +338,55 @@ button[type="submit"]:hover {
     padding: 20px 12px;
   }
   
-  /* Tables */
+  /* Tables - Convert to card layout on mobile */
   table {
     display: block;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0 0 0;
+    table-layout: auto;
+  }
+  
+  table thead {
+    display: none;
+  }
+  
+  table tbody {
+    display: block;
+  }
+  
+  table tr {
+    display: block;
+    margin-bottom: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 15px;
+    background-color: rgba(0, 0, 0, 0.3);
   }
   
   table th,
   table td {
-    padding: 10px 8px;
-    font-size: 0.85rem;
+    display: block;
+    width: 100%;
+    padding: 12px 0;
+    text-align: left;
+    border: none;
+    border-bottom: none;
+    border-top: none;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
   }
   
-  table th {
-    font-size: 0.8rem;
+  table td:first-child {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    padding-top: 0;
+  }
+  
+  table td:nth-child(2) {
+    padding-bottom: 0;
   }
   
   /* Typography */
@@ -378,10 +412,16 @@ button[type="submit"]:hover {
     margin-bottom: 10px;
   }
   
-  /* Images in projects */
+  /* Images in projects - Full width on mobile */
   [style*="grid-template-columns"] {
     grid-template-columns: 1fr !important;
     max-width: 100% !important;
+  }
+  
+  /* Images display full width */
+  img {
+    max-width: 100%;
+    height: auto;
   }
   
   /* Book containers */
