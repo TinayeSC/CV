@@ -11,9 +11,13 @@
   </head>
 
 <body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="spotlight" aria-hidden="true"></div>
+
   <nav class="topnav">
     <a href="#welcome">Home</a>
     <a href="#About">About</a>
+    <a href="#Working">Building</a>
     <a href="#Education">Education</a>
     <a href="#Events">Events</a>
     <a href="#Projects">Projects</a>
@@ -24,6 +28,7 @@
 
   <!-- HERO -->
   <header id="welcome" class="hero">
+    <div class="aurora" aria-hidden="true"></div>
     <div class="hero-inner">
       <div class="hero-text reveal">
         <span class="eyebrow">Tinaye Samuel Chibanda <span class="dot">·</span> Harare → Bristol</span>
@@ -34,7 +39,7 @@
           <li><span>now</span> Final-year CS, University of Bristol</li>
           <li><span>building</span> He(a)rd <span class="muted">— ETH Oxford '26</span></li>
           <li><span>interning</span> MedicRecall Ltd</li>
-          <li><span>studying</span> AI · Image Processing · ML · Comp. Neuroscience · HPC</li>
+          <li><span>graduated</span> AI · Image Processing · ML · Comp. Neuroscience · HPC</li>
         </ul>
 
         <div class="hero-links">
@@ -50,6 +55,16 @@
     </div>
   </header>
 
+  <!-- HIGHLIGHTS -->
+  <div class="stats reveal" aria-label="Highlights">
+    <div class="stats-inner">
+      <div class="stat"><div class="num" data-target="3">0</div><span class="label">Hackathon wins</span></div>
+      <div class="stat"><div class="num" data-prefix="$" data-target="10" data-suffix="K">$0K</div><span class="label">Prize funding won</span></div>
+      <div class="stat"><div class="num" data-target="259">0</div><span class="label">Bootcamp cohort · 1st place</span></div>
+      <div class="stat"><div class="num" data-target="9">0</div><span class="label">Languages coded in</span></div>
+    </div>
+  </div>
+
   <!-- ABOUT -->
   <section id="About" class="about">
     <div class="container about-inner reveal">
@@ -57,6 +72,194 @@
       <p style="margin-top: 24px;">I grew up in Zimbabwe, which provided me with many life lessons and a valuable perspective on the privileges I have been afforded. After a few years of adjusting to life in a new country, I am currently in my third and final year of Computer Science at the University of Bristol. I am confident in my ability to navigate a workplace and learn new topics quickly. My final year modules include Artificial Intelligence, Image Processing & Computer Vision, Machine Learning, Computational Neuroscience and High Performance Computing.</p>
     </div>
   </section>
+
+  <!-- WHAT I'M WORKING ON -->
+  <section id="Working">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>What I'm Working On</h2>
+        <p>These are several projects that I am working on at the moment. I generally like to approach my personal projects in two different ways: the first being projects that I seek to gain/refine skills throughout development and the second being projects where the concept is more important than the implementation where I use the assistance of AI agents during development. 
+            </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card work-card reveal" data-progress="80">
+          <div class="work-head">
+            <h3>FirstTouch</h3>
+            <span class="lang-tag">JavaScript · In-browser ML</span>
+          </div>
+          <p>Counts football juggles through phone or laptop cameras — using in-browser image detection and of bounce physics (the coefficient of restitution) to detect valid touches. Currently detects around 80% of touches on computer browser but the FPS is too slow for mobiles.</p>
+          <div class="demo" data-demo="https://firsttouch.pages.dev/physik/">
+            <button class="demo-play" type="button" aria-label="Load the live FirstTouch demo">
+              <span class="demo-ico">▶</span>
+              <span>Load live demo</span>
+              <span class="demo-note">runs a live ML model — best on desktop</span>
+            </button>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Live · improving mobile speed</span><span class="pct">80%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://firsttouch.pages.dev/physik/" target="_blank">Open live site ↗</a>
+          </div>
+        </article>
+
+        <article class="card work-card reveal" data-progress="60">
+          <div class="work-head">
+            <h3>Videobook</h3>
+            <span class="lang-tag">Python</span>
+          </div>
+          <p>Inspired by the scene in <i>Dune: Part One</i> where Paul watches an immersive "videobook" of Arrakis — the idea is to bring books to life as multimedia experiences that blend synced audio, text and imagery (end goal is to generated  as well as search for images). In Herodotus' <i>Histories</i>  he details rather fantastic sites which I feel would be fasinating to bring to life with generated images/video.</p>
+          <div class="demo" data-demo="videobook-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the Videobook demo">
+              <span class="demo-ico">▶</span>
+              <span>Play the Herodotus demo</span>
+              <span class="demo-note">synced narration + illustrations · press play once it loads</span>
+            </button>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Working prototype</span><span class="pct">40%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="videobook-demo/index.html" target="_blank">Open demo ↗</a>
+          </div>
+        </article>
+
+        <article class="card work-card reveal" data-progress="75">
+          <div class="work-head">
+            <h3>Quill</h3>
+            <span class="lang-tag">TypeScript · React</span>
+          </div>
+          <p>A restaurant booking system — set to become the real booking page for <b>Feather</b>, a restaurant in Bristol. Below is exactly what customers see; behind the scenes the restaurant gets an admin dashboard with analytics and reports, a reservations calendar, a waitlist, table &amp; floor-plan management, and automated customer emails.</p>
+          <div class="embed-frame">
+            <iframe id="feather-booking" src="https://feather-ptlh.onrender.com/embed" title="Book a table at Feather" loading="lazy" style="width:100%;border:0;min-height:520px;"></iframe>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Going live · Feather, Bristol</span><span class="pct">75%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://feather-ptlh.onrender.com/embed" target="_blank">Open booking page ↗</a>
+          </div>
+        </article>
+
+        <article class="card work-card reveal" data-progress="25">
+          <div class="work-head">
+            <h3>Tailor-AI</h3>
+            <span class="lang-tag">Python</span>
+          </div>
+          <p>An AI that watches fashion across social media and spots trends as they emerge — the fits, patterns and colours catching on — then helps sketch the next design. Aimed at being an AI driven design suite for fashion. </p>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Early prototype</span><span class="pct">15%</span></div>
+          </div>
+        </article>
+
+        <article class="card work-card reveal" data-progress="10">
+          <div class="work-head">
+            <h3>Make Me Wise</h3>
+            <span class="lang-tag">In design</span>
+          </div>
+          <p>A reading companion built around the works of the philosopher Byung-Chul Han — make your way through his bibliography, save the quotes that stick, and turn unfamiliar words and concepts into flashcards and intuitive knowledge graphs that aid in understanding.</p>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Planning</span><span class="pct">10%</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+ <!-- PROJECTS -->
+  <section id="Projects">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Academic Projects</h2>
+      </div>
+
+      <div class="grid">
+        <article class="card reveal">
+          <h3>Neurosymbolic Language Models (Final Year Project)</h3>
+          <p>This project was my ambitous take on combining a symbolic approach with the LLM architecture. This idea excited me so much that I 
+            scrapped my original dissertation with only 4 months left to complete it. Sadly, this resulted in an unrefined project but with serious 
+            future potential. I followed Sebastien Raska's Build an LLM (From Scratch) and iteratively began to design a symbolic component that would 
+            constrain the language model with a grammar during the pretraining phase. I got hands on experience with Inductive Logic Programming when 
+            trying to get a compatible grammar over next token selection. I also got to design my own domain specific tokeniser 
+            to try make the induction task less noisy and more useful as a constraint for my model. Lastly, I got further HPC experience with Isambard 3 and 
+            using Google Collab GPUs for my training regimes. Read more here from <a 
+            href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_its-already-been-a-week-since-the-school-ugcPost-7452409270433845248-ZZDT/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" 
+            target="_blank">poster day</a>.
+          </p>
+          <div >
+            <img src="Photos/Architecture_Diagram.png" alt="LLMArchitectureDiagram" style= "width: 100%; max-width: 1200px; height: auto;">
+          </div>
+          <div class="img-row">
+            <img src="Photos/DissLossCurves.png" alt="DissLossCurves" >
+            <img src="Photos/Mayoniser.png" alt="DSTokeniser" >
+            <img src="Photos/Probes.png" alt="Probes" >
+          </div>
+        </article>
+
+      <div class="grid">
+        <article class="card reveal">
+          <h3>Dartboard Detector</h3>
+          <p>This project was a part of the <b>Image Processing and Computer Vision</b> unit. We had to create a program that could <b>detect a dartboard</b>, using our own hand implementations of <b>convolution</b> for filtering images, finding their gradients, and phase information. Alongside bounding boxes obtained through <b>Viola Jones Cascade</b> model, my program used this information through implementing, again by hand, <b>Hough transforms</b>. I decided to only use a <b>Circle hough transform</b> which worked well in most cases to find a bounding box that enclosed most of the dartboard. I decided to do an extension where I relaxed the paramaters of the cascade model, generating more candidate boxes. I then ran the hough circle transform only within and partially around these candidate boxes which severely reduced runtime and increased the accuracy of my program. As a final step, the circle with the most votes was then used to resize and adjust the size and position of the candidate box. This resulted in a program with a significantly higher <b>True Positive rate</b>, a very low false positive rate, a faster runtime, and much much better <b>IoU score</b>. I was very proud of this project but I sadly got graded down for poorly writing a last minute report- but I still got 64% for this part of the coursework.</p>
+          <div class="img-row">
+            <img src="Photos/detected_dart9.jpg" alt="Dartboard detection result">
+            <img src="Photos/Combination_dart9.jpg" alt="Dartboard combination visualization">
+            <img src="Photos/HoughSpace_dart9.jpg" alt="Hough space visualization">
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <h3>Multi-Agent Grid World</h3>
+          <p>This project was part of my <b>Artificial Intelligence</b> course which took a unique and unconventional approach to AI that I agree with philosophically. We learnt about AI that is closer to <b>GOFAI</b> rather than modern heavily data-driven AI. For the coursework we had to implement by hand <b>Breadth First Search</b> and <b>A* Search</b> algorithms to solve complex <b>grid path finding</b> problems on a static grid. For the final part of the coursework, we had a <b>multi-agent maze</b> to solve. My final solution maximised agent exploration, in unexplored regions, classifying vital intersections as leading to dead ends to steer all other agents away from them. Once a singular agent found the path to the goal, all agents would pause, and move in parallel to the goal. This project felt like a rabbit hole that I happily would've spent a lot longer going down, I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report here for a deeper analysis</a>.</p>
+          <div class="img-row two">
+            <img src="Photos/identity.gif" alt="Multi-agent grid world simulation">
+            <img src="Photos/maze.gif" alt="Maze solving visualization">
+          </div>
+        </article>
+
+        <div class="grid grid-2" style="grid-column: 1 / -1;">
+          <article class="card reveal">
+            <h3>Medic Recall (NHS)</h3>
+            <p>This project was a part of the <b>Software Engineering Project (SEP)</b> in 2nd Year of the Computer Science course. Along with 5 team memebers, we sought to meet the expectations of our client - <b>Dr. William Harris</b>. Dr. Harris is a resident <b>NHS</b> doctor and wishes to make an app that aides medical students studying for the <b>MSRA exam</b>.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Game of Life</h3>
+            <p>This was a group programming assignemnet that exposed us to the world of <b>concurrent programming</b> using the <b>Go</b> language. We created both a <b>parallel implementation</b> and an implementation that utilised <b>distributed systems</b> - we hosted the distributed system using an <b>EC2 instance</b> on <b>Amazon Web Services</b>.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Scotland Yard</h3>
+            <p>This was a pair programming assignment for our <b>Object Oriented Programming</b> unit. After playing a few rounds and given skeleton code for an implementation of the Scotland Yard game, we used our new knowledge of <b>OOP</b> to get the basic features of the game working. As an extension, I implemented an <b>AI Mr.X</b> that used a rudimentary <b>Dijkstra's algorithm</b> to try and escape from the nearest player to him.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Sketch</h3>
+            <p>This assignment involved <b>decoding a .sk sketch file</b> and converting it into a visible <b>SDL window</b>. The open ended task involved <b>encoding a .pgm file</b> as a .sk file which I only managed to partially achieve.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Linked Lists</h3>
+            <p>The closed part of this assignment involved implementing, from scracth, a <b>doubly linked list</b> that functions correctly in the <b>C programming language</b>. The open part involved creating a program that could <b>convert strings of binary digits</b> (stored as a linked list) into their corresponding <b>base 10 value</b> and vice versa.</p>
+            <div class="img-row one">
+              <img src="Photos/Visualise.png" alt="Linked list visualization">
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <h3>Django Projects</h3>
+            <p>These projects were done during my hiatus from full time university at the <b>Software Engineering bootcamp</b>. I made a fake website for one of my friends using <b>Django</b>. This project was very fun, although I did not feel that my artistic choices were the best. I aim to one day make my CV a <b>Django project</b> or possibly a <b>flutter website</b>.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
 
   <!-- EDUCATION -->
   <section id="Education">
@@ -142,94 +345,7 @@
     </div>
   </section>
 
-  <!-- PROJECTS -->
-  <section id="Projects">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>Academic Projects</h2>
-      </div>
-
-      <div class="grid">
-        <article class="card reveal">
-          <h3>Neurosymbolic Language Models (Final Year Project)</h3>
-          <p>This project was my ambitous take on combining a symbolic approach with the LLM architecture. This idea excited me so much that I 
-            scrapped my original dissertation with only 4 months left to complete it. Sadly, this resulted in an unrefined project but with serious 
-            future potential. I followed Sebastien Raska's Build an LLM (From Scratch) and iteratively began to design a symbolic component that would 
-            constrain the language model with a grammar during the pretraining phase. I got hands on experience with Inductive Logic Programming when 
-            trying to get a compatible grammar over next token selection. I also got to design my own domain specific tokeniser 
-            to try make the induction task less noisy and more useful as a constraint for my model. Lastly, I got further HPC experience with Isambard 3 and 
-            using Google Collab GPUs for my training regimes. Read more here from <a 
-            href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_its-already-been-a-week-since-the-school-ugcPost-7452409270433845248-ZZDT/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" 
-            target="_blank">poster day</a>.
-          </p>
-          <div >
-            <img src="Photos/Architecture_Diagram.png" alt="LLMArchitectureDiagram" style= "width: 100%; max-width: 1200px; height: auto;">
-          </div>
-          <div class="img-row">
-            <img src="Photos/DissLossCurves.png" alt="DissLossCurves" >
-            <img src="Photos/Mayoniser.png" alt="DSTokeniser" >
-            <img src="Photos/Probes.png" alt="Probes" >
-          </div>
-        </article>
-
-      <div class="grid">
-        <article class="card reveal">
-          <h3>Dartboard Detector</h3>
-          <p>This project was a part of the <b>Image Processing and Computer Vision</b> unit. We had to create a program that could <b>detect a dartboard</b>, using our own hand implementations of <b>convolution</b> for filtering images, finding their gradients, and phase information. Alongside bounding boxes obtained through <b>Viola Jones Cascade</b> model, my program used this information through implementing, again by hand, <b>Hough transforms</b>. I decided to only use a <b>Circle hough transform</b> which worked well in most cases to find a bounding box that enclosed most of the dartboard. I decided to do an extension where I relaxed the paramaters of the cascade model, generating more candidate boxes. I then ran the hough circle transform only within and partially around these candidate boxes which severely reduced runtime and increased the accuracy of my program. As a final step, the circle with the most votes as then used to resize and adjust the size and position of the candidate box. This resulted in a program with a significantly higher <b>True Positive rate</b>, a very low false positive rate, a faster runtime, and much much better <b>IoU score</b>. I was very proud of this project but I sadly got graded down for poorly writing a last minute report- but I still got 64% for this part of the coursework.</p>
-          <div class="img-row">
-            <img src="Photos/detected_dart9.jpg" alt="Dartboard detection result">
-            <img src="Photos/Combination_dart9.jpg" alt="Dartboard combination visualization">
-            <img src="Photos/HoughSpace_dart9.jpg" alt="Hough space visualization">
-          </div>
-        </article>
-
-        <article class="card reveal">
-          <h3>Multi-Agent Grid World</h3>
-          <p>This project was part of my <b>Artificial Intelligence</b> course which took a unique and unconventional approach to AI that I agree with philosophically. We learnt about AI that is closer to <b>GOFAI</b> rather than modern heavily data-driven AI. For the coursework we had to implement by hand <b>Breadth First Search</b> and <b>A* Search</b> algorithms to solve complex <b>grid path finding</b> problems on a static grid. For the final part of the coursework, we had a <b>multi-agent maze</b> to solve. My final solution maximised agent exploration, in unexplored regions, classifying vital intersections as leading to dead ends to steer all other agents away from them. Once a singular agent found the path to the goal, all agents would pause, and move in parallel to the goal. This project felt like a rabbit hole that I happily would've spent a lot longer going down, I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report here for a deeper analysis</a>.</p>
-          <div class="img-row two">
-            <img src="Photos/identity.gif" alt="Multi-agent grid world simulation">
-            <img src="Photos/maze.gif" alt="Maze solving visualization">
-          </div>
-        </article>
-
-        <div class="grid grid-2" style="grid-column: 1 / -1;">
-          <article class="card reveal">
-            <h3>Medic Recall (NHS)</h3>
-            <p>This project was a part of the <b>Software Engineering Project (SEP)</b> in 2nd Year of the Computer Science course. Along with 5 team memebers, we sought to meet the expectations of our client - <b>Dr. William Harris</b>. Dr. Harris is a resident <b>NHS</b> doctor and wishes to make an app that aides medical students studying for the <b>MSRA exam</b>.</p>
-          </article>
-
-          <article class="card reveal">
-            <h3>Game of Life</h3>
-            <p>This was a group programming assignemnet that exposed us to the world of <b>concurrent programming</b> using the <b>Go</b> language. We created both a <b>parallel implementation</b> and an implementation that utilised <b>distributed systems</b> - we hosted the distributed system using an <b>EC2 instance</b> on <b>Amazon Web Services</b>.</p>
-          </article>
-
-          <article class="card reveal">
-            <h3>Scotland Yard</h3>
-            <p>This was a pair programming assignment for our <b>Object Oriented Programming</b> unit. After playing a few rounds and given skeleton code for an implementation of the Scotland Yard game, we used our new knowledge of <b>OOP</b> to get the basic features of the game working. As an extension, I implemented an <b>AI Mr.X</b> that used a rudimentary <b>Dijkstra's algorithm</b> to try and escape from the nearest player to him.</p>
-          </article>
-
-          <article class="card reveal">
-            <h3>Sketch</h3>
-            <p>This assignment involved <b>decoding a .sk sketch file</b> and converting it into a visible <b>SDL window</b>. The open ended task involved <b>encoding a .pgm file</b> as a .sk file which I only managed to partially achieve.</p>
-          </article>
-
-          <article class="card reveal">
-            <h3>Linked Lists</h3>
-            <p>The closed part of this assignment involved implementing, from scracth, a <b>doubly linked list</b> that functions correctly in the <b>C programming language</b>. The open part involved creating a program that could <b>convert strings of binary digits</b> (stored as a linked list) into their corresponding <b>base 10 value</b> and vice versa.</p>
-            <div class="img-row one">
-              <img src="Photos/Visualise.png" alt="Linked list visualization">
-            </div>
-          </article>
-
-          <article class="card reveal">
-            <h3>Django Projects</h3>
-            <p>These projects were done during my hiatus from full time university at the <b>Software Engineering bootcamp</b>. I made a fake website for one of my friends using <b>Django</b>. This project was very fun, although I did not feel that my artistic choices were the best. I aim to one day make my CV a <b>Django project</b> or possibly a <b>flutter website</b>.</p>
-          </article>
-        </div>
-      </div>
-    </div>
-  </section>
-
+ 
   <!-- WORK -->
   <section id="work">
     <div class="container">
@@ -376,7 +492,7 @@
 
   <!-- VERSION -->
   <footer id="version" class="version">
-    <p class="meta-line">Last updated 05/06/26</p>
+    <p class="meta-line">Last updated 07/08/26</p>
   </footer>
 
   <script>
@@ -410,6 +526,117 @@
     }, { rootMargin: '-40% 0px -55% 0px' });
 
     sections.forEach((s) => navObserver.observe(s));
+
+    /* ---------- Enhancements ---------- */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // Scroll progress bar
+    const bar = document.querySelector('.scroll-progress');
+    if (bar) {
+      const onScroll = () => {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        bar.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
+      };
+      document.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      onScroll();
+    }
+
+    // Cursor spotlight (desktop + motion allowed only)
+    if (finePointer && !reduceMotion) {
+      window.addEventListener('mousemove', (e) => {
+        document.body.classList.add('has-cursor');
+        document.body.style.setProperty('--mx', e.clientX + 'px');
+        document.body.style.setProperty('--my', e.clientY + 'px');
+      }, { passive: true });
+    }
+
+    // Subtle 3D tilt on cards
+    if (finePointer && !reduceMotion) {
+      document.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('pointerenter', () => { card.style.transition = 'transform 80ms linear'; });
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = 'translateY(-4px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(' + (px * 5).toFixed(2) + 'deg)';
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transition = 'transform var(--transition)';
+          card.style.transform = '';
+        });
+      });
+    }
+
+    // Staggered reveal within each grid
+    document.querySelectorAll('.grid').forEach((grid) => {
+      Array.from(grid.children).forEach((child, i) => {
+        if (child.classList.contains('reveal')) {
+          child.style.transitionDelay = Math.min(i * 70, 350) + 'ms';
+        }
+      });
+    });
+
+    // Animated progress meters
+    const meterObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const fill = entry.target.querySelector('.meter > span');
+        if (fill) fill.style.width = (entry.target.getAttribute('data-progress') || 0) + '%';
+        meterObs.unobserve(entry.target);
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.work-card').forEach((c) => meterObs.observe(c));
+
+    // Count-up stats
+    const countObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseFloat(el.getAttribute('data-target'));
+        const pre = el.getAttribute('data-prefix') || '';
+        const suf = el.getAttribute('data-suffix') || '';
+        if (reduceMotion) {
+          el.textContent = pre + target + suf;
+        } else {
+          const dur = 1200, start = performance.now();
+          const tick = (now) => {
+            const t = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = pre + Math.round(target * eased) + suf;
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+        countObs.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.stat .num').forEach((el) => countObs.observe(el));
+
+    // Lazy-load live demo embeds — only when clicked (keeps the page fast)
+    document.querySelectorAll('.demo-play').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const wrap = btn.closest('.demo');
+        const url = wrap.getAttribute('data-demo');
+        const f = document.createElement('iframe');
+        f.src = url;
+        f.loading = 'lazy';
+        f.title = 'FirstTouch live demo';
+        f.setAttribute('allow', 'camera; fullscreen; autoplay');
+        wrap.innerHTML = '';
+        wrap.appendChild(f);
+      });
+    });
+
+    // Auto-resize the Feather (Quill) booking iframe to its content
+    window.addEventListener('message', (e) => {
+      if (e && e.data && e.data.type === 'quill-embed-height') {
+        const f = document.getElementById('feather-booking');
+        if (f) f.style.height = e.data.height + 'px';
+      }
+    });
   </script>
 </body>
 </html>
