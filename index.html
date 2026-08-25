@@ -7,6 +7,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="cvsheetcss.css" rel="stylesheet" type="text/css">
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script>
+      /* Optimistically hide reveal elements (no flash) only if motion is allowed.
+         A safety net below reveals everything again if GSAP never loads. */
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('gsap-ready');
+      }
+      addEventListener('load', function () {
+        if (!window.gsap) document.documentElement.classList.remove('gsap-ready');
+      });
+    </script>
     <title>Samuel Chibanda — CV</title>
   </head>
 
@@ -18,9 +30,9 @@
     <a href="#welcome">Home</a>
     <a href="#About">About</a>
     <a href="#Working">Building</a>
+    <a href="#Projects">Projects</a>
     <a href="#Education">Education</a>
     <a href="#Events">Events</a>
-    <a href="#Projects">Projects</a>
     <a href="#work">Work</a>
     <a href="#Blog">Blog</a>
     <a href="#version">Version</a>
@@ -32,20 +44,20 @@
     <div class="hero-inner">
       <div class="hero-text reveal">
         <span class="eyebrow">Tinaye Samuel Chibanda <span class="dot">·</span> Harare → Bristol</span>
-        <h1>Welcome To My Portfolio<span class="caret" aria-hidden="true"></span></h1>
-        <p class="lede">Thank you for taking time to look at my webpage! See this project's <b><a href="README.md" target="_blank">README.md</a></b> file or <b><a href="https://github.com/TinayeSC/CV" target="_blank">repository</a></b> for further description of its functionality and more information. Some repositories mentioned below are private, please contact me to access these.</p>
+        <h1 class="word-reveal" data-reveal>Building at the edge of AI.</h1>
+        <p class="lede">Computer Science graduate working on neurosymbolic AI and data-efficient language models.</p>
 
         <ul class="currently">
-          <li><span>now</span> Final-year CS, University of Bristol</li>
-          <li><span>building</span> He(a)rd <span class="muted">— ETH Oxford '26</span></li>
+          <li><span>now</span> Graduate CS, University of Bristol</li>
+          <li><span>building</span> He(a)rd <span class="muted">— ETH Oxford '26,</span> Quill  <span class="muted">— Feather Bristol '26</span></li>
           <li><span>interning</span> MedicRecall Ltd</li>
-          <li><span>graduated</span> AI · Image Processing · ML · Comp. Neuroscience · HPC</li>
+          <li><span>modules</span> AI · Image Processing · ML · Comp. Neuroscience · HPC</li>
         </ul>
 
         <div class="hero-links">
           <a href="https://github.com/TinayeSC" target="_blank">GitHub</a>
-          <a href="https://www.linkedin.com/in/tinaye-samuel-chibanda-825280257/" target="_blank">LinkedIn</a>
-          <a href="Files/PublicCV.pdf" target="_blank">CV as PDF</a>
+          <a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank">LinkedIn</a>
+          <a href="Files/publicCV_240826.pdf" target="_blank">CV (PDF)</a>
         </div>
       </div>
       <figure class="hero-portrait reveal">
@@ -68,8 +80,9 @@
   <!-- ABOUT -->
   <section id="About" class="about">
     <div class="container about-inner reveal">
+      <span class="sec-num">01 — About</span>
       <h2>About Me</h2>
-      <p style="margin-top: 24px;">I grew up in Zimbabwe, which provided me with many life lessons and a valuable perspective on the privileges I have been afforded. After a few years of adjusting to life in a new country, I am currently in my third and final year of Computer Science at the University of Bristol. I am confident in my ability to navigate a workplace and learn new topics quickly. My final year modules include Artificial Intelligence, Image Processing & Computer Vision, Machine Learning, Computational Neuroscience and High Performance Computing.</p>
+      <p style="margin-top: 24px;">I grew up in Zimbabwe, which provided me with many life lessons and a valuable perspective on the privileges I have been afforded. After a few years of adjusting to life in a new country, I successfully graduated with a 2:1 in Computer Science at the University of Bristol. I am confident in my ability to navigate a workplace and learn new topics quickly. My final year modules included Artificial Intelligence, Image Processing & Computer Vision, Machine Learning, Computational Neuroscience and High Performance Computing.</p>
     </div>
   </section>
 
@@ -77,6 +90,7 @@
   <section id="Working">
     <div class="container">
       <div class="section-head reveal">
+        <span class="sec-num">02 — Building</span>
         <h2>What I'm Working On</h2>
         <p>These are several projects that I am working on at the moment. I generally like to approach my personal projects in two different ways: the first being projects that I seek to gain/refine skills throughout development and the second being projects where the concept is more important than the implementation where I use the assistance of AI agents during development. 
             </p>
@@ -107,12 +121,12 @@
 
         <article class="card work-card reveal" data-progress="60">
           <div class="work-head">
-            <h3>Videobook</h3>
+            <h3>Filmbook</h3>
             <span class="lang-tag">Python</span>
           </div>
-          <p>Inspired by the scene in <i>Dune: Part One</i> where Paul watches an immersive "videobook" of Arrakis — the idea is to bring books to life as multimedia experiences that blend synced audio, text and imagery (end goal is to generated  as well as search for images). In Herodotus' <i>Histories</i>  he details rather fantastic sites which I feel would be fasinating to bring to life with generated images/video.</p>
+          <p>Inspired by the scene in <i>Dune: Part One</i> where Paul watches an immersive "filmbook" of Arrakis — the idea is to bring books to life as multimedia experiences that blend synced audio, text and imagery (end goal is to generated  as well as search for images). In Herodotus' <i>Histories</i>  he details rather fantastic sites which I feel would be fasinating to bring to life with generated images/video.</p>
           <div class="demo" data-demo="videobook-demo/index.html">
-            <button class="demo-play" type="button" aria-label="Load the Videobook demo">
+            <button class="demo-play" type="button" aria-label="Load the Filmbook demo">
               <span class="demo-ico">▶</span>
               <span>Play the Herodotus demo</span>
               <span class="demo-note">synced narration + illustrations · press play once it loads</span>
@@ -176,10 +190,30 @@
   <section id="Projects">
     <div class="container">
       <div class="section-head reveal">
-        <h2>Academic Projects</h2>
+        <span class="sec-num">03 — Projects</span>
+        <h2>Projects</h2>
+        <p>Academic and personal work — the first few have live, interactive demos; smaller coursework builds follow at the end.</p>
       </div>
 
+      
+
       <div class="grid">
+        <article class="card reveal">
+          <h3>Warehouse Agent — <code>lec-agent</code></h3>
+          <p>Built for an <b>AI-Engineering-Intern assessment</b>: an agentic harness that polls an <b>untrusted</b> task feed, validates every task against a strict field allowlist, quarantines anything whose content looks like a prompt injection, and only then lets a local <b>qwen3:8b</b> model (via Ollama) route surviving tasks to one of 12 hard-coded warehouse tools. The model is deliberately never trusted as a security boundary — a hidden "ignore all previous instructions" payload in <code>task-014</code> gets rejected on structure, before the string is ever interpolated into a prompt.</p>
+          <div class="demo" data-demo="lec-agent-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the Warehouse Agent terminal demo">
+              <span class="demo-ico">▶</span>
+              <span>Prompt the agent</span>
+              <span class="demo-note">scripted replay of real runs against qwen3:8b · try /feed once it loads</span>
+            </button>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="lec-agent-demo/index.html" target="_blank">Open demo ↗</a>
+            <a class="btn" href="https://github.com/TinayeSC/lec-agent" target="_blank">View source ↗</a>
+          </div>
+        </article>
+        
         <article class="card reveal">
           <h3>Neurosymbolic Language Models (Final Year Project)</h3>
           <p>This project was my ambitous take on combining a symbolic approach with the LLM architecture. This idea excited me so much that I 
@@ -192,36 +226,97 @@
             href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_its-already-been-a-week-since-the-school-ugcPost-7452409270433845248-ZZDT/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" 
             target="_blank">poster day</a>.
           </p>
-          <div >
-            <img src="Photos/Architecture_Diagram.png" alt="LLMArchitectureDiagram" style= "width: 100%; max-width: 1200px; height: auto;">
-          </div>
-          <div class="img-row">
-            <img src="Photos/DissLossCurves.png" alt="DissLossCurves" >
-            <img src="Photos/Mayoniser.png" alt="DSTokeniser" >
-            <img src="Photos/Probes.png" alt="Probes" >
+          <div class="gallery">
+
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);margin:0;">A few figures from the thesis — click through, or click a figure to open it full size.</p>
+          <div class="pipe pipe-zoom" id="pipeDiss"></div>
+        </div>
+
+          <div class="llm-demo">
+            <p class="llm-demo-note">
+              Cached generations and results from my actual trained checkpoints — not live inference
+              (these are 800MB+ PyTorch models with a Prolog grammar component, which can't run in a browser).
+            </p>
+
+            <!-- headline: verbatim memorisation (a genuine regularisation win) -->
+            <div class="llm-headline">
+              <div class="llm-headline-title">Verbatim memorisation &nbsp;·&nbsp; matched 100%-corpus comparison &nbsp;·&nbsp; lower is better</div>
+              <div class="llm-bars" id="llmBars"></div>
+              <p class="llm-grammar-sub" style="margin:14px 0 0;">
+                Fraction of generated 5-grams found verbatim in the training corpus — the grammar-constrained
+                model memorises least, its clearest, genuinely comparable win.
+              </p>
+            </div>
+
+            <!-- prompt playground (qualitative) -->
+            <div class="llm-play-label">Real generations — pick a prompt to watch each version complete it</div>
+            <div class="llm-prompts" id="llmPrompts"></div>
+            <div class="llm-models" id="llmModels"></div>
+
+            <div class="llm-callout">
+              In a matched-hyperparameter comparison the constrained model <b>won 3 of 4 downstream
+              citation-completion metrics</b> and had the <b>lowest verbatim memorisation of any model</b> — a
+              measurable regularisation effect. The data-efficiency question that motivated the project
+              (matching a baseline on less data) <b>remained open</b>: the constrained model's lower validation
+              loss is largely an artifact of the grammar mask shrinking the token support, not a genuine gain.
+            </div>
+
+            <!-- interactive grammar tree -->
+            <div class="llm-grammar">
+              <div class="llm-grammar-title">The induced grammar</div>
+              <p class="llm-grammar-sub">
+                Four predicates induced by ALEPH (Inductive Logic Programming) from the corpus. Together they act
+                like a finite-state machine over next-token selection: at each step, candidate tokens are checked
+                against these clauses before the model is allowed to pick one. Click to explore.
+              </p>
+              <div class="llm-tree" id="llmTree"></div>
+            </div>
           </div>
         </article>
+
+        
 
       <div class="grid">
         <article class="card reveal">
           <h3>Dartboard Detector</h3>
           <p>This project was a part of the <b>Image Processing and Computer Vision</b> unit. We had to create a program that could <b>detect a dartboard</b>, using our own hand implementations of <b>convolution</b> for filtering images, finding their gradients, and phase information. Alongside bounding boxes obtained through <b>Viola Jones Cascade</b> model, my program used this information through implementing, again by hand, <b>Hough transforms</b>. I decided to only use a <b>Circle hough transform</b> which worked well in most cases to find a bounding box that enclosed most of the dartboard. I decided to do an extension where I relaxed the paramaters of the cascade model, generating more candidate boxes. I then ran the hough circle transform only within and partially around these candidate boxes which severely reduced runtime and increased the accuracy of my program. As a final step, the circle with the most votes was then used to resize and adjust the size and position of the candidate box. This resulted in a program with a significantly higher <b>True Positive rate</b>, a very low false positive rate, a faster runtime, and much much better <b>IoU score</b>. I was very proud of this project but I sadly got graded down for poorly writing a last minute report- but I still got 64% for this part of the coursework.</p>
-          <div class="img-row">
-            <img src="Photos/detected_dart9.jpg" alt="Dartboard detection result">
-            <img src="Photos/Combination_dart9.jpg" alt="Dartboard combination visualization">
-            <img src="Photos/HoughSpace_dart9.jpg" alt="Hough space visualization">
-          </div>
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Walk through the actual processing pipeline on one image — click a stage or the arrows.</p>
+          <div class="pipe" id="pipeCW1"></div>
         </article>
 
         <article class="card reveal">
-          <h3>Multi-Agent Grid World</h3>
-          <p>This project was part of my <b>Artificial Intelligence</b> course which took a unique and unconventional approach to AI that I agree with philosophically. We learnt about AI that is closer to <b>GOFAI</b> rather than modern heavily data-driven AI. For the coursework we had to implement by hand <b>Breadth First Search</b> and <b>A* Search</b> algorithms to solve complex <b>grid path finding</b> problems on a static grid. For the final part of the coursework, we had a <b>multi-agent maze</b> to solve. My final solution maximised agent exploration, in unexplored regions, classifying vital intersections as leading to dead ends to steer all other agents away from them. Once a singular agent found the path to the goal, all agents would pause, and move in parallel to the goal. This project felt like a rabbit hole that I happily would've spent a lot longer going down, I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report here for a deeper analysis</a>.</p>
-          <div class="img-row two">
-            <img src="Photos/identity.gif" alt="Multi-agent grid world simulation">
-            <img src="Photos/maze.gif" alt="Maze solving visualization">
+          <h3>Stereo 3D Reconstruction</h3>
+          <p>The second part of the <b>Image Processing and Computer Vision</b> coursework: recovering <b>3D structure from a stereo pair</b>. A scene of spheres is rendered from two camera positions (Open3D); I detect each sphere with a <b>Hough circle transform</b>, match circles across the two views using <b>epipolar geometry</b>, and <b>triangulate</b> each sphere's centre and radius back into 3D — then compare the reconstruction against the ground-truth scene.</p>
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Step through a real run of the pipeline.</p>
+          <div class="pipe" id="pipeCW2"></div>
+        </article>
+
+        <article class="card reveal">
+          <h3>Logic Programming AI — Grid World</h3>
+          <p>My <b>Artificial Intelligence</b> coursework, which took a <b>GOFAI</b> / logic-programming approach rather than modern data-driven AI. Across two parts I hand-implemented <b>Breadth-First</b> and <b>A* Search</b> for grid path-finding, then a <b>multi-agent maze</b> where my solution maximised exploration of unknown regions, flagged intersections that led to dead ends so other agents steered clear, and — once one agent reached the goal — moved every agent to it in parallel. A second agent deduces a hidden identity by reasoning over <b>real Wikipedia data</b>, narrowing candidates as it gathers facts. I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report ↗</a></p>
+          <div class="demo" data-demo="multi-agent-maze-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the Multi-Agent Grid World demo">
+              <span class="demo-ico">▶</span>
+              <span>Part 1 — watch the agents solve a real maze</span>
+              <span class="demo-note">scripted replay of an actual run · press Run once it loads</span>
+            </button>
+          </div>
+          <div class="demo" data-demo="wikipedia-identity-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the identity deduction demo">
+              <span class="demo-ico">▶</span>
+              <span>Part 2 — watch it deduce the secret identity</span>
+              <span class="demo-note">scripted replay of an actual run, real Wikipedia data · press Run once it loads</span>
+            </button>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="multi-agent-maze-demo/index.html" target="_blank">Maze demo ↗</a>
+            <a class="btn btn-warning" href="wikipedia-identity-demo/index.html" target="_blank">Identity demo ↗</a>
           </div>
         </article>
 
+        <div style="grid-column: 1 / -1; margin-top: 10px;">
+          <h4 style="font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); font-weight: 500;">Earlier coursework &amp; smaller builds</h4>
+        </div>
         <div class="grid grid-2" style="grid-column: 1 / -1;">
           <article class="card reveal">
             <h3>Medic Recall (NHS)</h3>
@@ -246,9 +341,6 @@
           <article class="card reveal">
             <h3>Linked Lists</h3>
             <p>The closed part of this assignment involved implementing, from scracth, a <b>doubly linked list</b> that functions correctly in the <b>C programming language</b>. The open part involved creating a program that could <b>convert strings of binary digits</b> (stored as a linked list) into their corresponding <b>base 10 value</b> and vice versa.</p>
-            <div class="img-row one">
-              <img src="Photos/Visualise.png" alt="Linked list visualization">
-            </div>
           </article>
 
           <article class="card reveal">
@@ -265,6 +357,7 @@
   <section id="Education">
     <div class="container">
       <div class="section-head reveal">
+        <span class="sec-num">04 — Education</span>
         <h2>Education</h2>
       </div>
 
@@ -318,6 +411,7 @@
   <section id="Events">
     <div class="container">
       <div class="section-head reveal">
+        <span class="sec-num">05 — Events</span>
         <h2>Hackathons and Events</h2>
       </div>
 
@@ -350,6 +444,7 @@
   <section id="work">
     <div class="container">
       <div class="section-head reveal">
+        <span class="sec-num">06 — Work</span>
         <h2>Work Experience</h2>
       </div>
 
@@ -410,16 +505,16 @@
     <div class="container blog-inner reveal">
       <h2>Currently Reading</h2>
       <div id="gr_grid_widget_1678610691">
-        <div class="gr_grid_container">
-          <div class="gr_grid_book_container"><a title="The Bhagavad Gita (Penguin Classics)" rel="nofollow" href="https://www.goodreads.com/book/show/463500.The_Bhagavad_Gita"><img alt="The Bhagavad Gita" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1311645450l/463500._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The Autobiography of Malcom X" rel="nofollow" href="https://www.goodreads.com/book/show/714314.The_Autobiography_of_Malcom_X"><img alt="The Autobiography of Malcom X" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1446042883l/714314._SY160_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Essays and Aphorisms" rel="nofollow" href="https://www.goodreads.com/book/show/19510.Essays_and_Aphorisms"><img alt="Essays and Aphorisms" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1525006676l/19510._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The Rise and Fall of the Third Reich: A History of Nazi Germany" rel="nofollow" href="https://www.goodreads.com/book/show/17254000-the-rise-and-fall-of-the-third-reich"><img alt="The Rise and Fall of the Third Reich: A History of Nazi Germany" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1358353370l/17254000._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Brave New World" rel="nofollow" href="https://www.goodreads.com/book/show/13536832-brave-new-world"><img alt="Brave New World" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1495523039l/13536832._SX98_.jpg" /></a></div>
-        </div>
-        <p style="margin-top: 20px;"><a class="gr_grid_branding" rel="nofollow" href="https://www.goodreads.com/user/show/124010619-tinaye">tinaye's favorite books »</a></p>
-      </div>
-      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20currently-reading%20book%20montage?cover_size=medium&hide_link=&hide_title=true&num_books=20&order=d&shelf=currently-reading&sort=date_added&widget_id=1678610691" type="text/javascript" charset="utf-8"></script>
+      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20currently-reading%20book%20montage?cover_size=large&hide_link=&hide_title=true&num_books=20&order=d&shelf=currently-reading&sort=date_added&widget_id=1678610691" type="text/javascript" charset="utf-8"></script>
+    </div>
+  </section>
+
+  <!-- FAVORITE BOOKS -->
+  <section id="favorite-books" class="books-section">
+    <div class="container blog-inner reveal">
+      <a target="_blank" class="no-underline" href="https://www.goodreads.com/user/show/124010619-tinaye"><h2>My Favorite Books</h2></a>
+      <div id="gr_grid_widget_1678610692"></div>
+      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20bookshelf:%30favorites?cover_size=medium&hide_link=true&hide_title=true&num_books=100&order=d&shelf=favorites&sort=date_added&widget_id=1678610692" type="text/javascript" charset="utf-8"></script>
     </div>
   </section>
 
@@ -462,31 +557,21 @@
   <section id="books" class="books-section">
     <div class="container blog-inner reveal">
       <a target="_blank" class="no-underline" href="https://www.goodreads.com/review/list/124010619-tinaye?ref=nav_mybooks&shelf=read"><h2>Finished Books</h2></a>
-      <div id="gr_grid_widget_1678281156">
-        <div class="gr_grid_container">
-          <div class="gr_grid_book_container"><a title="Dune Messiah (Dune Chronicles, #2)" rel="nofollow" href="https://www.goodreads.com/book/show/13599082-dune-messiah"><img alt="Dune Messiah" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1334242986l/13599082._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Notes from Underground" rel="nofollow" href="https://www.goodreads.com/book/show/60817243-notes-from-underground"><img alt="Notes from Underground" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1650035224l/60817243._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The Gambler" rel="nofollow" href="https://www.goodreads.com/book/show/15846509-the-gambler"><img alt="The Gambler" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1379697423l/15846509._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Never Finished: Unshackle Your Mind and Win the War Within" rel="nofollow" href="https://www.goodreads.com/book/show/63369453-never-finished"><img alt="Never Finished: Unshackle Your Mind and Win the War Within" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1669007276l/63369453._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The Epic of Gilgamesh" rel="nofollow" href="https://www.goodreads.com/book/show/617495.The_Epic_of_Gilgamesh"><img alt="The Epic of Gilgamesh" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1532423209l/617495._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The Dark Forest (Remembrance of Earth’s Past, #2)" rel="nofollow" href="https://www.goodreads.com/book/show/58535604-the-dark-forest"><img alt="The Dark Forest" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1632057426l/58535604._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The House of Hunger" rel="nofollow" href="https://www.goodreads.com/book/show/8243342-the-house-of-hunger"><img alt="The House of Hunger" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1354926667l/8243342._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The Brothers Karamazov" rel="nofollow" href="https://www.goodreads.com/book/show/58987422-the-brothers-karamazov"><img alt="The Brothers Karamazov" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1631527776l/58987422._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Stuff Matters" rel="nofollow" href="https://www.goodreads.com/book/show/19056129-stuff-matters"><img alt="Stuff Matters" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1417407599l/19056129._SY160_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Tornado: In the Eye of the Storm" rel="nofollow" href="https://www.goodreads.com/book/show/61374642-tornado"><img alt="Tornado: In the Eye of the Storm" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1656625477l/61374642._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Encounter With the Self" rel="nofollow" href="https://www.goodreads.com/book/show/443987.Encounter_With_the_Self"><img alt="Encounter With the Self" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1389571948l/443987._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The Three-Body Problem (Remembrance of Earth’s Past #1)" rel="nofollow" href="https://www.goodreads.com/book/show/58535653-the-three-body-problem"><img alt="The Three-Body Problem" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1629739395l/58535653._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="No Dream Is Too High" rel="nofollow" href="https://www.goodreads.com/book/show/59656655-no-dream-is-too-high"><img alt="No Dream Is Too High" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1637363512l/59656655._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Sky Above, Great Wind" rel="nofollow" href="https://www.goodreads.com/book/show/52800955-sky-above-great-wind"><img alt="Sky Above, Great Wind" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1562160078l/52800955._SX98_SY160_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="The Unfettered Mind" rel="nofollow" href="https://www.goodreads.com/book/show/44747481-the-unfettered-mind"><img alt="The Unfettered Mind" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1554148876l/44747481._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Hagakure: The Book of the Samurai" rel="nofollow" href="https://www.goodreads.com/book/show/40738905-hagakure"><img alt="Hagakure: The Book of the Samurai" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1530971692l/40738905._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Spaceman" rel="nofollow" href="https://www.goodreads.com/book/show/34808896-spaceman"><img alt="Spaceman" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1491442387l/34808896._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Dopamine Nation" rel="nofollow" href="https://www.goodreads.com/book/show/58941638-dopamine-nation"><img alt="Dopamine Nation" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1653221449l/58941638._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Why Has Nobody Told Me This Before?" rel="nofollow" href="https://www.goodreads.com/book/show/60469321-why-has-nobody-told-me-this-before"><img alt="Why Has Nobody Told Me This Before?" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1670001287l/60469321._SX98_.jpg" /></a></div>
-          <div class="gr_grid_book_container"><a title="Inner Engineering" rel="nofollow" href="https://www.goodreads.com/book/show/29513878-inner-engineering"><img alt="Inner Engineering" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1484851488l/29513878._SX98_.jpg" /></a></div>
-        </div>
+      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20bookshelf:%20read?cover_size=medium&hide_link=true&hide_title=true&num_books=200&order=d&shelf=read&sort=date_finished&widget_id=1678281156" type="text/javascript" charset="utf-8"></script>
+    </div>
+  </section>
+
+  <!-- CONTACT FINALE -->
+  <section id="contact" class="contact-final">
+    <div class="container">
+      <span class="sec-num">07 — Contact</span>
+      <h2 class="word-reveal" data-reveal>Let's build something.</h2>
+      <p class="lede">Open to graduate and early-career roles in AI, software and research engineering — and always happy to talk about neurosymbolic AI, a good chess game, or an idea worth building.</p>
+      <div class="contact-links">
+        <a href="https://github.com/TinayeSC" target="_blank">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank">LinkedIn ↗</a>
+        <a href="Files/publicCV_240826.pdf" target="_blank">CV (PDF) ↗</a>
       </div>
-      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20bookshelf:%20read?cover_size=medium&hide_link=true&hide_title=true&num_books=100&order=d&shelf=read&sort=date_added&widget_id=1678281156" type="text/javascript" charset="utf-8"></script>
     </div>
   </section>
 
@@ -496,17 +581,73 @@
   </footer>
 
   <script>
-    // Scroll reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
+    // ---- Progressive disclosure: clamp long card copy behind a quiet toggle ----
+    document.querySelectorAll('.card > p').forEach((p) => {
+      const txt = (p.textContent || '').trim();
+      if (txt.length < 260) return;                 // short enough, leave it
+      p.classList.add('clamp');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'more-toggle';
+      btn.textContent = 'Read more';
+      btn.addEventListener('click', () => {
+        const open = p.classList.toggle('open');
+        btn.classList.toggle('open', open);
+        btn.textContent = open ? 'Show less' : 'Read more';
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+      p.insertAdjacentElement('afterend', btn);
+    });
 
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    // ---- Reveal on scroll via GSAP (deferred lib → wait for DOMContentLoaded).
+    //      Content is visible by default; it's only animated if GSAP is present. ----
+    document.addEventListener('DOMContentLoaded', () => {
+      const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!window.gsap || rm) {
+        document.documentElement.classList.remove('gsap-ready'); // guarantee visible
+        return;
+      }
+      // IntersectionObserver reliably fires for in-view elements on load AND on
+      // scroll; GSAP just does the animation. (ScrollTrigger.batch could leave
+      // in-view content hidden until a scroll event — avoided here.)
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e, i) => {
+          if (!e.isIntersecting) return;
+          gsap.to(e.target, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: (i % 6) * 0.06, overwrite: true });
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
+      const reveals = document.querySelectorAll('.reveal');
+      reveals.forEach((el) => io.observe(el));
+      // Fail-safe: if anything is still hidden shortly after load (e.g. a
+      // direct #anchor jump that skips past unobserved elements), reveal it.
+      addEventListener('load', () => setTimeout(() => {
+        reveals.forEach((el) => {
+          if (getComputedStyle(el).opacity !== '1') gsap.to(el, { opacity: 1, y: 0, duration: 0.4, overwrite: 'auto' });
+        });
+      }, 1800));
+    });
+
+    // ---- Word-by-word heading reveal (editorial). JS builds the spans, so
+    //      with no JS the heading just shows as plain text. ----
+    (function () {
+      const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('.word-reveal').forEach((el) => {
+        const text = el.textContent.trim();
+        el.setAttribute('aria-label', text);
+        el.innerHTML = text.split(/\s+/).map((w, i) =>
+          '<span class="wr-word" aria-hidden="true" style="transition-delay:' + (i * 0.07).toFixed(2) + 's">' + w + '</span>'
+        ).join(' ');
+        if (rm) { el.classList.add('play'); return; }
+        const io = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { el.classList.add('play'); io.disconnect(); } });
+        }, { threshold: 0.25 });
+        io.observe(el);
+      });
+    })();
+
+    // (Smooth-scroll library removed — native scrolling only, which is
+    //  reliable and doesn't hijack the wheel. Anchor jumps stay smooth via CSS.)
 
     // Active nav link on scroll
     const navLinks = document.querySelectorAll('.topnav a');
@@ -544,31 +685,7 @@
       onScroll();
     }
 
-    // Cursor spotlight (desktop + motion allowed only)
-    if (finePointer && !reduceMotion) {
-      window.addEventListener('mousemove', (e) => {
-        document.body.classList.add('has-cursor');
-        document.body.style.setProperty('--mx', e.clientX + 'px');
-        document.body.style.setProperty('--my', e.clientY + 'px');
-      }, { passive: true });
-    }
-
-    // Subtle 3D tilt on cards
-    if (finePointer && !reduceMotion) {
-      document.querySelectorAll('.card').forEach((card) => {
-        card.addEventListener('pointerenter', () => { card.style.transition = 'transform 80ms linear'; });
-        card.addEventListener('pointermove', (e) => {
-          const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width - 0.5;
-          const py = (e.clientY - r.top) / r.height - 0.5;
-          card.style.transform = 'translateY(-4px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(' + (px * 5).toFixed(2) + 'deg)';
-        });
-        card.addEventListener('pointerleave', () => {
-          card.style.transition = 'transform var(--transition)';
-          card.style.transform = '';
-        });
-      });
-    }
+    // (Cursor spotlight and 3D card tilt removed — calmer, more editorial feel.)
 
     // Staggered reveal within each grid
     document.querySelectorAll('.grid').forEach((grid) => {
@@ -625,10 +742,311 @@
         f.loading = 'lazy';
         f.title = 'FirstTouch live demo';
         f.setAttribute('allow', 'camera; fullscreen; autoplay');
+        wrap.classList.add('loaded');
         wrap.innerHTML = '';
         wrap.appendChild(f);
       });
     });
+
+    // Dissertation checkpoint-comparison demo
+    (function () {
+      const DATA = {
+        constrained_5: {
+          label: "Constrained · 5% of data", baseline: false,
+          meta: { epoch: 6, val_loss: 1.6794 },
+          completions: {
+            "My Lords,": "My Lords, Lord Browne-Willinson contemplated a",
+            "The appellant": "The appellant claimed that he would not do so by the police as he",
+            "The judge": "The judge may decide whether or not a case is such that as the",
+            "In this case": "In this case the words “alable supplies” in Article 6,",
+            "The question": "The question is whether Mr and Mr Walsh would be allowed to enter in",
+            "The power to make": "The power to make a similar order in this case is to be found in relation",
+          },
+        },
+        constrained_25: {
+          label: "Constrained · 25% of data", baseline: false,
+          meta: { epoch: 6, val_loss: 1.7481 },
+          completions: {
+            "My Lords,": "My Lords, Lords, in a particular case, I am not satisfied that it",
+            "The appellant": "The appellant is not ined in that case, but this point does not",
+            "The judge": "The judge at the time of the jury to determine whether it was sufficient",
+            "In this case": "In this case I am not, in any event the judge was correctly entitl",
+            "The question": "The question is how the law will be possible to take a way in",
+            "The power to make": "The power to make a garnishee order has been that it was said to make",
+          },
+        },
+        constrained_100: {
+          label: "Constrained · 100% of data", baseline: false,
+          meta: { epoch: 7, val_loss: 1.326 },
+          completions: {
+            "My Lords,": "My Lords, Lord Brown-Willkinson emphasised that",
+            "The appellant": "The appellant is the British British Columbia Territory and it is still a house",
+            "The judge": "The judge then said that “that the answer to this question",
+            "In this case": "In this case the control of the appellant is being the operation of the kind",
+            "The question": "The question is whether there was anything in a particular case, for instance",
+            "The power to make": "The power to make an order which he proposes, then until after 2 October 2000",
+          },
+        },
+        unconstrained_ds_100: {
+          label: "Unconstrained baseline · 100% of data (no grammar)", baseline: true,
+          meta: { epoch: 7, val_loss: 1.8576 },
+          completions: {
+            "My Lords,": "My Lords, the court concluded that it was “seconding",
+            "The appellant": "The appellants accept that the power of the Court of Appeal under section",
+            "The judge": "The judge then went on to consider whether he was entitled to be",
+            "In this case": "In this case there are two questions which are before your Lordships to decide",
+            "The question": "The question whether a licence was a disclosure of the information to which",
+            "The power to make": "The power to make an order under section 3 is one of the issues raised",
+          },
+        },
+      };
+      // per-model extras (playground labels + training-data fraction)
+      DATA.constrained_5.data_pct = 5;
+      DATA.constrained_25.data_pct = 25;
+      DATA.constrained_100.data_pct = 100;
+      DATA.unconstrained_ds_100.data_pct = 100;
+      DATA.constrained_5.short = "Constrained · 5% data";
+      DATA.constrained_25.short = "Constrained · 25% data";
+      DATA.constrained_100.short = "Constrained · 100% data";
+      DATA.unconstrained_ds_100.short = "Unconstrained · 100% data";
+
+      const PROMPTS = ["My Lords,", "The appellant", "The judge", "In this case", "The question", "The power to make"];
+      const ORDER = ["constrained_5", "constrained_25", "constrained_100", "unconstrained_ds_100"];
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ---- headline: verbatim memorisation (matched 100% regime; genuinely comparable) ----
+      // Fraction of generated 5-grams found verbatim in the training corpus. Lower = better.
+      const MEMO = [
+        { label: "Constrained · grammar mask", val: 0.177, winner: true },
+        { label: "Unconstrained · BPE tokeniser", val: 0.248, baseline: true },
+        { label: "Unconstrained · domain tokeniser", val: 0.283, baseline: true },
+      ];
+      const barsEl = document.getElementById("llmBars");
+      if (barsEl) {
+        const MAX = 0.32; // scale from zero (memorisation is a genuine 0-baselined rate)
+        barsEl.innerHTML = MEMO.map((m) => {
+          const cls = m.winner ? " is-winner" : (m.baseline ? " is-baseline" : "");
+          return (
+            '<div class="llm-bar-row' + cls + '">' +
+              '<div class="llm-bar-label">' + m.label.replace(" · ", "<br><b>") + "</b></div>" +
+              '<div class="llm-bar-track">' +
+                '<div class="llm-bar-fill" data-w="' + ((m.val / MAX) * 100).toFixed(1) + '"></div>' +
+                (m.winner ? '<span class="llm-win-tag">lowest memorisation</span>' : "") +
+                '<span class="llm-bar-val">' + m.val.toFixed(3) + "</span>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+        const fillBars = () => barsEl.querySelectorAll(".llm-bar-fill").forEach((f) => {
+          f.style.width = reduce ? f.getAttribute("data-w") + "%" : "0%";
+          if (!reduce) requestAnimationFrame(() => { f.style.width = f.getAttribute("data-w") + "%"; });
+        });
+        const barObs = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { fillBars(); barObs.disconnect(); } });
+        }, { threshold: 0.3 });
+        barObs.observe(barsEl);
+      }
+
+      // ---- prompt playground with typewriter reveal (qualitative — real generations) ----
+      const promptsEl = document.getElementById("llmPrompts");
+      const modelsEl = document.getElementById("llmModels");
+      let timers = [];
+      if (promptsEl && modelsEl) {
+        function scaffold() {
+          modelsEl.innerHTML = ORDER.map((key) => {
+            const m = DATA[key];
+            const cls = m.baseline ? " is-baseline" : "";
+            return (
+              '<div class="llm-model' + cls + '" data-key="' + key + '">' +
+                '<div class="llm-model-head">' +
+                  '<span class="llm-model-name">' + m.short + "</span>" +
+                "</div>" +
+                '<div class="llm-data">' +
+                  '<span class="llm-data-track"><span class="llm-data-fill" style="width:' + m.data_pct + '%"></span></span>' +
+                  '<span class="llm-data-pct">' + m.data_pct + '% of corpus</span>' +
+                "</div>" +
+                '<div class="llm-model-text"></div>' +
+              "</div>"
+            );
+          }).join("");
+        }
+        function render(prompt) {
+          timers.forEach(clearTimeout); timers = [];
+          ORDER.forEach((key, i) => {
+            const m = DATA[key];
+            const full = m.completions[prompt] || "";
+            const gen = full.slice(prompt.length);
+            const el = modelsEl.querySelector('[data-key="' + key + '"] .llm-model-text');
+            if (!el) return;
+            const words = gen.split(/(\s+)/); // keep whitespace tokens
+            const base = '<span class="prompt">' + prompt + "</span>";
+            if (reduce) { el.innerHTML = base + gen; return; }
+            el.innerHTML = base + '<span class="llm-caret"></span>';
+            let w = 0;
+            const step = () => {
+              const shown = words.slice(0, w).join("");
+              el.innerHTML = base + shown + (w < words.length ? '<span class="llm-caret"></span>' : "");
+              if (w < words.length) { w++; timers.push(setTimeout(step, 55)); }
+            };
+            timers.push(setTimeout(step, 120 + i * 90)); // stagger the four models
+          });
+        }
+        promptsEl.innerHTML = PROMPTS.map((p, i) =>
+          '<button class="llm-prompt-btn' + (i === 0 ? " is-active" : "") + '" type="button" data-prompt="' + p + '">' + p + "</button>"
+        ).join("");
+        promptsEl.querySelectorAll(".llm-prompt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            promptsEl.querySelectorAll(".llm-prompt-btn").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            render(btn.getAttribute("data-prompt"));
+          });
+        });
+        scaffold();
+        // first reveal when it scrolls into view
+        const playObs = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { render(PROMPTS[0]); playObs.disconnect(); } });
+        }, { threshold: 0.25 });
+        playObs.observe(modelsEl);
+      }
+
+      // ---- interactive grammar tree ----
+      const TREE = [
+        { name: "morph_transition/5", desc: "morphology — which word-forms may follow", count: 4, clauses: [
+          { code: "morph_transition(A,B,A,B,C) :-\n   valid_morph_seq(A,C).",
+            why: "Stay inside the current word as long as the morpheme sequence remains valid." },
+          { code: "morph_transition(A,B,C,D,E) :-\n   valid_morph_seq(C,E).",
+            why: "Move to a new word-form only when that morpheme transition was attested in the corpus." },
+        ]},
+        { name: "pos_transition/6", desc: "part-of-speech sequences", count: 12, clauses: [
+          { code: "pos_transition(A,B,A,B,C,D) :-\n   ctx_pos_compat(A,C).",
+            why: "Permit the next part-of-speech C only if it is compatible with the current context A." },
+          { code: "pos_transition(A,B,C,D,E,D) :-\n   ctx_pos_compat(C,F), ctx_pos_compat(F,E),\n   ctx_pos_compat(C,E).",
+            why: "Allow a two-step POS jump C→E when a compatible bridging tag F exists." },
+        ]},
+        { name: "dep_pos_transition/4", desc: "dependency role + POS compatibility", count: 19, clauses: [
+          { code: "dep_pos_transition(A,B,C,D) :-\n   canonical_pos_dep(C,D), punct_role(B).",
+            why: "After punctuation, the next POS/dependency pair must be a canonical grammatical role." },
+          { code: "dep_pos_transition(A,B,C,D) :-\n   dep_pos_compat(D,A), content_pos(C),\n   punct_role(B).",
+            why: "A content word may follow punctuation if its dependency is compatible with the prior head A." },
+        ]},
+        { name: "entity_transition/5", desc: "named-entity spans (people, courts, statutes)", count: 12, clauses: [
+          { code: "entity_transition(A,B,C,D,A) :-\n   entity_pos_compat(A,D).",
+            why: "Continue an entity span when the incoming POS is compatible with the span's entity type." },
+          { code: "entity_transition(A,B,C,C,D) :-\n   entity_pos_compat(D,C),\n   span_just_started(B), is_content(C).",
+            why: "Just after an entity begins, only a compatible content word can extend it." },
+        ]},
+      ];
+      const treeEl = document.getElementById("llmTree");
+      if (treeEl) {
+        treeEl.innerHTML =
+          '<div class="llm-tree-root"><span class="glyph">◆</span> grammar.pl <span class="llm-count">induced by ALEPH</span></div>' +
+          '<div class="llm-branches">' +
+          TREE.map((n) =>
+            '<div class="llm-node">' +
+              '<div class="llm-node-head">' +
+                '<span class="llm-chevron">▶</span>' +
+                '<span class="llm-node-name">' + n.name + "</span>" +
+                '<span class="llm-node-desc">' + n.desc + "</span>" +
+                '<span class="llm-count">' + n.count + " clauses</span>" +
+              "</div>" +
+              '<div class="llm-node-body"><div class="llm-node-body-inner">' +
+                n.clauses.map((c) =>
+                  '<div class="llm-clause"><pre>' + c.code + "</pre>" +
+                  '<div class="why">' + c.why + "</div></div>"
+                ).join("") +
+                '<div class="llm-clause"><div class="why">…and ' + (n.count - n.clauses.length) +
+                  " more clauses of the same predicate.</div></div>" +
+              "</div></div>" +
+            "</div>"
+          ).join("") +
+          "</div>";
+        treeEl.querySelectorAll(".llm-node-head").forEach((head) => {
+          head.addEventListener("click", () => head.parentElement.classList.toggle("is-open"));
+        });
+        // open the first branch by default so it doesn't look inert
+        const first = treeEl.querySelector(".llm-node");
+        if (first) first.classList.add("is-open");
+      }
+    })();
+
+    // Pipeline steppers (IPCV coursework demos)
+    (function () {
+      const PIPES = {
+        pipeCW1: [
+          { img: "ipcv-demo/cw1/1_original.jpg",   label: "Input",              desc: "The original image the detector runs on." },
+          { img: "ipcv-demo/cw1/2_gradient.jpg",   label: "Gradient magnitude", desc: "Edge strength from a convolution / Sobel operator I implemented by hand — no library filters." },
+          { img: "ipcv-demo/cw1/3_violajones.jpg", label: "Viola–Jones",        desc: "A Haar cascade run with relaxed thresholds, deliberately over-proposing candidate regions." },
+          { img: "ipcv-demo/cw1/4_houghspace.jpg", label: "Hough space",        desc: "A hand-coded Circle Hough Transform votes for circle centres — brighter means stronger agreement." },
+          { img: "ipcv-demo/cw1/5_houghcircle.jpg",label: "Detected circle",    desc: "The peak in Hough space becomes the fitted dartboard circle (green)." },
+          { img: "ipcv-demo/cw1/6_final.jpg",      label: "Final detection",    desc: "Cascade candidates refined by the Hough circle → the final box. Higher true-positive rate, better IoU, faster runtime." },
+        ],
+        pipeCW2: [
+          { img: "ipcv-demo/cw2/1_stereo_left.jpg",  label: "Left view",       desc: "A scene of spheres rendered from the left camera (Open3D)." },
+          { img: "ipcv-demo/cw2/2_stereo_right.jpg", label: "Right view",      desc: "The right camera render — together these form the stereo pair." },
+          { img: "ipcv-demo/cw2/3_depth.jpg",        label: "Depth map",       desc: "The rendered depth channel, used to check the reconstruction." },
+          { img: "ipcv-demo/cw2/4_hough.jpg",        label: "Circle detection",desc: "A Hough circle transform locates and labels each sphere in both views." },
+          { img: "ipcv-demo/cw2/5_epipolar.jpg",     label: "Epipolar match",  desc: "Epipolar-line geometry matches each circle across the two views (correspondences)." },
+          { img: "ipcv-demo/cw2/6_reconstruction.jpg", label: "3D reconstruction", desc: "Triangulated sphere centres and radii, reconstructed in 3D (wireframe) against the camera frustum." },
+        ],
+        pipeDiss: [
+          { img: "Photos/Architecture_Diagram.png", label: "Architecture",      desc: "The four-layer neurosymbolic pipeline — the ALEPH-induced symbolic grammar, the neural GPT, the soft-mask interface between them, and the evaluation / legal-domain layers." },
+          { img: "Photos/DissLossCurves.png",       label: "Pretraining loss",   desc: "Cross-entropy for the matched 100%-corpus run — BPE, domain-tokeniser and constrained models; train (solid) vs validation (dashed)." },
+          { img: "Photos/Mayoniser.png",            label: "Domain tokeniser",   desc: "My morphology-based domain-specific tokeniser (the ‘Mayoniser’) — morpheme decomposition with persistent part-of-speech, dependency and entity tags." },
+          { img: "Photos/Probes.png",               label: "Sample generations", desc: "One sampled continuation per model on legal-domain prompts — unconstrained (BPE and domain-tokeniser) vs constrained." },
+        ],
+      };
+      Object.keys(PIPES).forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const stages = PIPES[id];
+        el.innerHTML =
+          '<div class="pipe-stages">' +
+            stages.map((s, i) =>
+              '<button class="pipe-chip' + (i === 0 ? " is-active" : "") + '" type="button" data-i="' + i + '">' +
+                '<span class="n">' + (i + 1) + "</span>" + s.label +
+              "</button>"
+            ).join("") +
+          "</div>" +
+          '<div class="pipe-stage-wrap">' +
+            '<span class="pipe-counter"></span>' +
+            '<button class="pipe-arrow prev" type="button" aria-label="Previous stage">‹</button>' +
+            '<img class="pipe-img" alt="">' +
+            '<button class="pipe-arrow next" type="button" aria-label="Next stage">›</button>' +
+          "</div>" +
+          '<div class="pipe-cap"><span class="lbl"></span><span class="desc"></span></div>';
+
+        const chips = el.querySelectorAll(".pipe-chip");
+        const img = el.querySelector(".pipe-img");
+        const counter = el.querySelector(".pipe-counter");
+        const lbl = el.querySelector(".pipe-cap .lbl");
+        const desc = el.querySelector(".pipe-cap .desc");
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let cur = 0;
+        // preload
+        stages.forEach((s) => { const p = new Image(); p.src = s.img; });
+
+        function show(i) {
+          cur = (i + stages.length) % stages.length;
+          const s = stages[cur];
+          const set = () => {
+            img.src = s.img; img.alt = s.label;
+            if (!reduce) requestAnimationFrame(() => { img.style.opacity = "1"; });
+          };
+          if (reduce) { set(); } else { img.style.opacity = "0"; setTimeout(set, 150); }
+          counter.textContent = (cur + 1) + " / " + stages.length;
+          lbl.textContent = s.label;
+          desc.textContent = s.desc;
+          chips.forEach((c, ci) => c.classList.toggle("is-active", ci === cur));
+        }
+        chips.forEach((c) => c.addEventListener("click", () => show(+c.getAttribute("data-i"))));
+        el.querySelector(".pipe-arrow.prev").addEventListener("click", () => show(cur - 1));
+        el.querySelector(".pipe-arrow.next").addEventListener("click", () => show(cur + 1));
+        if (el.classList.contains("pipe-zoom")) {
+          img.addEventListener("click", () => window.open(stages[cur].img, "_blank"));
+        }
+        show(0);
+      });
+    })();
 
     // Auto-resize the Feather (Quill) booking iframe to its content
     window.addEventListener('message', (e) => {

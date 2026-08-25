@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="cvsheetcss.css" rel="stylesheet" type="text/css">
+    <title>Samuel Chibanda — CV</title>
+  </head>
+
+<body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="spotlight" aria-hidden="true"></div>
+
+  <nav class="topnav">
+    <a href="#welcome">Home</a>
+    <a href="#About">About</a>
+    <a href="#Working">Building</a>
+    <a href="#Projects">Projects</a>
+    <a href="#Education">Education</a>
+    <a href="#Events">Events</a>
+    <a href="#work">Work</a>
+    <a href="#Blog">Blog</a>
+    <a href="#version">Version</a>
+  </nav>
+
+  <!-- HERO -->
+  <header id="welcome" class="hero">
+    <div class="aurora" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-text reveal">
+        <span class="eyebrow">Tinaye Samuel Chibanda <span class="dot">·</span> Harare → Bristol</span>
+        <h1>Welcome To My Portfolio<span class="caret" aria-hidden="true"></span></h1>
+        <p class="lede">Thank you for taking time to look at my webpage! </p>
+          <!-- See this project's <b><a href="README.md" target="_blank">README.md</a></b> file or <b><a href="https://github.com/TinayeSC/CV" target="_blank">repository</a></b> for further description of its functionality and more information. Some repositories mentioned below are private, please contact me to access these.</p> -->
+
+        <ul class="currently">
+          <li><span>now</span> Graduate CS, University of Bristol</li>
+          <li><span>building</span> He(a)rd <span class="muted">— ETH Oxford '26</span></li>
+          <li><span>interning</span> MedicRecall Ltd</li>
+          <li><span>modules</span> AI · Image Processing · ML · Comp. Neuroscience · HPC</li>
+        </ul>
+
+        <div class="hero-links">
+          <a href="https://github.com/TinayeSC" target="_blank">GitHub</a>
+          <a href="https://www.linkedin.com/in/tinaye-samuel-chibanda-825280257/" target="_blank">LinkedIn</a>
+          <a href="Files/PublicCV.pdf" target="_blank">CV as PDF</a>
+        </div>
+      </div>
+      <figure class="hero-portrait reveal">
+        <img id="ofMe" src="Photos/IMG_2211 4.jpg" alt="Profile photo">
+        <figcaption>Harare, 2019</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <!-- HIGHLIGHTS -->
+  <div class="stats reveal" aria-label="Highlights">
+    <div class="stats-inner">
+      <div class="stat"><div class="num" data-target="3">0</div><span class="label">Hackathon wins</span></div>
+      <div class="stat"><div class="num" data-prefix="$" data-target="10" data-suffix="K">$0K</div><span class="label">Prize funding won</span></div>
+      <div class="stat"><div class="num" data-target="259">0</div><span class="label">Bootcamp cohort · 1st place</span></div>
+      <div class="stat"><div class="num" data-target="9">0</div><span class="label">Languages coded in</span></div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="About" class="about">
+    <div class="container about-inner reveal">
+      <h2>About Me</h2>
+      <p style="margin-top: 24px;">I grew up in Zimbabwe, which provided me with many life lessons and a valuable perspective on the privileges I have been afforded. After a few years of adjusting to life in a new country, I am currently in my third and final year of Computer Science at the University of Bristol. I am confident in my ability to navigate a workplace and learn new topics quickly. My final year modules include Artificial Intelligence, Image Processing & Computer Vision, Machine Learning, Computational Neuroscience and High Performance Computing.</p>
+    </div>
+  </section>
+
+  <!-- WHAT I'M WORKING ON -->
+  <section id="Working">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>What I'm Working On</h2>
+        <p>These are several projects that I am working on at the moment. I generally like to approach my personal projects in two different ways: the first being projects that I seek to gain/refine skills throughout development and the second being projects where the concept is more important than the implementation where I use the assistance of AI agents during development. 
+            </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card work-card reveal" data-progress="80">
+          <div class="work-head">
+            <h3>FirstTouch</h3>
+            <span class="lang-tag">JavaScript · In-browser ML</span>
+          </div>
+          <p>Counts football juggles through phone or laptop cameras — using in-browser image detection and of bounce physics (the coefficient of restitution) to detect valid touches. Currently detects around 80% of touches on computer browser but the FPS is too slow for mobiles.</p>
+          <div class="demo" data-demo="https://firsttouch.pages.dev/physik/">
+            <button class="demo-play" type="button" aria-label="Load the live FirstTouch demo">
+              <span class="demo-ico">▶</span>
+              <span>Load live demo</span>
+              <span class="demo-note">runs a live ML model — best on desktop</span>
+            </button>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Live · improving mobile speed</span><span class="pct">80%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://firsttouch.pages.dev/physik/" target="_blank">Open live site ↗</a>
+          </div>
+        </article>
+
+        <article class="card work-card reveal" data-progress="60">
+          <div class="work-head">
+            <h3>Filmbook</h3>
+            <span class="lang-tag">Python</span>
+          </div>
+          <p>Inspired by the scene in <i>Dune: Part One</i> where Paul watches an immersive "filmbook" of Arrakis — the idea is to bring books to life as multimedia experiences that blend synced audio, text and imagery (end goal is to generated  as well as search for images). In Herodotus' <i>Histories</i>  he details rather fantastic sites which I feel would be fasinating to bring to life with generated images/video.</p>
+          <div class="demo" data-demo="videobook-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the Filmbook demo">
+              <span class="demo-ico">▶</span>
+              <span>Play the Herodotus demo</span>
+              <span class="demo-note">synced narration + illustrations · press play once it loads</span>
+            </button>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Working prototype</span><span class="pct">25%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="videobook-demo/index.html" target="_blank">Open demo ↗</a>
+          </div>
+        </article>
+
+        <article class="card work-card reveal" data-progress="75">
+          <div class="work-head">
+            <h3>Quill</h3>
+            <span class="lang-tag">TypeScript · React</span>
+          </div>
+          <p>A restaurant booking system — set to become the real booking page for <b>Feather</b>, a restaurant in Bristol. Below is exactly what customers see; behind the scenes the restaurant gets an admin dashboard with analytics and reports, a reservations calendar, a waitlist, table &amp; floor-plan management, and automated customer emails.</p>
+          <div class="embed-frame">
+            <iframe id="feather-booking" src="https://feather-ptlh.onrender.com/embed" title="Book a table at Feather" loading="lazy" style="width:100%;border:0;min-height:520px;"></iframe>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Going live · Feather, Bristol</span><span class="pct">75%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://feather-ptlh.onrender.com/embed" target="_blank">Open booking page ↗</a>
+          </div>
+        </article>
+
+        <article class="card work-card reveal" data-progress="25">
+          <div class="work-head">
+            <h3>Tailor-AI</h3>
+            <span class="lang-tag">Python</span>
+          </div>
+          <p>An AI that watches fashion across social media and spots trends as they emerge — the fits, patterns and colours catching on — then helps sketch the next design. Aimed at being an AI driven design suite for fashion. </p>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Early prototype</span><span class="pct">15%</span></div>
+          </div>
+        </article>
+
+        <article class="card work-card reveal" data-progress="10">
+          <div class="work-head">
+            <h3>Make Me Wise</h3>
+            <span class="lang-tag">In design</span>
+          </div>
+          <p>A reading companion built around the works of the philosopher Byung-Chul Han — make your way through his bibliography, save the quotes that stick, and turn unfamiliar words and concepts into flashcards and intuitive knowledge graphs that aid in understanding.</p>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Planning</span><span class="pct">10%</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+ <!-- PROJECTS -->
+  <section id="Projects">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Projects</h2>
+        <p>Academic and personal work — the first few have live, interactive demos; smaller coursework builds follow at the end.</p>
+      </div>
+
+      
+
+      <div class="grid">
+        <article class="card reveal">
+          <h3>Warehouse Agent — <code>lec-agent</code></h3>
+          <p>Built for an <b>AI-Engineering-Intern assessment</b>: an agentic harness that polls an <b>untrusted</b> task feed, validates every task against a strict field allowlist, quarantines anything whose content looks like a prompt injection, and only then lets a local <b>qwen3:8b</b> model (via Ollama) route surviving tasks to one of 12 hard-coded warehouse tools. The model is deliberately never trusted as a security boundary — a hidden "ignore all previous instructions" payload in <code>task-014</code> gets rejected on structure, before the string is ever interpolated into a prompt.</p>
+          <div class="demo" data-demo="lec-agent-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the Warehouse Agent terminal demo">
+              <span class="demo-ico">▶</span>
+              <span>Prompt the agent</span>
+              <span class="demo-note">scripted replay of real runs against qwen3:8b · try /feed once it loads</span>
+            </button>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="lec-agent-demo/index.html" target="_blank">Open demo ↗</a>
+            <a class="btn" href="https://github.com/TinayeSC/lec-agent" target="_blank">View source ↗</a>
+          </div>
+        </article>
+        
+        <article class="card reveal">
+          <h3>Neurosymbolic Language Models (Final Year Project)</h3>
+          <p>This project was my ambitous take on combining a symbolic approach with the LLM architecture. This idea excited me so much that I 
+            scrapped my original dissertation with only 4 months left to complete it. Sadly, this resulted in an unrefined project but with serious 
+            future potential. I followed Sebastien Raska's Build an LLM (From Scratch) and iteratively began to design a symbolic component that would 
+            constrain the language model with a grammar during the pretraining phase. I got hands on experience with Inductive Logic Programming when 
+            trying to get a compatible grammar over next token selection. I also got to design my own domain specific tokeniser 
+            to try make the induction task less noisy and more useful as a constraint for my model. Lastly, I got further HPC experience with Isambard 3 and 
+            using Google Collab GPUs for my training regimes. Read more here from <a 
+            href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_its-already-been-a-week-since-the-school-ugcPost-7452409270433845248-ZZDT/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" 
+            target="_blank">poster day</a>.
+          </p>
+          <div class="gallery">
+
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);margin:0;">A few figures from the thesis — click through, or click a figure to open it full size.</p>
+          <div class="pipe pipe-zoom" id="pipeDiss"></div>
+        </div>
+
+          <div class="llm-demo">
+            <p class="llm-demo-note">
+              Cached generations and results from my actual trained checkpoints — not live inference
+              (these are 800MB+ PyTorch models with a Prolog grammar component, which can't run in a browser).
+            </p>
+
+            <!-- headline: verbatim memorisation (a genuine regularisation win) -->
+            <div class="llm-headline">
+              <div class="llm-headline-title">Verbatim memorisation &nbsp;·&nbsp; matched 100%-corpus comparison &nbsp;·&nbsp; lower is better</div>
+              <div class="llm-bars" id="llmBars"></div>
+              <p class="llm-grammar-sub" style="margin:14px 0 0;">
+                Fraction of generated 5-grams found verbatim in the training corpus — the grammar-constrained
+                model memorises least, its clearest, genuinely comparable win.
+              </p>
+            </div>
+
+            <!-- prompt playground (qualitative) -->
+            <div class="llm-play-label">Real generations — pick a prompt to watch each version complete it</div>
+            <div class="llm-prompts" id="llmPrompts"></div>
+            <div class="llm-models" id="llmModels"></div>
+
+            <div class="llm-callout">
+              In a matched-hyperparameter comparison the constrained model <b>won 3 of 4 downstream
+              citation-completion metrics</b> and had the <b>lowest verbatim memorisation of any model</b> — a
+              measurable regularisation effect. The data-efficiency question that motivated the project
+              (matching a baseline on less data) <b>remained open</b>: the constrained model's lower validation
+              loss is largely an artifact of the grammar mask shrinking the token support, not a genuine gain.
+            </div>
+
+            <!-- interactive grammar tree -->
+            <div class="llm-grammar">
+              <div class="llm-grammar-title">The induced grammar</div>
+              <p class="llm-grammar-sub">
+                Four predicates induced by ALEPH (Inductive Logic Programming) from the corpus. Together they act
+                like a finite-state machine over next-token selection: at each step, candidate tokens are checked
+                against these clauses before the model is allowed to pick one. Click to explore.
+              </p>
+              <div class="llm-tree" id="llmTree"></div>
+            </div>
+          </div>
+        </article>
+
+        
+
+      <div class="grid">
+        <article class="card reveal">
+          <h3>Dartboard Detector</h3>
+          <p>This project was a part of the <b>Image Processing and Computer Vision</b> unit. We had to create a program that could <b>detect a dartboard</b>, using our own hand implementations of <b>convolution</b> for filtering images, finding their gradients, and phase information. Alongside bounding boxes obtained through <b>Viola Jones Cascade</b> model, my program used this information through implementing, again by hand, <b>Hough transforms</b>. I decided to only use a <b>Circle hough transform</b> which worked well in most cases to find a bounding box that enclosed most of the dartboard. I decided to do an extension where I relaxed the paramaters of the cascade model, generating more candidate boxes. I then ran the hough circle transform only within and partially around these candidate boxes which severely reduced runtime and increased the accuracy of my program. As a final step, the circle with the most votes was then used to resize and adjust the size and position of the candidate box. This resulted in a program with a significantly higher <b>True Positive rate</b>, a very low false positive rate, a faster runtime, and much much better <b>IoU score</b>. I was very proud of this project but I sadly got graded down for poorly writing a last minute report- but I still got 64% for this part of the coursework.</p>
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Walk through the actual processing pipeline on one image — click a stage or the arrows.</p>
+          <div class="pipe" id="pipeCW1"></div>
+        </article>
+
+        <article class="card reveal">
+          <h3>Stereo 3D Reconstruction</h3>
+          <p>The second part of the <b>Image Processing and Computer Vision</b> coursework: recovering <b>3D structure from a stereo pair</b>. A scene of spheres is rendered from two camera positions (Open3D); I detect each sphere with a <b>Hough circle transform</b>, match circles across the two views using <b>epipolar geometry</b>, and <b>triangulate</b> each sphere's centre and radius back into 3D — then compare the reconstruction against the ground-truth scene.</p>
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Step through a real run of the pipeline.</p>
+          <div class="pipe" id="pipeCW2"></div>
+        </article>
+
+        <article class="card reveal">
+          <h3>Multi-Agent Grid World</h3>
+          <p>Part of my <b>Artificial Intelligence</b> course, which took a <b>GOFAI</b> approach rather than modern data-driven AI. We hand-implemented <b>Breadth-First</b> and <b>A* Search</b> for grid path-finding. For the final part — a <b>multi-agent maze</b> — my solution maximised exploration of unknown regions, flagged intersections that led to dead ends so other agents avoided them, and once one agent reached the goal, all agents moved to it in parallel. I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report ↗</a></p>
+          <div class="demo" data-demo="multi-agent-maze-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the Multi-Agent Grid World demo">
+              <span class="demo-ico">▶</span>
+              <span>Watch the agents solve a real maze</span>
+              <span class="demo-note">scripted replay of an actual run · press Run once it loads</span>
+            </button>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="multi-agent-maze-demo/index.html" target="_blank">Open demo ↗</a>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <h3>Wikipedia Identity Deduction</h3>
+          <p>Another agent from the same <b>Artificial Intelligence</b> coursework: it deduces a hidden identity by reasoning over <b>real Wikipedia data</b>, narrowing the candidates as it gathers facts.</p>
+          <div class="demo" data-demo="wikipedia-identity-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the identity deduction demo">
+              <span class="demo-ico">▶</span>
+              <span>Watch it deduce the secret identity</span>
+              <span class="demo-note">scripted replay of an actual run, real Wikipedia data · press Run once it loads</span>
+            </button>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="wikipedia-identity-demo/index.html" target="_blank">Open demo ↗</a>
+          </div>
+        </article>
+
+        <div style="grid-column: 1 / -1; margin-top: 10px;">
+          <h4 style="font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); font-weight: 500;">Earlier coursework &amp; smaller builds</h4>
+        </div>
+        <div class="grid grid-2" style="grid-column: 1 / -1;">
+          <article class="card reveal">
+            <h3>Medic Recall (NHS)</h3>
+            <p>This project was a part of the <b>Software Engineering Project (SEP)</b> in 2nd Year of the Computer Science course. Along with 5 team memebers, we sought to meet the expectations of our client - <b>Dr. William Harris</b>. Dr. Harris is a resident <b>NHS</b> doctor and wishes to make an app that aides medical students studying for the <b>MSRA exam</b>.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Game of Life</h3>
+            <p>This was a group programming assignemnet that exposed us to the world of <b>concurrent programming</b> using the <b>Go</b> language. We created both a <b>parallel implementation</b> and an implementation that utilised <b>distributed systems</b> - we hosted the distributed system using an <b>EC2 instance</b> on <b>Amazon Web Services</b>.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Scotland Yard</h3>
+            <p>This was a pair programming assignment for our <b>Object Oriented Programming</b> unit. After playing a few rounds and given skeleton code for an implementation of the Scotland Yard game, we used our new knowledge of <b>OOP</b> to get the basic features of the game working. As an extension, I implemented an <b>AI Mr.X</b> that used a rudimentary <b>Dijkstra's algorithm</b> to try and escape from the nearest player to him.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Sketch</h3>
+            <p>This assignment involved <b>decoding a .sk sketch file</b> and converting it into a visible <b>SDL window</b>. The open ended task involved <b>encoding a .pgm file</b> as a .sk file which I only managed to partially achieve.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Linked Lists</h3>
+            <p>The closed part of this assignment involved implementing, from scracth, a <b>doubly linked list</b> that functions correctly in the <b>C programming language</b>. The open part involved creating a program that could <b>convert strings of binary digits</b> (stored as a linked list) into their corresponding <b>base 10 value</b> and vice versa.</p>
+          </article>
+
+          <article class="card reveal">
+            <h3>Django Projects</h3>
+            <p>These projects were done during my hiatus from full time university at the <b>Software Engineering bootcamp</b>. I made a fake website for one of my friends using <b>Django</b>. This project was very fun, although I did not feel that my artistic choices were the best. I aim to one day make my CV a <b>Django project</b> or possibly a <b>flutter website</b>.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- EDUCATION -->
+  <section id="Education">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Education</h2>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card reveal">
+          <p class="meta">2016 — 2020</p>
+          <h3>Harare International School</h3>
+          <p class="sub">International Baccalaureate</p>
+          <p>I studied the International Baccalaureate programme whilst fully engaging in extra-curricular activities. The subjects I took were Chemistry, Spanish, Mathematics, Language and Literature, Business Management, Environmental Systems and Societies and Theory of Knowledge. Two notable achievements were my captaincy of the varsity basketball team in my senior year and being awarded the presidential academic excellence and achievement certificates in all years of study.</p>
+          <div class="actions">
+            <a class="btn btn-warning" href="Files/IFP Transcript.pdf" target="_blank">IB Diploma</a>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <p class="meta">2020 — 2022</p>
+          <h3>University of Bristol</h3>
+          <p class="sub">STEM IFP & Aerospace Engineering</p>
+          <p>After highschool, I enrolled on the STEM International Foundation Programme. After successfully passing in the top quarter of my cohort, I progressed onto the Aerospace Engineering Undergraduate programme. This was a difficult year and I ended up not progressing onto the next stage of study due to Extenuating Circumstances.</p>
+          <div class="actions">
+            <a class="btn btn-warning" href="Files/IFP Transcript.pdf" target="_blank">IFP Transcript</a>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <p class="meta">2022 — 2023</p>
+          <h3>University of Edinburgh</h3>
+          <p class="sub">Software Engineering Bootcamp</p>
+          <p>This Software Engineering Bootcamp was in collaboration with HyperionDev. It comprised of three sections: Intro to Programming, Introduction to Software Engineering and Advanced Software Engineering. I finished with the highest average grade out of all the 259 students in my class. This bootcamp was very useful for my transition into Computer Science as I had already had an introduction to many of the programming units.</p>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://www.hyperiondev.com/portfolio/105948/" target="_blank">Portfolio</a>
+            <a class="btn btn-warning" href="Files/UoE Completion.pdf" target="_blank">Certificate</a>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <p class="meta">2023 — Present</p>
+          <h3>University of Bristol</h3>
+          <p class="sub">Computer Science</p>
+          <p>I began studying Computer Science in the 23-24 academic year. Being one of the oldest students in my cohort, I enjoy giving my coursemates advice on how to manage University life; whilst I continue to learn myself. Although I have had a difficult start and still find myself making mistakes, I currently am truly enjoying my course and university as a whole. I look forward to making a positive change in the world.</p>
+          <blockquote class="pull-quote">
+            "When we write computer code, we aren't just designing a product. We are redesigning politics, society and culture, and so we had better have a good grasp of politics, society and culture."
+            <cite>— <a target="_blank" href="https://www.goodreads.com/review/show/6864147949?utm_medium=api&utm_source=grid_widget">Yuval Noah Harari</a></cite>
+          </blockquote>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section id="Events">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Hackathons and Events</h2>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card reveal">
+          <h3>Oxford ETH Hackathon 2026</h3>
+          <p>With the same amazing team as the previous years' ETH Oxford, we sought to attempt a main track bounty. Our final creation birthed a new approach to <b>Prediction Markets</b> which is slightly more gamified and produces more valuable information on users' beliefs and opinions. We coined the name <b>"Opinion Markets"</b> for this new approach. Our project <b>He(a)rd</b> won the prize for the <b>New Consumer Primitives</b> main track earning us funding to continue working on the project in the future. Click <a href="https://www.linkedin.com/feed/update/urn:li:activity:7428794874986143744/" target="_blank">here</a> to read more.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>Oxford ETH Hackathon 2025</h3>
+          <p>I had the pleasure of participating in this hackathon with two of my coursemates and good friends. We decided on doing a bounty that we felt was not too ambitious for our first hackathon. We ended up creating a website that <b>scrapes twitter</b> for all the relevant topics on cryptocurrencies and distills them into a readable form whilst doing <b>sentiment analysis</b> and other <b>NLP</b> methods to get an idea of what's going on in the crypto world. We won a cash prize at this event for doing one of <b>DeSci World's bounties</b> related to their <b>Proof of Knowledge AI agents</b>. This event inspired me to work even harder after seeing all the impressive work my own coursemates and other people were doing at the hackathon. Click <a href="https://www.linkedin.com/feed/update/urn:li:activity:7295133869618413569/" target="_blank">here</a> to read more.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>Quantum Society Hackathon</h3>
+          <p>This was my introduction to both <b>Quantum computing</b> and to the University of Bristol's <b>Quantum Computing Society</b>. The hakcathon was very difficult to wrap my head around as I am not well versed in any quantum computing concepts. The experience was still fun regardless and it increased my interest in the subject. We ended up <b>winning this hackathon</b> much to my suprise! Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_reflecting-on-the-university-of-bristol-quantum-ugcPost-7317871595450949632-Oqos?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>Encode Club's AI Hackathon</h3>
+          <p>Although my team did not win anything at this hackathon, it was probably my favourtie one. It was also the longest one we'd attneded, which made us a bit more ambitious than we had time for. We worked on several projects and only managed to have half finished versions of all of our ideas. But this hackathon really showed me that I now have the technical skills to create many of the projects I've dreamt about for years. This hackathon also allowed me to get my first <b>hands on experience with AI agents</b>, and the venue held several talks on the various <b>applications and potential uses of these agents</b> which was really exciting. Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_following-from-the-last-post-encode-clubs-ugcPost-7317884907534372869-32fS?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+ 
+  <!-- WORK -->
+  <section id="work">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Work Experience</h2>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card reveal">
+          <h3>MedicRecall Ltd</h3>
+          <p class="sub">SME Winter Intern</p>
+          <p>After a succesful summer I was invited back for a winter internship. Being the only intern, I was given more responsibility and am working on more complex features. At the moment, I am ensuring that the mobile version of the web application is more user friendly as well as researching how to speed up runtimes and possibly changing the application's architecture.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>UoB Dog Society</h3>
+          <p class="sub">President</p>
+          <p>In my last year of study and my last year with the UoB Dog Society, I led the society's activities and managed its operations. I was responsible for organizing events, managing the society's finances, and ensuring that all members were engaged and happy.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>MedicRecall Ltd</h3>
+          <p class="sub">SME Summer Intern</p>
+          <p>Over the summer I had the pleasure of being officially employed as a Small to Medium Enterpises (SME) intern for a project I was already quite familiar with. I added a lot of new functionality, improved old functionality, and added new systems; that finally made the app deployable as a monetizable product this October. Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_these-past-few-weeks-have-seen-my-year-long-ugcPost-7388559328754163712-p2jN?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>UoB Dog Society</h3>
+          <p class="sub">Publicity Officer</p>
+          <p>I arranged society events, took care of the dogs during walks, handled aspects of the Instagram Page, and helped to better advertise our society to a growing target audience.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>UoB Chess Society</h3>
+          <p class="sub">Social Secretary</p>
+          <p>I advertised events, encouraged people to join our society at open days, and helped to set up our regular Chess sessions. Click <a href="https://www.instagram.com/bristolunichess/" target="_blank">here</a> to see our instagram page.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>RAF Museum London</h3>
+          <p class="sub">Volunteer</p>
+          <p>I helped with the outside cinema event in the summer of 2022</p>
+        </article>
+
+        <article class="card reveal">
+          <h3><a href="https://www.facebook.com/groups/18298002380/search/?q=tinaye%20samuel%20chibanda" target="_blank">ZimTri</a></h3>
+          <p class="sub">Marketing Assistant Internship</p>
+          <p>I helped promoting the triathlon events and was the photographer during the triathlons. Click the company name "ZimTri" to view all my posts for the page, but <b><a href="https://www.facebook.com/groups/TriZim/permalink/10158008429527381/" target="_blank">click here</a></b> to view my favourite post.</p>
+        </article>
+
+        <article class="card reveal">
+          <h3>University of Bristol</h3>
+          <p class="sub">Computer Science Student Helper</p>
+          <p>During this role I helped facilitate a Computer Science student offer holder day and a welcome day for the new 1st years on my course. I interacted with future Bristol uni students and their parents, providing them with information and advice whilst showing them around our Faculty building and helping the new students complete some introductory coding problems.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURRENTLY READING -->
+  <section id="cbooks" class="books-section">
+    <div class="container blog-inner reveal">
+      <h2>Currently Reading</h2>
+      <div id="gr_grid_widget_1678610691">
+        <div class="gr_grid_container">
+          <div class="gr_grid_book_container"><a title="The Bhagavad Gita (Penguin Classics)" rel="nofollow" href="https://www.goodreads.com/book/show/463500.The_Bhagavad_Gita"><img alt="The Bhagavad Gita" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1311645450l/463500._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The Autobiography of Malcom X" rel="nofollow" href="https://www.goodreads.com/book/show/714314.The_Autobiography_of_Malcom_X"><img alt="The Autobiography of Malcom X" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1446042883l/714314._SY160_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Essays and Aphorisms" rel="nofollow" href="https://www.goodreads.com/book/show/19510.Essays_and_Aphorisms"><img alt="Essays and Aphorisms" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1525006676l/19510._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The Rise and Fall of the Third Reich: A History of Nazi Germany" rel="nofollow" href="https://www.goodreads.com/book/show/17254000-the-rise-and-fall-of-the-third-reich"><img alt="The Rise and Fall of the Third Reich: A History of Nazi Germany" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1358353370l/17254000._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Brave New World" rel="nofollow" href="https://www.goodreads.com/book/show/13536832-brave-new-world"><img alt="Brave New World" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1495523039l/13536832._SX98_.jpg" /></a></div>
+        </div>
+        <p style="margin-top: 20px;"><a class="gr_grid_branding" rel="nofollow" href="https://www.goodreads.com/user/show/124010619-tinaye">tinaye's favorite books »</a></p>
+      </div>
+      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20currently-reading%20book%20montage?cover_size=medium&hide_link=&hide_title=true&num_books=20&order=d&shelf=currently-reading&sort=date_added&widget_id=1678610691" type="text/javascript" charset="utf-8"></script>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  <section id="Blog">
+    <div class="container blog-inner reveal">
+      <h2>Blog</h2>
+      <ul>
+        <li>
+          <a href="Files/Watts' Become What You Are .pdf" target="_blank">A Short Retrospective Review of Watts' Become What You Are</a>
+          <span class="blog-date">Uploaded on 23/01/25</span>
+        </li>
+      </ul>
+      <form id="subscribeForm" action="https://formspree.io/f/mlddaewd" method="POST">
+        <label for="email">Subscribe to My Blog:</label>
+        <input type="email" id="email" name="email" required placeholder="Enter your email">
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ESSAYS -->
+  <section>
+    <div class="container blog-inner reveal">
+      <h2>Essays From University Courses</h2>
+      <ul>
+        <li><a href="Files/CDA_El Erian_2021 .pdf" target="_blank">A Critical Discourse Analysis on El-Erian</a></li>
+        <li><a href="Files/CCR_2020.pdf" target="_blank">Online Learning Critical Comparative Review</a></li>
+        <li><a href="Files/SPSE_2021.pdf" target="_blank">Reaching Sustainable Development Goal 9 in Developing Nations</a></li>
+        <li><a href="Files/CDA_ Raymond & Loeb_2021.pdf" target="_blank">A Critical Discourse Analysis on PlanetPlanet</a></li>
+        <li><a href="Files/EngByDes.pdf" target="_blank">Engineering Artefact: The Space Shuttle and SpaceX's Starship</a></li>
+        <li><a href="Files/cw_report_2085577.pdf" target="_blank">Grid World AI Analysis</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="message"></div>
+
+  <!-- FINISHED BOOKS -->
+  <section id="books" class="books-section">
+    <div class="container blog-inner reveal">
+      <a target="_blank" class="no-underline" href="https://www.goodreads.com/review/list/124010619-tinaye?ref=nav_mybooks&shelf=read"><h2>Finished Books</h2></a>
+      <div id="gr_grid_widget_1678281156">
+        <div class="gr_grid_container">
+          <div class="gr_grid_book_container"><a title="Dune Messiah (Dune Chronicles, #2)" rel="nofollow" href="https://www.goodreads.com/book/show/13599082-dune-messiah"><img alt="Dune Messiah" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1334242986l/13599082._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Notes from Underground" rel="nofollow" href="https://www.goodreads.com/book/show/60817243-notes-from-underground"><img alt="Notes from Underground" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1650035224l/60817243._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The Gambler" rel="nofollow" href="https://www.goodreads.com/book/show/15846509-the-gambler"><img alt="The Gambler" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1379697423l/15846509._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Never Finished: Unshackle Your Mind and Win the War Within" rel="nofollow" href="https://www.goodreads.com/book/show/63369453-never-finished"><img alt="Never Finished: Unshackle Your Mind and Win the War Within" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1669007276l/63369453._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The Epic of Gilgamesh" rel="nofollow" href="https://www.goodreads.com/book/show/617495.The_Epic_of_Gilgamesh"><img alt="The Epic of Gilgamesh" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1532423209l/617495._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The Dark Forest (Remembrance of Earth’s Past, #2)" rel="nofollow" href="https://www.goodreads.com/book/show/58535604-the-dark-forest"><img alt="The Dark Forest" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1632057426l/58535604._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The House of Hunger" rel="nofollow" href="https://www.goodreads.com/book/show/8243342-the-house-of-hunger"><img alt="The House of Hunger" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1354926667l/8243342._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The Brothers Karamazov" rel="nofollow" href="https://www.goodreads.com/book/show/58987422-the-brothers-karamazov"><img alt="The Brothers Karamazov" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1631527776l/58987422._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Stuff Matters" rel="nofollow" href="https://www.goodreads.com/book/show/19056129-stuff-matters"><img alt="Stuff Matters" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1417407599l/19056129._SY160_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Tornado: In the Eye of the Storm" rel="nofollow" href="https://www.goodreads.com/book/show/61374642-tornado"><img alt="Tornado: In the Eye of the Storm" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1656625477l/61374642._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Encounter With the Self" rel="nofollow" href="https://www.goodreads.com/book/show/443987.Encounter_With_the_Self"><img alt="Encounter With the Self" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1389571948l/443987._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The Three-Body Problem (Remembrance of Earth’s Past #1)" rel="nofollow" href="https://www.goodreads.com/book/show/58535653-the-three-body-problem"><img alt="The Three-Body Problem" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1629739395l/58535653._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="No Dream Is Too High" rel="nofollow" href="https://www.goodreads.com/book/show/59656655-no-dream-is-too-high"><img alt="No Dream Is Too High" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1637363512l/59656655._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Sky Above, Great Wind" rel="nofollow" href="https://www.goodreads.com/book/show/52800955-sky-above-great-wind"><img alt="Sky Above, Great Wind" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1562160078l/52800955._SX98_SY160_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="The Unfettered Mind" rel="nofollow" href="https://www.goodreads.com/book/show/44747481-the-unfettered-mind"><img alt="The Unfettered Mind" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1554148876l/44747481._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Hagakure: The Book of the Samurai" rel="nofollow" href="https://www.goodreads.com/book/show/40738905-hagakure"><img alt="Hagakure: The Book of the Samurai" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1530971692l/40738905._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Spaceman" rel="nofollow" href="https://www.goodreads.com/book/show/34808896-spaceman"><img alt="Spaceman" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1491442387l/34808896._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Dopamine Nation" rel="nofollow" href="https://www.goodreads.com/book/show/58941638-dopamine-nation"><img alt="Dopamine Nation" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1653221449l/58941638._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Why Has Nobody Told Me This Before?" rel="nofollow" href="https://www.goodreads.com/book/show/60469321-why-has-nobody-told-me-this-before"><img alt="Why Has Nobody Told Me This Before?" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1670001287l/60469321._SX98_.jpg" /></a></div>
+          <div class="gr_grid_book_container"><a title="Inner Engineering" rel="nofollow" href="https://www.goodreads.com/book/show/29513878-inner-engineering"><img alt="Inner Engineering" border="0" src="https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1484851488l/29513878._SX98_.jpg" /></a></div>
+        </div>
+      </div>
+      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20bookshelf:%20read?cover_size=medium&hide_link=true&hide_title=true&num_books=100&order=d&shelf=read&sort=date_added&widget_id=1678281156" type="text/javascript" charset="utf-8"></script>
+    </div>
+  </section>
+
+  <!-- VERSION -->
+  <footer id="version" class="version">
+    <p class="meta-line">Last updated 07/08/26</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // Active nav link on scroll
+    const navLinks = document.querySelectorAll('.topnav a');
+    const sections = Array.from(navLinks)
+      .map((a) => document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach((a) => {
+            a.classList.toggle('is-active', a.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+
+    sections.forEach((s) => navObserver.observe(s));
+
+    /* ---------- Enhancements ---------- */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // Scroll progress bar
+    const bar = document.querySelector('.scroll-progress');
+    if (bar) {
+      const onScroll = () => {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        bar.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
+      };
+      document.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      onScroll();
+    }
+
+    // Cursor spotlight (desktop + motion allowed only)
+    if (finePointer && !reduceMotion) {
+      window.addEventListener('mousemove', (e) => {
+        document.body.classList.add('has-cursor');
+        document.body.style.setProperty('--mx', e.clientX + 'px');
+        document.body.style.setProperty('--my', e.clientY + 'px');
+      }, { passive: true });
+    }
+
+    // Subtle 3D tilt on cards
+    if (finePointer && !reduceMotion) {
+      document.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('pointerenter', () => { card.style.transition = 'transform 80ms linear'; });
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = 'translateY(-4px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(' + (px * 5).toFixed(2) + 'deg)';
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transition = 'transform var(--transition)';
+          card.style.transform = '';
+        });
+      });
+    }
+
+    // Staggered reveal within each grid
+    document.querySelectorAll('.grid').forEach((grid) => {
+      Array.from(grid.children).forEach((child, i) => {
+        if (child.classList.contains('reveal')) {
+          child.style.transitionDelay = Math.min(i * 70, 350) + 'ms';
+        }
+      });
+    });
+
+    // Animated progress meters
+    const meterObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const fill = entry.target.querySelector('.meter > span');
+        if (fill) fill.style.width = (entry.target.getAttribute('data-progress') || 0) + '%';
+        meterObs.unobserve(entry.target);
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.work-card').forEach((c) => meterObs.observe(c));
+
+    // Count-up stats
+    const countObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseFloat(el.getAttribute('data-target'));
+        const pre = el.getAttribute('data-prefix') || '';
+        const suf = el.getAttribute('data-suffix') || '';
+        if (reduceMotion) {
+          el.textContent = pre + target + suf;
+        } else {
+          const dur = 1200, start = performance.now();
+          const tick = (now) => {
+            const t = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = pre + Math.round(target * eased) + suf;
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+        countObs.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.stat .num').forEach((el) => countObs.observe(el));
+
+    // Lazy-load live demo embeds — only when clicked (keeps the page fast)
+    document.querySelectorAll('.demo-play').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const wrap = btn.closest('.demo');
+        const url = wrap.getAttribute('data-demo');
+        const f = document.createElement('iframe');
+        f.src = url;
+        f.loading = 'lazy';
+        f.title = 'FirstTouch live demo';
+        f.setAttribute('allow', 'camera; fullscreen; autoplay');
+        wrap.innerHTML = '';
+        wrap.appendChild(f);
+      });
+    });
+
+    // Dissertation checkpoint-comparison demo
+    (function () {
+      const DATA = {
+        constrained_5: {
+          label: "Constrained · 5% of data", baseline: false,
+          meta: { epoch: 6, val_loss: 1.6794 },
+          completions: {
+            "My Lords,": "My Lords, Lord Browne-Willinson contemplated a",
+            "The appellant": "The appellant claimed that he would not do so by the police as he",
+            "The judge": "The judge may decide whether or not a case is such that as the",
+            "In this case": "In this case the words “alable supplies” in Article 6,",
+            "The question": "The question is whether Mr and Mr Walsh would be allowed to enter in",
+            "The power to make": "The power to make a similar order in this case is to be found in relation",
+          },
+        },
+        constrained_25: {
+          label: "Constrained · 25% of data", baseline: false,
+          meta: { epoch: 6, val_loss: 1.7481 },
+          completions: {
+            "My Lords,": "My Lords, Lords, in a particular case, I am not satisfied that it",
+            "The appellant": "The appellant is not ined in that case, but this point does not",
+            "The judge": "The judge at the time of the jury to determine whether it was sufficient",
+            "In this case": "In this case I am not, in any event the judge was correctly entitl",
+            "The question": "The question is how the law will be possible to take a way in",
+            "The power to make": "The power to make a garnishee order has been that it was said to make",
+          },
+        },
+        constrained_100: {
+          label: "Constrained · 100% of data", baseline: false,
+          meta: { epoch: 7, val_loss: 1.326 },
+          completions: {
+            "My Lords,": "My Lords, Lord Brown-Willkinson emphasised that",
+            "The appellant": "The appellant is the British British Columbia Territory and it is still a house",
+            "The judge": "The judge then said that “that the answer to this question",
+            "In this case": "In this case the control of the appellant is being the operation of the kind",
+            "The question": "The question is whether there was anything in a particular case, for instance",
+            "The power to make": "The power to make an order which he proposes, then until after 2 October 2000",
+          },
+        },
+        unconstrained_ds_100: {
+          label: "Unconstrained baseline · 100% of data (no grammar)", baseline: true,
+          meta: { epoch: 7, val_loss: 1.8576 },
+          completions: {
+            "My Lords,": "My Lords, the court concluded that it was “seconding",
+            "The appellant": "The appellants accept that the power of the Court of Appeal under section",
+            "The judge": "The judge then went on to consider whether he was entitled to be",
+            "In this case": "In this case there are two questions which are before your Lordships to decide",
+            "The question": "The question whether a licence was a disclosure of the information to which",
+            "The power to make": "The power to make an order under section 3 is one of the issues raised",
+          },
+        },
+      };
+      // per-model extras (playground labels + training-data fraction)
+      DATA.constrained_5.data_pct = 5;
+      DATA.constrained_25.data_pct = 25;
+      DATA.constrained_100.data_pct = 100;
+      DATA.unconstrained_ds_100.data_pct = 100;
+      DATA.constrained_5.short = "Constrained · 5% data";
+      DATA.constrained_25.short = "Constrained · 25% data";
+      DATA.constrained_100.short = "Constrained · 100% data";
+      DATA.unconstrained_ds_100.short = "Unconstrained · 100% data";
+
+      const PROMPTS = ["My Lords,", "The appellant", "The judge", "In this case", "The question", "The power to make"];
+      const ORDER = ["constrained_5", "constrained_25", "constrained_100", "unconstrained_ds_100"];
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ---- headline: verbatim memorisation (matched 100% regime; genuinely comparable) ----
+      // Fraction of generated 5-grams found verbatim in the training corpus. Lower = better.
+      const MEMO = [
+        { label: "Constrained · grammar mask", val: 0.177, winner: true },
+        { label: "Unconstrained · BPE tokeniser", val: 0.248, baseline: true },
+        { label: "Unconstrained · domain tokeniser", val: 0.283, baseline: true },
+      ];
+      const barsEl = document.getElementById("llmBars");
+      if (barsEl) {
+        const MAX = 0.32; // scale from zero (memorisation is a genuine 0-baselined rate)
+        barsEl.innerHTML = MEMO.map((m) => {
+          const cls = m.winner ? " is-winner" : (m.baseline ? " is-baseline" : "");
+          return (
+            '<div class="llm-bar-row' + cls + '">' +
+              '<div class="llm-bar-label">' + m.label.replace(" · ", "<br><b>") + "</b></div>" +
+              '<div class="llm-bar-track">' +
+                '<div class="llm-bar-fill" data-w="' + ((m.val / MAX) * 100).toFixed(1) + '"></div>' +
+                (m.winner ? '<span class="llm-win-tag">lowest memorisation</span>' : "") +
+                '<span class="llm-bar-val">' + m.val.toFixed(3) + "</span>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+        const fillBars = () => barsEl.querySelectorAll(".llm-bar-fill").forEach((f) => {
+          f.style.width = reduce ? f.getAttribute("data-w") + "%" : "0%";
+          if (!reduce) requestAnimationFrame(() => { f.style.width = f.getAttribute("data-w") + "%"; });
+        });
+        const barObs = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { fillBars(); barObs.disconnect(); } });
+        }, { threshold: 0.3 });
+        barObs.observe(barsEl);
+      }
+
+      // ---- prompt playground with typewriter reveal (qualitative — real generations) ----
+      const promptsEl = document.getElementById("llmPrompts");
+      const modelsEl = document.getElementById("llmModels");
+      let timers = [];
+      if (promptsEl && modelsEl) {
+        function scaffold() {
+          modelsEl.innerHTML = ORDER.map((key) => {
+            const m = DATA[key];
+            const cls = m.baseline ? " is-baseline" : "";
+            return (
+              '<div class="llm-model' + cls + '" data-key="' + key + '">' +
+                '<div class="llm-model-head">' +
+                  '<span class="llm-model-name">' + m.short + "</span>" +
+                "</div>" +
+                '<div class="llm-data">' +
+                  '<span class="llm-data-track"><span class="llm-data-fill" style="width:' + m.data_pct + '%"></span></span>' +
+                  '<span class="llm-data-pct">' + m.data_pct + '% of corpus</span>' +
+                "</div>" +
+                '<div class="llm-model-text"></div>' +
+              "</div>"
+            );
+          }).join("");
+        }
+        function render(prompt) {
+          timers.forEach(clearTimeout); timers = [];
+          ORDER.forEach((key, i) => {
+            const m = DATA[key];
+            const full = m.completions[prompt] || "";
+            const gen = full.slice(prompt.length);
+            const el = modelsEl.querySelector('[data-key="' + key + '"] .llm-model-text');
+            if (!el) return;
+            const words = gen.split(/(\s+)/); // keep whitespace tokens
+            const base = '<span class="prompt">' + prompt + "</span>";
+            if (reduce) { el.innerHTML = base + gen; return; }
+            el.innerHTML = base + '<span class="llm-caret"></span>';
+            let w = 0;
+            const step = () => {
+              const shown = words.slice(0, w).join("");
+              el.innerHTML = base + shown + (w < words.length ? '<span class="llm-caret"></span>' : "");
+              if (w < words.length) { w++; timers.push(setTimeout(step, 55)); }
+            };
+            timers.push(setTimeout(step, 120 + i * 90)); // stagger the four models
+          });
+        }
+        promptsEl.innerHTML = PROMPTS.map((p, i) =>
+          '<button class="llm-prompt-btn' + (i === 0 ? " is-active" : "") + '" type="button" data-prompt="' + p + '">' + p + "</button>"
+        ).join("");
+        promptsEl.querySelectorAll(".llm-prompt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            promptsEl.querySelectorAll(".llm-prompt-btn").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            render(btn.getAttribute("data-prompt"));
+          });
+        });
+        scaffold();
+        // first reveal when it scrolls into view
+        const playObs = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { render(PROMPTS[0]); playObs.disconnect(); } });
+        }, { threshold: 0.25 });
+        playObs.observe(modelsEl);
+      }
+
+      // ---- interactive grammar tree ----
+      const TREE = [
+        { name: "morph_transition/5", desc: "morphology — which word-forms may follow", count: 4, clauses: [
+          { code: "morph_transition(A,B,A,B,C) :-\n   valid_morph_seq(A,C).",
+            why: "Stay inside the current word as long as the morpheme sequence remains valid." },
+          { code: "morph_transition(A,B,C,D,E) :-\n   valid_morph_seq(C,E).",
+            why: "Move to a new word-form only when that morpheme transition was attested in the corpus." },
+        ]},
+        { name: "pos_transition/6", desc: "part-of-speech sequences", count: 12, clauses: [
+          { code: "pos_transition(A,B,A,B,C,D) :-\n   ctx_pos_compat(A,C).",
+            why: "Permit the next part-of-speech C only if it is compatible with the current context A." },
+          { code: "pos_transition(A,B,C,D,E,D) :-\n   ctx_pos_compat(C,F), ctx_pos_compat(F,E),\n   ctx_pos_compat(C,E).",
+            why: "Allow a two-step POS jump C→E when a compatible bridging tag F exists." },
+        ]},
+        { name: "dep_pos_transition/4", desc: "dependency role + POS compatibility", count: 19, clauses: [
+          { code: "dep_pos_transition(A,B,C,D) :-\n   canonical_pos_dep(C,D), punct_role(B).",
+            why: "After punctuation, the next POS/dependency pair must be a canonical grammatical role." },
+          { code: "dep_pos_transition(A,B,C,D) :-\n   dep_pos_compat(D,A), content_pos(C),\n   punct_role(B).",
+            why: "A content word may follow punctuation if its dependency is compatible with the prior head A." },
+        ]},
+        { name: "entity_transition/5", desc: "named-entity spans (people, courts, statutes)", count: 12, clauses: [
+          { code: "entity_transition(A,B,C,D,A) :-\n   entity_pos_compat(A,D).",
+            why: "Continue an entity span when the incoming POS is compatible with the span's entity type." },
+          { code: "entity_transition(A,B,C,C,D) :-\n   entity_pos_compat(D,C),\n   span_just_started(B), is_content(C).",
+            why: "Just after an entity begins, only a compatible content word can extend it." },
+        ]},
+      ];
+      const treeEl = document.getElementById("llmTree");
+      if (treeEl) {
+        treeEl.innerHTML =
+          '<div class="llm-tree-root"><span class="glyph">◆</span> grammar.pl <span class="llm-count">induced by ALEPH</span></div>' +
+          '<div class="llm-branches">' +
+          TREE.map((n) =>
+            '<div class="llm-node">' +
+              '<div class="llm-node-head">' +
+                '<span class="llm-chevron">▶</span>' +
+                '<span class="llm-node-name">' + n.name + "</span>" +
+                '<span class="llm-node-desc">' + n.desc + "</span>" +
+                '<span class="llm-count">' + n.count + " clauses</span>" +
+              "</div>" +
+              '<div class="llm-node-body"><div class="llm-node-body-inner">' +
+                n.clauses.map((c) =>
+                  '<div class="llm-clause"><pre>' + c.code + "</pre>" +
+                  '<div class="why">' + c.why + "</div></div>"
+                ).join("") +
+                '<div class="llm-clause"><div class="why">…and ' + (n.count - n.clauses.length) +
+                  " more clauses of the same predicate.</div></div>" +
+              "</div></div>" +
+            "</div>"
+          ).join("") +
+          "</div>";
+        treeEl.querySelectorAll(".llm-node-head").forEach((head) => {
+          head.addEventListener("click", () => head.parentElement.classList.toggle("is-open"));
+        });
+        // open the first branch by default so it doesn't look inert
+        const first = treeEl.querySelector(".llm-node");
+        if (first) first.classList.add("is-open");
+      }
+    })();
+
+    // Pipeline steppers (IPCV coursework demos)
+    (function () {
+      const PIPES = {
+        pipeCW1: [
+          { img: "ipcv-demo/cw1/1_original.jpg",   label: "Input",              desc: "The original image the detector runs on." },
+          { img: "ipcv-demo/cw1/2_gradient.jpg",   label: "Gradient magnitude", desc: "Edge strength from a convolution / Sobel operator I implemented by hand — no library filters." },
+          { img: "ipcv-demo/cw1/3_violajones.jpg", label: "Viola–Jones",        desc: "A Haar cascade run with relaxed thresholds, deliberately over-proposing candidate regions." },
+          { img: "ipcv-demo/cw1/4_houghspace.jpg", label: "Hough space",        desc: "A hand-coded Circle Hough Transform votes for circle centres — brighter means stronger agreement." },
+          { img: "ipcv-demo/cw1/5_houghcircle.jpg",label: "Detected circle",    desc: "The peak in Hough space becomes the fitted dartboard circle (green)." },
+          { img: "ipcv-demo/cw1/6_final.jpg",      label: "Final detection",    desc: "Cascade candidates refined by the Hough circle → the final box. Higher true-positive rate, better IoU, faster runtime." },
+        ],
+        pipeCW2: [
+          { img: "ipcv-demo/cw2/1_stereo_left.jpg",  label: "Left view",       desc: "A scene of spheres rendered from the left camera (Open3D)." },
+          { img: "ipcv-demo/cw2/2_stereo_right.jpg", label: "Right view",      desc: "The right camera render — together these form the stereo pair." },
+          { img: "ipcv-demo/cw2/3_depth.jpg",        label: "Depth map",       desc: "The rendered depth channel, used to check the reconstruction." },
+          { img: "ipcv-demo/cw2/4_hough.jpg",        label: "Circle detection",desc: "A Hough circle transform locates and labels each sphere in both views." },
+          { img: "ipcv-demo/cw2/5_epipolar.jpg",     label: "Epipolar match",  desc: "Epipolar-line geometry matches each circle across the two views (correspondences)." },
+          { img: "ipcv-demo/cw2/6_reconstruction.jpg", label: "3D reconstruction", desc: "Triangulated sphere centres and radii, reconstructed in 3D (wireframe) against the camera frustum." },
+        ],
+        pipeDiss: [
+          { img: "Photos/Architecture_Diagram.png", label: "Architecture",      desc: "The four-layer neurosymbolic pipeline — the ALEPH-induced symbolic grammar, the neural GPT, the soft-mask interface between them, and the evaluation / legal-domain layers." },
+          { img: "Photos/DissLossCurves.png",       label: "Pretraining loss",   desc: "Cross-entropy for the matched 100%-corpus run — BPE, domain-tokeniser and constrained models; train (solid) vs validation (dashed)." },
+          { img: "Photos/Mayoniser.png",            label: "Domain tokeniser",   desc: "My morphology-based domain-specific tokeniser (the ‘Mayoniser’) — morpheme decomposition with persistent part-of-speech, dependency and entity tags." },
+          { img: "Photos/Probes.png",               label: "Sample generations", desc: "One sampled continuation per model on legal-domain prompts — unconstrained (BPE and domain-tokeniser) vs constrained." },
+        ],
+      };
+      Object.keys(PIPES).forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const stages = PIPES[id];
+        el.innerHTML =
+          '<div class="pipe-stages">' +
+            stages.map((s, i) =>
+              '<button class="pipe-chip' + (i === 0 ? " is-active" : "") + '" type="button" data-i="' + i + '">' +
+                '<span class="n">' + (i + 1) + "</span>" + s.label +
+              "</button>"
+            ).join("") +
+          "</div>" +
+          '<div class="pipe-stage-wrap">' +
+            '<span class="pipe-counter"></span>' +
+            '<button class="pipe-arrow prev" type="button" aria-label="Previous stage">‹</button>' +
+            '<img class="pipe-img" alt="">' +
+            '<button class="pipe-arrow next" type="button" aria-label="Next stage">›</button>' +
+          "</div>" +
+          '<div class="pipe-cap"><span class="lbl"></span><span class="desc"></span></div>';
+
+        const chips = el.querySelectorAll(".pipe-chip");
+        const img = el.querySelector(".pipe-img");
+        const counter = el.querySelector(".pipe-counter");
+        const lbl = el.querySelector(".pipe-cap .lbl");
+        const desc = el.querySelector(".pipe-cap .desc");
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let cur = 0;
+        // preload
+        stages.forEach((s) => { const p = new Image(); p.src = s.img; });
+
+        function show(i) {
+          cur = (i + stages.length) % stages.length;
+          const s = stages[cur];
+          const set = () => {
+            img.src = s.img; img.alt = s.label;
+            if (!reduce) requestAnimationFrame(() => { img.style.opacity = "1"; });
+          };
+          if (reduce) { set(); } else { img.style.opacity = "0"; setTimeout(set, 150); }
+          counter.textContent = (cur + 1) + " / " + stages.length;
+          lbl.textContent = s.label;
+          desc.textContent = s.desc;
+          chips.forEach((c, ci) => c.classList.toggle("is-active", ci === cur));
+        }
+        chips.forEach((c) => c.addEventListener("click", () => show(+c.getAttribute("data-i"))));
+        el.querySelector(".pipe-arrow.prev").addEventListener("click", () => show(cur - 1));
+        el.querySelector(".pipe-arrow.next").addEventListener("click", () => show(cur + 1));
+        if (el.classList.contains("pipe-zoom")) {
+          img.addEventListener("click", () => window.open(stages[cur].img, "_blank"));
+        }
+        show(0);
+      });
+    })();
+
+    // Auto-resize the Feather (Quill) booking iframe to its content
+    window.addEventListener('message', (e) => {
+      if (e && e.data && e.data.type === 'quill-embed-height') {
+        const f = document.getElementById('feather-booking');
+        if (f) f.style.height = e.data.height + 'px';
+      }
+    });
+  </script>
+</body>
+</html>

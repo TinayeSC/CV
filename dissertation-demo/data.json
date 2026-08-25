@@ -1,0 +1,78 @@
+{
+  "constrained_5": {
+    "meta": {
+      "epoch": 6,
+      "n_params_m": 201.7,
+      "final_train_loss": 1.1597,
+      "final_val_loss": 1.6794,
+      "ctx_len": 64,
+      "n_layers": 11,
+      "vocab_size": 30799
+    },
+    "completions": {
+      "My Lords,": "My Lords, Lord Browne-Willinson contemplated a",
+      "The appellant": "The appellant claimed that he would not do so by the police as he",
+      "The judge": "The judge may decide whether or not a case is such that as the",
+      "In this case": "In this case the words \"alable supplies\" in Article 6,",
+      "The question": "The question is whether Mr and Mr Walsh would be allowed to enter in",
+      "The power to make": "The power to make a similar order in this case is to be found in relation"
+    }
+  },
+  "constrained_25": {
+    "meta": {
+      "epoch": 6,
+      "n_params_m": 201.7,
+      "final_train_loss": 1.2253,
+      "final_val_loss": 1.7481,
+      "ctx_len": 64,
+      "n_layers": 11,
+      "vocab_size": 30799
+    },
+    "completions": {
+      "My Lords,": "My Lords, Lords, in a particular case, I am not satisfied that it",
+      "The appellant": "The appellant is not ined in that case, but this point does not",
+      "The judge": "The judge at the time of the jury to determine whether it was sufficient",
+      "In this case": "In this case I am not, in any event the judge was correctly entitl",
+      "The question": "The question is how the law will be possible to take a way in",
+      "The power to make": "The power to make a garnishee order has been that it was said to make"
+    }
+  },
+  "constrained_100": {
+    "meta": {
+      "epoch": 7,
+      "n_params_m": 201.6,
+      "final_train_loss": 1.0819,
+      "final_val_loss": 1.326,
+      "ctx_len": 32,
+      "n_layers": 11,
+      "vocab_size": 30799
+    },
+    "completions": {
+      "My Lords,": "My Lords, Lord Brown-Willkinson emphasised that",
+      "The appellant": "The appellant is the British British Columbia Territory and it is still a house",
+      "The judge": "The judge then said that \"that the answer to this question",
+      "In this case": "In this case the control of the appellant is being the operation of the kind",
+      "The question": "The question is whether there was anything in a particular case, for instance",
+      "The power to make": "The power to make an order which he proposes, then until after 2 October 2000"
+    }
+  },
+  "unconstrained_ds_100": {
+    "meta": {
+      "epoch": 7,
+      "n_params_m": 201.6,
+      "final_train_loss": 1.5864,
+      "final_val_loss": 1.8576,
+      "ctx_len": 32,
+      "n_layers": 11,
+      "vocab_size": 30799
+    },
+    "completions": {
+      "My Lords,": "My Lords, the court concluded that it was \"seconding",
+      "The appellant": "The appellants accept that the power of the Court of Appeal under section",
+      "The judge": "The judge then went on to consider whether he was entitled to be",
+      "In this case": "In this case there are two questions which are before your Lordships to decide",
+      "The question": "The question whether a licence was a disclosure of the information to which",
+      "The power to make": "The power to make an order under section 3 is one of the issues raised"
+    }
+  }
+}
