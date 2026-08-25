@@ -1538,3 +1538,522 @@ section, .row { padding: clamp(52px, 7vw, 104px) var(--edge); }
   scroll-snap-align: start;
 }
 .books-section { background: transparent; border-top: 1px solid var(--rule); }
+
+
+/* ============================================================
+   ALCHEMICAL SPATIAL LAYER  (Aug 2026)
+
+   A depth theme laid over the editorial bones — it does not
+   replace them. Three ideas, applied consistently:
+
+     1. SPACE   the page sits inside a fixed, parallaxed depth
+                field (nebula → receding floor grid → dust). All
+                content floats in front of it.
+     2. LIGHT   one warm key light (gold, the cursor) and one
+                cool fill (aether violet). Every edge highlight
+                is on top, every shadow falls below-and-cool.
+     3. MATTER  alchemical metals as the palette: gold, copper,
+                quicksilver, vitriol green. Sigils and glyphs
+                are structural marks, never decoration.
+
+   Everything here degrades: no JS → static field, no motion
+   preference → all drift/rotation stops, content unaffected.
+   ============================================================ */
+
+:root {
+  /* --- the metals --- */
+  --au:       #e2b76c;         /* Sol · gold — the one signal tone */
+  --au-dim:   #8f6c2e;
+  --cu:       #c1703f;         /* Venus · copper */
+  --hg:       #c6cfda;         /* Mercury · quicksilver */
+  --vitriol:  #4f9a86;         /* the green lion */
+  --spirit:   #7c66c8;         /* aether */
+
+  /* --- the void: warm black, cooled in the shadows so gold reads --- */
+  --bg:       #08070b;
+  --bg-elev:  #0e0c13;
+  --bg-elev-2:#15121c;
+  --rule:     rgba(240, 226, 200, 0.11);
+  --signal:   var(--au);
+
+  /* --- depth: surfaces, edges, elevation --- */
+  --pane:      rgba(255, 246, 232, 0.035);
+  --pane-edge: rgba(255, 238, 208, 0.14);
+  --lift: 0 1px 0 rgba(255,238,208,0.09) inset,
+          0 10px 24px -10px rgba(0,0,0,0.8),
+          0 44px 80px -44px rgba(24, 12, 44, 0.95);
+  --glow-au: 0 0 26px -6px rgba(226,183,108,0.45);
+  --ease-spatial: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* --- parallax channels, written by JS (see index.html) --- */
+  --px: 0;    /* pointer x, -1 … 1 */
+  --py: 0;    /* pointer y, -1 … 1 */
+  --sy: 0px;  /* scroll offset */
+}
+
+/* ------------------------------------------------------------
+   1 · THE DEPTH FIELD
+   Fixed behind everything, three planes at different depths.
+   ------------------------------------------------------------ */
+
+.aether-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.aether-field > * { position: absolute; will-change: transform; }
+
+/* far plane — transmutation nebula, the slowest thing on the page */
+.af-nebula {
+  inset: -20%;
+  background:
+    radial-gradient(38% 42% at 22% 18%, rgba(226, 183, 108, 0.13), transparent 62%),
+    radial-gradient(34% 38% at 80% 26%, rgba(124, 102, 200, 0.11), transparent 64%),
+    radial-gradient(46% 40% at 62% 88%, rgba(79, 154, 134, 0.075), transparent 66%),
+    radial-gradient(30% 30% at 8% 76%, rgba(193, 112, 63, 0.075), transparent 66%);
+  filter: blur(38px);
+  transform: translate3d(calc(var(--px) * 14px), calc(var(--py) * 14px + var(--sy) * 0.02), 0);
+  animation: afDrift 34s ease-in-out infinite alternate;
+}
+@keyframes afDrift {
+  from { scale: 1;    rotate: -1.5deg; }
+  to   { scale: 1.14; rotate:  1.5deg; }
+}
+
+/* mid plane — a floor receding to a horizon; the spatial anchor */
+.af-floor {
+  /* The near edge must sit ON the viewport bottom: it is also the rotation
+     origin, and anything below it projects off-screen entirely. */
+  left: -60%; right: -60%; bottom: 0; height: 100vh;
+  transform-origin: 50% 100%;
+  transform: perspective(2200px) rotateX(62deg)
+             translate3d(calc(var(--px) * -26px), calc(var(--sy) * 0.06), 0);
+  background-image:
+    repeating-linear-gradient(to right,  rgba(226,183,108,0.30) 0 1px, transparent 1px 88px),
+    repeating-linear-gradient(to bottom, rgba(226,183,108,0.22) 0 1px, transparent 1px 88px);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.34) 42%, transparent 88%);
+          mask-image: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.34) 42%, transparent 88%);
+  opacity: 0.6;
+}
+
+/* near plane — suspended particulate, the only thing that moves fast */
+.af-motes {
+  inset: -10%;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 22%, rgba(226,183,108,0.75), transparent 60%),
+    radial-gradient(1.2px 1.2px at 68% 14%, rgba(198,207,218,0.55), transparent 60%),
+    radial-gradient(1.8px 1.8px at 84% 62%, rgba(226,183,108,0.5),  transparent 60%),
+    radial-gradient(1.1px 1.1px at 34% 78%, rgba(124,102,200,0.6),  transparent 60%),
+    radial-gradient(1.5px 1.5px at 52% 44%, rgba(255,246,232,0.42), transparent 60%),
+    radial-gradient(1.2px 1.2px at 92% 34%, rgba(79,154,134,0.55),  transparent 60%),
+    radial-gradient(1.4px 1.4px at 6%  56%, rgba(255,246,232,0.35), transparent 60%),
+    radial-gradient(1.1px 1.1px at 44% 92%, rgba(226,183,108,0.5),  transparent 60%);
+  transform: translate3d(calc(var(--px) * -46px), calc(var(--py) * -46px + var(--sy) * -0.10), 0);
+  animation: afRise 26s linear infinite;
+}
+@keyframes afRise {
+  from { background-position: 0 0; }
+  to   { background-position: 0 -220px; }
+}
+
+/* horizon seam where the floor meets the void */
+.af-horizon {
+  left: 0; right: 0; bottom: 33vh; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226,183,108,0.28) 30%, rgba(226,183,108,0.28) 70%, transparent);
+  filter: blur(0.4px);
+  opacity: 0.5;
+}
+
+/* Content rides in front of the field. Moving the page colour onto <html>
+   lets the field sit at z-index -1 — above the canvas, below everything else —
+   without having to force `position` onto every child of <body>. */
+html { background-color: var(--bg); }
+body { background-color: transparent; }
+.aether-field { z-index: -1; }
+.topnav { z-index: 1000; }
+
+/* ------------------------------------------------------------
+   2 · THE KEY LIGHT
+   The cursor is a crucible: warm core, cool fringe.
+   ------------------------------------------------------------ */
+
+.spotlight {
+  display: block;
+  z-index: 0;
+  background:
+    radial-gradient(340px circle at var(--mx, 50%) var(--my, 30%), rgba(226, 183, 108, 0.13), transparent 60%),
+    radial-gradient(760px circle at var(--mx, 50%) var(--my, 30%), rgba(124, 102, 200, 0.075), transparent 66%);
+}
+
+/* hero glow — gold above, vitriol below, as in a flask over flame */
+.aurora {
+  display: block;
+  background:
+    radial-gradient(38% 40% at 28% 26%, rgba(226, 183, 108, 0.20), transparent 62%),
+    radial-gradient(34% 34% at 74% 70%, rgba(79, 154, 134, 0.13), transparent 62%),
+    radial-gradient(28% 30% at 58% 44%, rgba(193, 112, 63, 0.11), transparent 64%);
+  filter: blur(30px);
+  animation-duration: 26s;
+}
+
+/* the read-progress bar becomes a rising line of molten gold */
+.scroll-progress {
+  background: linear-gradient(90deg, var(--au-dim), var(--au) 45%, #fff3d8 60%, var(--au) 72%, var(--cu));
+  box-shadow: 0 0 14px rgba(226, 183, 108, 0.55);
+}
+
+/* ------------------------------------------------------------
+   3 · THE SIGIL — hero circle behind the portrait
+   ------------------------------------------------------------ */
+
+.sigil {
+  position: absolute;
+  inset: -46% -42%;
+  z-index: -2;          /* behind the portrait's own -1 frame */
+  pointer-events: none;
+  color: var(--au);
+  opacity: 0.38;
+  transform: translate3d(calc(var(--px) * 12px), calc(var(--py) * 12px), 0);
+}
+.sigil svg { width: 100%; height: 100%; overflow: visible; }
+.sigil .ring-out { animation: sigilSpin 120s linear infinite; transform-origin: 50% 50%; }
+.sigil .ring-in  { animation: sigilSpin 84s linear infinite reverse; transform-origin: 50% 50%; }
+.sigil .ring-tri { animation: sigilSpin 210s linear infinite; transform-origin: 50% 50%; }
+@keyframes sigilSpin { to { transform: rotate(360deg); } }
+
+/* the portrait itself lifts off the field, in a copper frame */
+.hero-portrait { position: relative; z-index: 1; }
+.hero-portrait::before {
+  background: linear-gradient(160deg, #2a2118, #100d14);
+  border-color: rgba(226, 183, 108, 0.22);
+  box-shadow:
+    0 1px 0 rgba(255, 238, 208, 0.14) inset,
+    0 40px 70px -34px rgba(0, 0, 0, 0.95),
+    0 0 60px -22px rgba(226, 183, 108, 0.35);
+}
+.hero-portrait img { filter: grayscale(55%) contrast(1.06) sepia(0.20); }
+.hero-portrait:hover img { filter: grayscale(0%) contrast(1.06) saturate(1.04); }
+
+/* ------------------------------------------------------------
+   4 · GLYPHS — chapter marks, injected by JS from an SVG sprite
+   ------------------------------------------------------------ */
+
+.sec-num {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-muted);
+}
+.sec-glyph {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  color: var(--au);
+  opacity: 0.85;
+  filter: drop-shadow(0 0 10px rgba(226, 183, 108, 0.4));
+}
+.sec-glyph svg { width: 100%; height: 100%; display: block; }
+/* the rule that trails each chapter mark off toward the margin */
+.sec-num::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  max-width: 220px;
+  background: linear-gradient(90deg, rgba(226,183,108,0.45), transparent);
+}
+
+/* headings with no chapter number still get a node, so the
+   Reading / Blog / Books sections read as part of the same system */
+.books-section h2::before,
+#Blog h2::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 14px;
+  vertical-align: 0.24em;
+  transform: rotate(45deg);
+  background: var(--au);
+  box-shadow: 0 0 12px rgba(226, 183, 108, 0.6);
+}
+
+/* ------------------------------------------------------------
+   5 · PANES — editorial rows that surface toward the reader
+   The flat list stays flat until you approach it; then the row
+   lifts out of the plane as a lit glass slab.
+   ------------------------------------------------------------ */
+
+.card {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(26px, 3vw, 40px) clamp(0px, 2.2vw, 28px);
+  border-top-color: var(--rule);
+  transition: transform 520ms var(--ease-spatial),
+              border-color 400ms ease;
+}
+.card::before {                       /* the slab */
+  content: '';
+  position: absolute;
+  inset: 6px -24px;
+  z-index: -1;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 246, 232, 0.16), transparent 2px),   /* lit top edge */
+    radial-gradient(380px circle at var(--cx, 50%) var(--cy, 0%), rgba(226, 183, 108, 0.11), transparent 56%),
+    linear-gradient(180deg, rgba(255, 246, 232, 0.052), rgba(255, 246, 232, 0.008));
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 460ms var(--ease-spatial),
+              transform 460ms var(--ease-spatial),
+              box-shadow 460ms var(--ease-spatial);
+}
+.card::after {                        /* the node on the rule above it */
+  content: '';
+  position: absolute;
+  top: -3.5px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--au-dim);
+  transition: background 380ms ease, box-shadow 380ms ease;
+}
+.card:hover { transform: translateY(-3px); }
+.card:hover::before {
+  opacity: 1;
+  transform: none;
+  border-color: var(--pane-edge);
+  box-shadow: var(--lift);
+}
+.card:hover::after { background: var(--au); box-shadow: 0 0 14px 2px rgba(226, 183, 108, 0.55); }
+.card:hover h3 { color: #fff6e6; }
+.card h3 { transition: color 380ms ease; }
+
+/* nested 2-up rows shouldn't double the slab inset */
+.grid .grid-2 .card::before { inset: 6px -14px; }
+
+/* ------------------------------------------------------------
+   6 · THE FLOATING RAIL — navigation detaches from the top edge
+   ------------------------------------------------------------ */
+
+@media (min-width: 880px) {
+  .topnav {
+    justify-content: center;
+    width: fit-content;
+    margin: 14px auto 0;
+    padding: 7px 10px;
+    border: 1px solid var(--pane-edge);
+    border-radius: 999px;
+    background: rgba(14, 12, 19, 0.62);
+    backdrop-filter: saturate(150%) blur(18px);
+    -webkit-backdrop-filter: saturate(150%) blur(18px);
+    box-shadow:
+      0 1px 0 rgba(255, 238, 208, 0.10) inset,
+      0 18px 36px -20px rgba(0, 0, 0, 0.9);
+  }
+  .topnav a { border-radius: 999px; padding: 6px 13px; }
+}
+.topnav a { position: relative; transition: color 300ms ease; }
+.topnav a.is-active {
+  color: var(--au);
+  background: rgba(226, 183, 108, 0.09);
+  box-shadow: 0 0 20px -6px rgba(226, 183, 108, 0.6) inset;
+}
+
+/* ------------------------------------------------------------
+   7 · THE ASSAY BAND — stats become instrument readouts
+   ------------------------------------------------------------ */
+
+.stats {
+  border-color: rgba(226, 183, 108, 0.18);
+  background: linear-gradient(180deg, rgba(226,183,108,0.045), transparent 70%);
+}
+.stats-inner { position: relative; }
+.stat { position: relative; }
+.stat + .stat::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 14%; bottom: 14%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(226,183,108,0.28), transparent);
+}
+.stat .num {
+  color: var(--text);
+  text-shadow: 0 0 34px rgba(226, 183, 108, 0.45);
+}
+.stat .label { color: var(--text-muted); }
+
+/* ------------------------------------------------------------
+   8 · LIQUID GOLD — links and buttons fill from the left
+   ------------------------------------------------------------ */
+
+.btn, .btn-warning, .hero-links a, .contact-links a {
+  position: relative;
+  overflow: hidden;
+  border-bottom-color: rgba(226, 183, 108, 0.28);
+  transition: color 340ms ease, border-color 340ms ease;
+}
+.btn::after, .btn-warning::after, .hero-links a::after, .contact-links a::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--au), #fff3d8, var(--cu));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 520ms var(--ease-spatial);
+  box-shadow: var(--glow-au);
+}
+.btn:hover::after, .btn-warning:hover::after,
+.hero-links a:hover::after, .contact-links a:hover::after { transform: scaleX(1); }
+.contact-links a.primary::after { transform: scaleX(1); }
+
+/* the "currently" list becomes a marginal apparatus */
+.currently {
+  border-left-color: rgba(226, 183, 108, 0.35);
+  background: linear-gradient(90deg, rgba(226,183,108,0.05), transparent 55%);
+}
+.currently li span:first-child { color: var(--au); }
+
+/* progress meters read as filling vessels */
+.meter { background: rgba(255, 246, 232, 0.06); }
+.meter > span { background: linear-gradient(90deg, var(--au-dim), var(--au)); box-shadow: var(--glow-au); }
+
+/* demo bars sit on the field as small consoles */
+.demo, .demo-play { border-color: var(--pane-edge); }
+.demo-play:hover { background: rgba(226, 183, 108, 0.06); }
+.demo-play:hover .demo-ico { background: rgba(226, 183, 108, 0.16); color: var(--au); }
+.lang-tag { color: var(--au-dim); }
+
+/* blog list: gold arrows */
+.blog-inner li a:hover { color: var(--au); }
+
+/* contact finale: the page ends in the light it started with */
+.contact-final {
+  border-top-color: rgba(226, 183, 108, 0.22);
+  background: radial-gradient(90% 120% at 50% 130%, rgba(226,183,108,0.10), transparent 62%);
+}
+
+::selection { background: var(--au); color: #0b0910; }
+
+/* ------------------------------------------------------------
+   9 · THE APOTHECARY SHELF
+   Goodreads widgets. The #id selectors here are deliberate —
+   they beat the `.gr_grid_book_container { width:100% !important }`
+   rule that the widget's own stylesheet injects higher up.
+   ------------------------------------------------------------ */
+
+#cbooks .gr_grid_book_container,
+#books  .gr_grid_book_container,
+#favorite-books .gr_grid_book_container {
+  width: 88px !important;
+  min-width: 88px !important;
+  height: 132px !important;
+  aspect-ratio: auto;
+  flex: 0 0 auto !important;
+  border-radius: 2px;
+  box-shadow:
+    0 7px 8px -4px rgba(0, 0, 0, 0.9),
+    1px 0 0 rgba(0, 0, 0, 0.5) inset;
+  transition: transform 320ms var(--ease-spatial), box-shadow 320ms var(--ease-spatial);
+}
+#cbooks .gr_grid_book_container:hover,
+#books  .gr_grid_book_container:hover,
+#favorite-books .gr_grid_book_container:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 20px -8px rgba(0,0,0,0.9), 0 0 30px -8px rgba(226,183,108,0.6);
+}
+#cbooks .gr_grid_book_container img,
+#books  .gr_grid_book_container img,
+#favorite-books .gr_grid_book_container img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+/* Currently Reading — a single shelf, read left to right */
+#cbooks .gr_grid_container {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  gap: 16px !important;
+  align-items: flex-end;
+  padding: 8px 0 18px;
+  scrollbar-width: thin;
+}
+
+/* Favourites & Finished — books standing on wooden ledges.
+   The ledge is drawn in the row gap: cover 132px + gap 16px =
+   a 148px period. Change either and the stops below must move. */
+#books    .gr_grid_container,
+#favorite-books .gr_grid_container {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 16px 22px !important;
+  align-content: flex-start;
+  padding-bottom: 16px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0, transparent 132px,
+    rgba(255, 220, 170, 0.30) 132px, rgba(255, 220, 170, 0.30) 133px,   /* lit lip */
+    #6b4a2c 133px, #4a3220 145px,                                       /* shelf body */
+    rgba(0, 0, 0, 0.6) 145px, rgba(0, 0, 0, 0.6) 148px);                /* shadow under */
+}
+
+/* the cabinet the shelves live in */
+#books    .container > script + *,
+#books    .gr_grid_container,
+#favorite-books .gr_grid_container { position: relative; }
+
+#books [id^="gr_grid_widget"],
+#favorite-books [id^="gr_grid_widget"] {
+  border-style: solid;
+  border-color: #3a2417;
+  border-width: 14px 20px 20px;
+  border-radius: 6px;
+  margin-top: 26px;
+  padding: 18px 22px 0;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.30), rgba(0,0,0,0.55)),
+    linear-gradient(180deg, #4a3220, #2a1a0f);
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.72),
+    inset 0 2px 0 rgba(255, 220, 170, 0.10),
+    0 40px 80px -40px rgba(0, 0, 0, 0.95),
+    0 0 70px -30px rgba(226, 183, 108, 0.3);
+}
+
+.books-section {
+  background: transparent;
+  border-top: 1px solid rgba(226, 183, 108, 0.18);
+}
+
+/* ------------------------------------------------------------
+   10 · REDUCED MOTION
+   Keep the depth, drop the movement. Nothing here is load-bearing
+   for legibility, so it can all simply stop.
+   ------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .af-nebula, .af-motes, .aurora { animation: none !important; }
+  .sigil .ring-out, .sigil .ring-in, .sigil .ring-tri { animation: none !important; }
+  .aether-field > * { transform: none !important; }
+  .sigil { transform: none !important; }
+  .spotlight { display: none; }
+  .card, .card::before, .card::after { transition: none; }
+  .card:hover { transform: none; }
+  #cbooks .gr_grid_book_container:hover,
+  #books  .gr_grid_book_container:hover,
+  #favorite-books .gr_grid_book_container:hover { transform: none; }
+}
+
+/* the floor grid is heavy on small screens and adds nothing there */
+@media (max-width: 700px) {
+  .af-floor { opacity: 0.24; }
+  .af-motes { display: none; }
+  .card::before { inset: 6px -12px; }
+}
