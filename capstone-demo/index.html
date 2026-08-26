@@ -1,0 +1,918 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>capstone · a Django site in four routes</title>
+<!--
+  The capstone project from my_django-projects, served without a server.
+
+  The real thing is a Django 4.1.5 project with three apps — home, albums,
+  merch — and no models at all: every view is a function that takes a request
+  and returns render(request, "<template>.html"). So the only moving part
+  worth showing is the routing, and that is the part a screenshot cannot show.
+
+  What is reproduced here, and how faithfully:
+
+    markup    the four templates verbatim — home_vid.html, bandpage.html,
+              singles.html, merch.html — including the hardcoded
+              //127.0.0.1:8000/ nav links, which I have left exactly as they
+              are in the repo and intercept in JS rather than quietly fix.
+    css       vid_page.css, home_page.css, albums.css and merch_page.css
+              verbatim, below, plus a hand-cut subset of Bootstrap 5.3-alpha1
+              covering only the classes the templates actually use (.row,
+              .col-md-*, .container, .btn, .btn-lg, .btn-secondary) and the
+              reboot rules that matter. Load order is preserved — Bootstrap
+              first, my stylesheet second — which is why .btn comes out black
+              and not Bootstrap grey.
+    routing   the chain in the right-hand rail is read straight out of
+              capstone/urls.py and each app's urls.py and views.py. The status
+              codes and byte counts in the console are the real ones, taken
+              from a runserver log; that is also where the 301 on /home comes
+              from — the cover page links to /home, the URLconf only knows
+              /home/, and APPEND_SLASH redirects.
+
+  Two substitutions, both for weight:
+    - lyf.mp4 is 48 MB, so the cover plays a 16 s muted loop cut from it.
+    - the merch lookbook is a 3.7 MB PDF in an <embed>; here its 29 pages are
+      rasterised to webp and scrolled in a box of the same 1000x1000 footprint.
+
+  Each page is rendered into a same-origin iframe via srcdoc, so the site's own
+  CSS gets a real document to act on — html{background:black} and position:fixed
+  behave the way they do on the real site instead of leaking into this shell.
+-->
+
+<style>
+  :root{
+    --bg:#060504; --panel:#0f0e0c; --panel2:#16140f;
+    --line:rgba(245,235,215,.08); --line-2:rgba(245,235,215,.16);
+    --text:#f4ede0; --dim:#b8ad9a; --muted:#76695b; --accent:#c5c2bb;
+    --ok:#8fbf87; --warn:#d8b26a;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{background:var(--bg);color:var(--text);font-family:var(--mono);
+    font-size:12px;display:flex;flex-direction:column;overflow:hidden;
+    -webkit-font-smoothing:antialiased;}
+
+  /* ---------- title bar ---------- */
+  #bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);}
+  #bar .name{color:var(--text);letter-spacing:.02em;}
+  #bar .sub{color:var(--muted);font-size:10.5px;}
+  #bar .sub b{font-weight:400;color:var(--dim);}
+  #railtoggle{margin-left:auto;font:inherit;font-size:10px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:20px;padding:4px 11px;cursor:pointer;
+    transition:.15s;}
+  #railtoggle:hover{color:var(--text);border-color:var(--line-2);}
+  #railtoggle.on{color:#e6dcc4;border-color:rgba(216,178,106,.4);background:rgba(216,178,106,.1);}
+
+  /* ---------- browser chrome ---------- */
+  #chrome{flex:0 0 auto;display:flex;align-items:center;gap:8px;
+    padding:7px 12px;background:var(--panel2);border-bottom:1px solid var(--line);}
+  .navbtn{font:inherit;font-size:13px;line-height:1;color:var(--muted);
+    background:transparent;border:0;cursor:pointer;padding:4px 5px;border-radius:4px;
+    transition:.14s;}
+  .navbtn:hover:not(:disabled){color:var(--text);background:rgba(245,235,215,.06);}
+  .navbtn:disabled{opacity:.28;cursor:default;}
+  #url{flex:1;display:flex;align-items:center;gap:0;min-width:0;
+    background:#0a0907;border:1px solid var(--line);border-radius:20px;
+    padding:5px 13px;overflow:hidden;}
+  #url .host{color:var(--muted);}
+  #url .path{color:var(--text);}
+  #url .lock{color:var(--muted);margin-right:8px;font-size:10px;}
+  #status{flex:0 0 auto;font-size:10px;letter-spacing:.06em;color:var(--muted);
+    min-width:30px;text-align:right;}
+  #status.ok{color:var(--ok);} #status.redir{color:var(--warn);}
+
+  /* ---------- body: viewport + rail ---------- */
+  #main{flex:1;display:flex;min-height:0;}
+  /* The site is laid out for a desktop window — home_page.css pins the welcome
+     copy with margin:0 250px, which collapses to a few characters a line under
+     about 700px. Rather than restyle the site to suit this frame, the frame
+     gives it the width it was written for and scales the result down to fit,
+     the way a browser preview does. Above 1280px it renders 1:1. */
+  #viewport{flex:1;position:relative;min-width:0;overflow:hidden;background:#000;}
+  #viewport iframe{position:absolute;top:0;left:0;border:0;display:block;
+    transform-origin:top left;background:#000;}
+
+  #rail{flex:0 0 auto;width:296px;display:flex;flex-direction:column;min-height:0;
+    background:var(--panel);border-left:1px solid var(--line);}
+  #rail.hidden{display:none;}
+  .rsec{display:flex;flex-direction:column;min-height:0;}
+  .rsec h5{flex:0 0 auto;font-size:9px;font-weight:400;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--muted);padding:10px 13px 7px;}
+  #chain{flex:0 0 auto;padding:0 13px 12px;border-bottom:1px solid var(--line);}
+  .hop{display:flex;gap:8px;padding:3px 0;line-height:1.45;}
+  .hop .f{flex:0 0 104px;color:var(--muted);font-size:9.5px;padding-top:1.5px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hop .c{flex:1;color:var(--dim);font-size:10.5px;word-break:break-word;}
+  .hop.last .c{color:#e6dcc4;}
+  .hop .arrow{color:var(--muted);}
+  #chain .out{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);}
+  #chain .out .code{color:var(--ok);}
+  #chain .out .code.redir{color:var(--warn);}
+
+  #logsec{flex:1;min-height:0;}
+  #log{flex:1;min-height:0;overflow-y:auto;padding:0 13px 12px;
+    font-size:10px;line-height:1.6;color:var(--muted);}
+  /* the runserver line is longer than a 296px rail, so the stamp takes its
+     own row rather than being cut off mid-status-code */
+  #log .e{padding-bottom:5px;}
+  #log .t{display:block;color:#4e463c;}
+  #log .m{color:var(--dim);}
+  #log .c200{color:var(--ok);} #log .c301{color:var(--warn);}
+  #log .e.fresh{animation:flash .5s ease-out;}
+  @keyframes flash{from{background:rgba(216,178,106,.14);}to{background:transparent;}}
+
+  /* narrow: rail drops under the page as a short drawer */
+  @media (max-width:800px){
+    #main{flex-direction:column;}
+    #rail{width:auto;height:150px;border-left:0;border-top:1px solid var(--line);}
+    #chain{border-bottom:1px solid var(--line);}
+  }
+  @media (max-width:520px){
+    #bar .sub{display:none;}
+  }
+</style>
+
+<div id="bar">
+  <span class="name">capstone/</span>
+  <span class="sub">Django <b>4.1.5</b> · three apps, no models · <b>manage.py runserver</b></span>
+  <button id="railtoggle" class="on" type="button" aria-pressed="true">urlconf</button>
+</div>
+
+<div id="chrome">
+  <button class="navbtn" id="back" type="button" title="Back" aria-label="Back">‹</button>
+  <button class="navbtn" id="fwd" type="button" title="Forward" aria-label="Forward">›</button>
+  <button class="navbtn" id="reload" type="button" title="Reload" aria-label="Reload">⟳</button>
+  <div id="url"><span class="lock">▪</span><span class="host">127.0.0.1:8000</span><span class="path">/</span></div>
+  <span id="status"></span>
+</div>
+
+<div id="main">
+  <div id="viewport"><iframe id="frame" title="capstone site"></iframe></div>
+  <div id="rail">
+    <div class="rsec">
+      <h5>url resolution</h5>
+      <div id="chain"></div>
+    </div>
+    <div class="rsec" id="logsec">
+      <h5>runserver</h5>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===================================================================== -->
+<!--  The stylesheets, verbatim from the repo (Bootstrap subset first).     -->
+<!-- ===================================================================== -->
+
+<script type="text/css" id="css-boot">
+/* Bootstrap 5.3.0-alpha1 — only the reboot rules and classes these four
+   templates use. Loaded first, exactly as the <link> order in the templates,
+   so the project's own .btn rule wins over .btn-secondary further down. */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:1rem;font-weight:400;line-height:1.5;color:#212529;background-color:#fff;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,h5,h6{margin-top:0;margin-bottom:.5rem;font-weight:500;line-height:1.2}
+h1{font-size:calc(1.375rem + 1.5vw)}
+h2{font-size:calc(1.325rem + .9vw)}
+@media(min-width:1200px){h1{font-size:2.5rem}h2{font-size:2rem}}
+p{margin-top:0;margin-bottom:1rem}
+b,strong{font-weight:bolder}
+a{color:#0d6efd;text-decoration:underline}
+img,svg{vertical-align:middle}
+iframe{border:0}
+.container{width:100%;padding-right:.75rem;padding-left:.75rem;margin-right:auto;margin-left:auto}
+@media(min-width:576px){.container{max-width:540px}}
+@media(min-width:768px){.container{max-width:720px}}
+@media(min-width:992px){.container{max-width:960px}}
+@media(min-width:1200px){.container{max-width:1140px}}
+@media(min-width:1400px){.container{max-width:1320px}}
+.row{display:flex;flex-wrap:wrap;margin-right:-.75rem;margin-left:-.75rem}
+.row>*{flex-shrink:0;width:100%;max-width:100%;padding-right:.75rem;padding-left:.75rem;margin-top:0}
+@media(min-width:768px){
+  .col-md-4{flex:0 0 auto;width:33.33333333%}
+  .col-md-6{flex:0 0 auto;width:50%}
+  .col-md-8{flex:0 0 auto;width:66.66666667%}
+}
+.btn{display:inline-block;padding:.375rem .75rem;font-size:1rem;font-weight:400;line-height:1.5;color:#212529;text-align:center;text-decoration:none;vertical-align:middle;cursor:pointer;-webkit-user-select:none;user-select:none;background-color:transparent;border:1px solid transparent;border-radius:.375rem;transition:color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out}
+.btn-lg{padding:.5rem 1rem;font-size:1.25rem;border-radius:.5rem}
+.btn-secondary{color:#fff;background-color:#6c757d;border-color:#6c757d}
+</script>
+
+<script type="text/css" id="css-cover">
+/* home/static/vid_page.css */
+
+#myVideo {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    min-width: 100%;
+    min-height: 100%;
+    opacity: 0.60;
+    object-fit: cover;
+    size: 1000%
+    -ms-transform: translate(-10000%, -10%);
+    transform: translate(5%, 0%);
+  }
+
+html{
+  background-color: black;
+}
+
+  .content{
+    position: relative;
+  }
+
+  .center{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    -ms-transform: translate(-100%, -100%);
+    transform: translate(-55%, -80%);
+  }
+
+  #myBtn {
+    width: 400px;
+    font-size: 50px;
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    position: center;
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+  }
+
+  #myBtn:hover {
+    font-size: 70px;
+  }
+</script>
+
+<script type="text/css" id="css-home">
+/* home/static/home_page.css */
+
+.btn{
+  background-color: black;
+  color: white;
+  border-color: black;
+}
+
+.btn:hover{
+  cursor: pointer;
+  color: red;
+  background-color: white;
+}
+
+#container{
+  color:white !important;
+  background-image: linear-gradient(to bottom, black, rgba(169, 169, 169, 0.778)) !important;
+  background-size: cover !important;
+}
+
+#welcome{
+  text-justify:auto;
+  text-align: center;
+  font-family: times new roman,serif;
+  font-size: xx-large;
+  margin-right: 250px;
+  margin-left: 250px;
+}
+
+b{
+  color: white;
+  text-shadow: 10%;
+}
+</script>
+
+<script type="text/css" id="css-albums">
+/* albums/static/albums.css */
+
+.btn{
+  background-color: black;
+  color: white;
+  border-color: black;
+}
+
+.btn:hover{
+  cursor: pointer;
+  color: red;
+  background-color: white;
+}
+
+#container{
+  color:white !important;
+  background-image: linear-gradient(to bottom, black, rgba(169, 169, 169, 0.499)) !important;
+  background-size: cover !important;
+}
+
+#top{
+  color: white;
+}
+
+.container{
+  position: relative;
+}
+
+.container .btn {
+  transition: .1s ease;
+  position: absolute;
+  transform: translate(-160%, 300%);
+  -ms-transform: translate(-50%, -50%);
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  visibility: hidden;
+  border-radius: 5px;
+  background-color: transparent;
+  border-color: none;
+  font-size: 15px;
+  width: fit-content;
+}
+
+.container:hover .btn{
+  visibility: visible;
+  background-color: transparent;
+  color: white;
+}
+
+.container .image {
+  opacity: 1;
+  transition: .5s ease;
+  backface-visibility: hidden;
+}
+
+.container:hover #vin {
+  opacity:0.2;
+}
+
+.container1{
+  position: relative;
+}
+
+.container1 .btn {
+  transition: .2s ease;
+  position: absolute;
+  transform: translate(-175%, 300%);
+  -ms-transform: translate(-50%, -50%);
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  visibility: hidden;
+  border-radius: 5px;
+  background-color: transparent;
+  border-color: none;
+  font-size: 15px;
+  width: fit-content;
+}
+
+.container1:hover .btn{
+  visibility: visible;
+  background-color: transparent;
+  color: white;
+}
+
+.container1 .image {
+  opacity: 1;
+  transition: .5s ease;
+  backface-visibility: hidden;
+}
+
+.container1:hover #cd {
+  opacity:0.2;
+}
+
+.container2{
+  position: relative;
+}
+
+.container2 .btn {
+  transition: .2s ease;
+  position: absolute;
+  transform: translate(-155%, 300%);
+  -ms-transform: translate(-50%, -50%);
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  visibility: hidden;
+  border-radius: 5px;
+  background-color: transparent;
+  font-size: 15px;
+  width: fit-content;
+}
+
+.container2:hover .btn{
+  visibility: visible;
+  background-color: transparent;
+  color: white;
+}
+
+.container2 .image {
+  opacity: 1;
+  transition: .5s ease;
+  backface-visibility: hidden;
+}
+
+.container2:hover #cass {
+  opacity:0.2;
+}
+</script>
+
+<script type="text/css" id="css-merch">
+/* merch/static/merch_page.css */
+
+.btn{
+    background-color: black;
+    color: white;
+    border-color: black;
+  }
+
+  .btn:hover{
+    cursor: pointer;
+    color: red;
+    background-color: white;
+  }
+
+  #container{
+    color:white !important;
+    background-image: linear-gradient(to bottom, black, rgba(169, 169, 169, 0.778)) !important;
+    background-size: cover !important;
+  }
+
+/* the PDF <embed> stood here; the rasterised lookbook keeps its 1000x1000 box */
+#lookbook{
+    width: 1000px;
+    height: 1000px;
+    max-width: 100%;
+    overflow-y: auto;
+    background-color: transparent;
+}
+#lookbook img{
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+    background: #fff;
+}
+</script>
+
+
+<!-- ===================================================================== -->
+<!--  The templates, verbatim, with {% static %} resolved to local assets.  -->
+<!-- ===================================================================== -->
+
+<template id="tpl-cover">
+<video autoplay muted loop playsinline id ="myVideo">
+  <source src="assets/lyf-loop.mp4" type="video/mp4">
+</video>
+
+<div class = "content">
+  <div class = 'center'>
+  <a class =  'btn btn-secondary btn-lg btn-block' id = "myBtn" href = "/home"><b>  Start L Y F </b></a>
+</div>
+</div>
+</template>
+
+<template id="tpl-home">
+<div id = 'top' class = 'row' style = "background-color: black; background-image:  url('assets/lyf-logo.webp'); background-size: 250px 150px; background-repeat: no-repeat;background-position: top center;">
+  <div class = "col-md-4">
+  </div>
+
+  <div class = 'col-md-4'>
+    <h1 style = 'color:white;'> L Y F </h1><p style = 'color:red;'> ™</p>
+    <br>
+    <br>
+  </div>
+
+</div>
+
+<div id = "container">
+<div class = 'row'  >
+    <div class = "col-md-6">
+      <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/home'>Home</a>
+
+      <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/merch'>Merch</a>
+
+      <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/albums'>Albums</a>
+
+    </div>
+ </div>
+
+<div class= "row " id = "welcome" style = "padding-top: 5%">
+
+      <p> This stange thing that we call life is confusing, vivd, yet, beuatiful.
+        Fully immersing ourselves in it bears joys that most are too afraid to seek.
+        We spend our lives lost, looking for nonexistent, overly specific, and complicated fixes for small issues.
+        Issues which we make larger than life in our own heads.
+        Yet, we can find ourselves simply through spending time with people who elevate us.
+        These special people help us see that we are all always lost, trying to figure things out.
+        There is no end goal to life, it is an everyday process.  </p>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <h2 style = 'font-size: 40px'> Lost Yet Found Tour 2023 </h2>
+        <p style = "text-decoration: underline; text-decoration-thickness: 1px;">
+        <b >20<b style = "color:red;">.</b>02</b> Seattle, WA &emsp; &emsp; Wizards Arena
+        <br>
+        <b >25<b style = "color:red;">.</b>02</b> Vancouver, BC &emsp; &emsp; UBC Theatre
+        <br>
+        <b >5<b style = "color:red;">.</b>03</b> San Fransisco, CA &emsp; &emsp; Del's House
+        <br>
+        <b >10<b style = "color:red;">.</b>03</b> San Diego, CA &emsp; &emsp; Toyota Center
+        <br>
+        <b>20<b style = "color:red;">.</b>03</b> Worescter, MA &emsp; &emsp; AW Arena
+        <br>
+        <b >10<b style = "color:red;">.</b>03</b> Syracuse, NY &emsp; &emsp; Madison Square Garden
+        <br>
+        <b >21<b style = "color:red;">.</b>03</b> Boston, MA &emsp; &emsp; Celtics Staidum
+        <br>
+        <b >27<b style = "color:red;">.</b>03</b> London, UK &emsp; &emsp; 02 Academy
+        <br>
+        <b>5<b style = "color:red;">.</b>04</b> Bristol, UK &emsp; &emsp; Rough Trade
+        <br>
+        <b >7<b style = "color:red;">.</b>04</b> Belfast, UK &emsp; &emsp; 02 Academy
+        <br>
+        <b>Tickets will go on sale at 11:59 CAT on January 31st </b>
+        </p>
+
+  </div>
+
+</div>
+</template>
+
+<template id="tpl-albums">
+<div id = 'top' class = 'row' style = "background-color: black; background-image:  url('assets/lyf-logo.webp'); background-size: 250px 150px; background-repeat: no-repeat;background-position: top center;">
+  <div class = "col-md-4">
+  </div>
+
+  <div class = 'col-md-4'>
+    <h1 style = 'color:white;'> L Y F </h1><p style = 'color:red;'> ™</p>
+    <br>
+    <br>
+  </div>
+
+</div>
+
+<div id = "container">
+<div class = 'row'  >
+    <div class = "col-md-6">
+      <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/home'>Home</a>
+
+      <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/merch'>Merch</a>
+
+      <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/albums'>Albums</a>
+
+    </div>
+ </div>
+
+<div class= "row " >
+    <h2 style = "padding-top: 3%;"> Listen to Somewhere Somehow by Chosan </h2>
+    <p> Streaming on all platforms.  </p>
+ </div>
+
+<div class = 'row' id = 'spotlink' >
+
+<div class = 'col-md-8' style = "padding-top: 2%;">
+    <iframe width="800" height="200" loading="lazy"
+src="https://embed.spotify.com/track/0mjzCgjLsYMfJvwtTMLSSo?si=bmPrXBjrTvGYM-GQrK5Ewg&amp;theme=red"
+frameborder="0" allowtransparency="true" >
+</iframe>
+</div>
+
+<div class= "row " >
+  <h2 style = "padding-top: 3%; "> Watch the visualizer on Youtube </h2>
+</div>
+
+<div class = 'row'>
+  <div class = 'col-md-4'>
+    <iframe width="800" height="500" loading="lazy"
+    src="https://www.youtube.com/embed/wqTGBf2YMPI">
+    </iframe>
+  </div>
+</div>
+
+<div class = 'row' style = "padding-top: 2%;">
+  <h2>Physical</h2>
+
+  <div class = 'col-md-4' style = "padding-top: 2%;" >
+    <div class = "container" >
+      <img  id = 'vin' src = 'assets/vinyl.webp' style = "width: 400px; height:351px; ">
+      <div class = "btn"  > Somewhere Somehow Vinyl <br>$24.99 </div>
+    </div>
+  </div>
+
+    <div class = 'col-md-4'  style = "padding-top: 2%;" >
+    <div class = "container1">
+      <img id = "cd" src = 'assets/cd.webp' style = "width: 500px; height:386px; ">
+      <div class = "btn"  > Somewhere Somehow CD <br>$3.99 </div>
+    </div>
+  </div>
+
+    <div class = 'col-md-4'style = "padding-top: 2%;" >
+    <div class = "container2">
+      <img id = "cass" src = 'assets/cas.webp' style = "width: 500px; height:362px; ">
+      <div class = "btn"  > Somewhere Somehow Cassete <br> $1.99 </div>
+    </div>
+  </div>
+  <p style = "font-size: large;">Physical copies are in limited stock, please purchase through spotify.</p>
+  </div>
+</div>
+
+<div class= "row " >
+  <h2 style = "padding-top: 3%;"> New Music Coming Soon... </h2>
+</div>
+</template>
+
+<template id="tpl-merch">
+<div id = 'top' class = 'row' style = "background-color: black; background-image:  url('assets/lyf-logo.webp'); background-size: 250px 150px; background-repeat: no-repeat;background-position: top center;">
+  <div class = "col-md-4">
+  </div>
+
+  <div class = 'col-md-4'>
+    <h1 style = 'color:white;'> L Y F </h1><p style = 'color:red;'> ™</p>
+    <br>
+    <br>
+  </div>
+
+</div>
+
+<div id = "container">
+    <div class = 'row'  >
+        <div class = "col-md-6">
+          <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/home'>Home</a>
+
+          <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/merch'>Merch</a>
+
+          <a class = 'btn btn-secondary btn-lg btn-block' href = '//127.0.0.1:8000/albums'>Albums</a>
+
+        </div>
+
+     </div>
+     <div class = 'row' style = "padding-top: 3%;">
+        <h2>Pre Orders Opening Soon</h2>
+        <p> Here is A sneak peak. All designs created by @bywonderkid</p>
+        <div id="lookbook"></div>
+    </div>
+
+</div>
+</template>
+
+
+<script>
+(function () {
+  'use strict';
+
+  var css = function (id) { return document.getElementById(id).textContent; };
+  var tpl = function (id) { return document.getElementById(id).innerHTML; };
+
+  /* ------------------------------------------------------------------ *
+   *  The URLconf, transcribed from the repo. Every line below appears
+   *  in capstone/urls.py, an app urls.py, or an app views.py. The status
+   *  codes and byte counts are from a real runserver log.
+   * ------------------------------------------------------------------ */
+  var ROUTES = {
+    '/': {
+      body: 'tpl-cover', sheet: 'css-cover', status: 200, bytes: 760,
+      chain: [
+        ['capstone/urls.py', "path('', include('home.urls'))"],
+        ['home/urls.py',     "path('', views.entrance)"],
+        ['home/views.py',    'def entrance(request)'],
+        ['',                 "render(request, 'home_vid.html')"]
+      ]
+    },
+    '/home/': {
+      body: 'tpl-home', sheet: 'css-home', status: 200, bytes: 3326,
+      chain: [
+        ['capstone/urls.py', "path('', include('home.urls'))"],
+        ['home/urls.py',     'path("home/", views.index)'],
+        ['home/views.py',    'def index(request)'],
+        ['',                 "render(request, 'bandpage.html')"]
+      ]
+    },
+    '/albums': {
+      body: 'tpl-albums', sheet: 'css-albums', status: 200, bytes: 3083,
+      chain: [
+        ['capstone/urls.py', "path('albums', include('albums.urls'))"],
+        ['albums/urls.py',   "path('', views.index)"],
+        ['albums/views.py',  'def index(request)'],
+        ['',                 "render(request, 'singles.html')"]
+      ]
+    },
+    '/merch': {
+      body: 'tpl-merch', sheet: 'css-merch', status: 200, bytes: 1630,
+      chain: [
+        ['capstone/urls.py', "path('merch', include('merch.urls'))"],
+        ['merch/urls.py',    "path('', views.clothes, name='merch')"],
+        ['merch/views.py',   'def clothes(request)'],
+        ['',                 "render(request, 'merch.html')"]
+      ]
+    }
+  };
+
+  /* The cover page links to /home. The URLconf only ever declares "home/",
+     so Django's CommonMiddleware answers 301 and the browser asks again. */
+  var REDIRECTS = {
+    '/home':   { to: '/home/',   why: 'APPEND_SLASH · CommonMiddleware' },
+    '/albums/':{ to: '/albums',  why: 'no trailing slash in this pattern' },
+    '/merch/': { to: '/merch',   why: 'no trailing slash in this pattern' }
+  };
+
+  var frame  = document.getElementById('frame');
+  var urlBox = document.getElementById('url');
+  var pathEl = urlBox.querySelector('.path');
+  var statusEl = document.getElementById('status');
+  var chainEl  = document.getElementById('chain');
+  var logEl    = document.getElementById('log');
+  var backBtn  = document.getElementById('back');
+  var fwdBtn   = document.getElementById('fwd');
+
+  var history = ['/'];
+  var cursor  = 0;
+
+  /* ---------- the runserver console ---------- */
+  function stamp() {
+    var d = new Date();
+    var mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getDate()) + '/' + mon + '/' + d.getFullYear() + ' ' +
+           p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function log(path, code, bytes) {
+    var row = document.createElement('div');
+    row.className = 'e fresh';
+    row.innerHTML =
+      '<span class="t">[' + stamp() + ']</span>' +
+      '<span class="m">"GET ' + path + ' HTTP/1.1"</span> ' +
+      '<span class="c' + code + '">' + code + '</span> ' + bytes;
+    logEl.appendChild(row);
+    logEl.scrollTop = logEl.scrollHeight;
+    while (logEl.childNodes.length > 60) logEl.removeChild(logEl.firstChild);
+  }
+
+  /* ---------- the resolution rail ---------- */
+  function drawChain(path, route, redirect) {
+    var html = '<div class="hop"><span class="f">GET</span><span class="c">' + path + '</span></div>';
+    if (redirect) {
+      html += '<div class="hop last"><span class="f">APPEND_SLASH</span><span class="c">→ ' +
+              redirect.to + '</span></div>' +
+              '<div class="out"><span>' + redirect.why + '</span><span class="code redir">301</span></div>';
+      chainEl.innerHTML = html;
+      return;
+    }
+    route.chain.forEach(function (hop, i) {
+      var last = i === route.chain.length - 1;
+      html += '<div class="hop' + (last ? ' last' : '') + '">' +
+                '<span class="f">' + (hop[0] || '↳') + '</span>' +
+                '<span class="c">' + hop[1].replace(/</g, '&lt;') + '</span>' +
+              '</div>';
+    });
+    html += '<div class="out"><span>' + route.bytes + ' bytes</span>' +
+            '<span class="code">' + route.status + ' OK</span></div>';
+    chainEl.innerHTML = html;
+  }
+
+  /* ---------- rendering a page into the frame ---------- */
+  function render(routeKey) {
+    var route = ROUTES[routeKey];
+    frame.srcdoc =
+      '<!doctype html><html><head><meta charset="utf-8">' +
+      '<style>' + css('css-boot') + '</style>' +
+      '<style>' + css(route.sheet) + '</style>' +
+      '</head><body>' + tpl(route.body) + '</body></html>';
+  }
+
+  /* the merch lookbook: the 29 rasterised pages standing in for the <embed> */
+  function fillLookbook(doc) {
+    var box = doc.getElementById('lookbook');
+    if (!box || box.childNodes.length) return;
+    for (var i = 1; i <= 29; i++) {
+      var img = doc.createElement('img');
+      img.loading = 'lazy';
+      img.alt = 'Collection 13, page ' + i;
+      img.src = 'assets/lookbook/p' + (i < 10 ? '0' : '') + i + '.webp';
+      box.appendChild(img);
+    }
+  }
+
+  /* Once the frame is up, take over its links so the chrome stays in charge.
+     The nav hrefs in the repo are absolute (//127.0.0.1:8000/merch), so what
+     matters is the pathname, not the whole URL. */
+  frame.addEventListener('load', function () {
+    var doc = frame.contentDocument;
+    if (!doc) return;
+    fillLookbook(doc);
+    doc.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#') return;
+      e.preventDefault();
+      var path;
+      try { path = new URL(href, 'http://127.0.0.1:8000/').pathname; }
+      catch (err) { path = href; }
+      go(path);
+    });
+  });
+
+  /* ---------- navigation ---------- */
+  /* Serve one path: either answer 301 and ask again, or render the view.
+     History is managed by go() and the chrome buttons, never in here. */
+  function resolve(path) {
+    var redirect = REDIRECTS[path];
+    if (redirect) {
+      log(path, 301, 0);
+      pathEl.textContent = path;
+      statusEl.textContent = '301';
+      statusEl.className = 'redir';
+      drawChain(path, null, redirect);
+      /* let the redirect read as two requests, the way it does in the console */
+      setTimeout(function () { resolve(redirect.to); }, 420);
+      return;
+    }
+    var route = ROUTES[path];
+    if (!route) { path = '/'; route = ROUTES['/']; }
+
+    pathEl.textContent = path;
+    statusEl.textContent = String(route.status);
+    statusEl.className = 'ok';
+    /* replaceState, not location.hash: this runs inside an iframe on the CV,
+       and pushing entries would hijack the visitor's own Back button.
+       window.history because `history` below is this demo's own stack. */
+    try { window.history.replaceState(null, '', '#' + path); } catch (e) { /* file:// */ }
+    drawChain(path, route, null);
+    log(path, route.status, route.bytes);
+    render(path);
+  }
+
+  function go(path) {
+    /* a redirect target is what lands in history, not the path that was clicked */
+    var target = REDIRECTS[path] ? REDIRECTS[path].to : path;
+    if (target !== history[cursor]) {
+      history = history.slice(0, cursor + 1);
+      history.push(target);
+      cursor = history.length - 1;
+    }
+    resolve(path);
+    syncNav();
+  }
+
+  function syncNav() {
+    backBtn.disabled = cursor <= 0;
+    fwdBtn.disabled  = cursor >= history.length - 1;
+  }
+
+  backBtn.addEventListener('click', function () {
+    if (cursor <= 0) return;
+    cursor--; resolve(history[cursor]); syncNav();
+  });
+  fwdBtn.addEventListener('click', function () {
+    if (cursor >= history.length - 1) return;
+    cursor++; resolve(history[cursor]); syncNav();
+  });
+  document.getElementById('reload').addEventListener('click', function () {
+    resolve(history[cursor]);
+  });
+
+  /* ---------- fitting the desktop layout into whatever frame we get ------- */
+  var DESIGN_W = 1280;
+  var viewport = document.getElementById('viewport');
+
+  function fit() {
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    if (!w || !h) return;
+    var s = Math.min(1, w / DESIGN_W);
+    frame.style.width  = Math.round(w / s) + 'px';
+    frame.style.height = Math.round(h / s) + 'px';
+    frame.style.transform = s < 1 ? 'scale(' + s + ')' : 'none';
+  }
+  window.addEventListener('resize', fit);
+
+  /* ---------- the rail toggle ---------- */
+  var rail = document.getElementById('rail');
+  var railBtn = document.getElementById('railtoggle');
+  railBtn.addEventListener('click', function () {
+    var hidden = rail.classList.toggle('hidden');
+    railBtn.classList.toggle('on', !hidden);
+    railBtn.setAttribute('aria-pressed', String(!hidden));
+    fit();  /* hiding the rail hands ~296px back to the page */
+  });
+
+  /* deep link: index.html#/merch opens straight onto that route */
+  var start = (location.hash || '').replace(/^#/, '');
+  if (!ROUTES[start] && !REDIRECTS[start]) start = '/';
+  history = [REDIRECTS[start] ? REDIRECTS[start].to : start];
+  cursor = 0;
+  fit();
+  resolve(start);
+  syncNav();
+})();
+</script>

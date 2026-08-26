@@ -227,8 +227,24 @@ card's mechanism and the hero/contact copy (§6).
   pointermove handler, measuring only the hovered row's rect.
 
 Demo asset folders in the repo: `dissertation-demo/`, `ipcv-demo/` (cw1/cw2), `lec-agent-demo/`,
-`multi-agent-maze-demo/`, `wikipedia-identity-demo/`, `videobook-demo/`, `oracle-run-demo/`
+`multi-agent-maze-demo/`, `wikipedia-identity-demo/`, `videobook-demo/`, `gol-demo/`,
+`sketch-demo/`, `linkedlist-demo/`, `capstone-demo/`, `oracle-run-demo/`
 (oracle currently unused/commented).
+
+- **Capstone demo (`capstone-demo/`):** the Django site from the `my_django-projects` repo,
+  served without a server. The four templates and their stylesheets are pasted verbatim into
+  inert `<template>` / `<script type="text/css">` blocks and rendered into a **same-origin
+  `srcdoc` iframe**, so the site's own CSS gets a real document (`html{background:black}`,
+  `position:fixed`) instead of leaking into the shell. Bootstrap is a hand-cut subset of only
+  the classes the templates use, loaded first so the project's `.btn` still wins. Links inside
+  the frame are intercepted on `load` and routed by pathname — the repo's nav hrefs are
+  hardcoded `//127.0.0.1:8000/...`, left as-is. The rail's URLconf chain and the console's
+  status codes/byte counts are real, taken from the templates and a `runserver` log, including
+  the **301 on `/home`** (APPEND_SLASH). The site is rendered at a **1280px logical width and
+  CSS-scaled** to fit the frame, because `home_page.css` pins its copy with `margin:0 250px`.
+  `#/merch` etc. deep-links a route; it uses `replaceState`, not `location.hash`, so it can't
+  hijack the visitor's Back button from inside the CV. Assets are recompressed (16s muted video
+  loop, webp product shots, the 29-page PDF lookbook rasterised to webp) — ~1.3 MB in total.
 
 ---
 

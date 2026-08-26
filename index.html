@@ -147,7 +147,7 @@
       <div class="stat"><div class="num" data-target="3">0</div><span class="label">Hackathon wins</span></div>
       <div class="stat"><div class="num" data-prefix="$" data-target="10" data-suffix="K">$0K</div><span class="label">Prize funding won</span></div>
       <div class="stat"><div class="num" data-target="259">0</div><span class="label">Bootcamp cohort · 1st place</span></div>
-      <div class="stat"><div class="num" data-target="9">0</div><span class="label">Languages coded in</span></div>
+      <div class="stat"><div class="num" data-target="75" data-suffix="%">0%</div><span class="label">Dissertation · Neurosymbolic LMs</span></div>
     </div>
   </div>
 
@@ -189,13 +189,31 @@
       <!-- data-spatial: JS lifts these five rows into a 3D carousel (see the
            spatial carousel block in the script). Without JS they stay a list. -->
       <div class="grid grid-2" data-spatial>
+         <article class="card work-card reveal" data-progress="75">
+          <div class="work-head">
+            <h3>Quill</h3>
+            <span class="lang-tag">TypeScript · React</span>
+          </div>
+          <p>A restaurant booking system — set to become the real booking page for <b>Feather</b>, a restaurant in Bristol. Below is exactly what customers see; behind the scenes the restaurant gets an admin dashboard with analytics and reports, a reservations calendar, a waitlist, table &amp; floor-plan management, and automated customer emails.</p>
+          <div class="embed-frame">
+            <iframe id="feather-booking" src="https://feather-ptlh.onrender.com/embed" title="Book a table at Feather" loading="lazy" style="width:100%;border:0;min-height:520px;"></iframe>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Going live · Feather, Bristol</span><span class="pct">75%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://feather-ptlh.onrender.com/embed" target="_blank">Open booking page ↗</a>
+          </div>
+        </article>
+        
         <article class="card work-card reveal" data-progress="80">
           <div class="work-head">
             <h3>FirstTouch</h3>
             <span class="lang-tag">JavaScript · In-browser ML</span>
           </div>
           <p>Counts football juggles through phone or laptop cameras — using in-browser image detection and of bounce physics (the coefficient of restitution) to detect valid touches. Currently detects around 80% of touches on computer browser but the FPS is too slow for mobiles.</p>
-          <div class="demo demo-narrow" data-demo="https://firsttouch.pages.dev/physik/">
+          <div class="demo demo-narrow" data-demo="https://firsttouch.pages.dev/">
             <button class="demo-play" type="button" aria-label="Load the live FirstTouch demo">
               <span class="demo-ico">▶</span>
               <span>Load live demo</span>
@@ -207,7 +225,7 @@
             <div class="meter-labels"><span class="stage">Live · improving mobile speed</span><span class="pct">80%</span></div>
           </div>
           <div class="actions">
-            <a class="btn btn-warning" href="https://firsttouch.pages.dev/physik/" target="_blank">Open live site ↗</a>
+            <a class="btn btn-warning" href="https://firsttouch.pages.dev/" target="_blank">Open live site ↗</a>
           </div>
         </article>
 
@@ -233,23 +251,7 @@
           </div>
         </article>
 
-        <article class="card work-card reveal" data-progress="75">
-          <div class="work-head">
-            <h3>Quill</h3>
-            <span class="lang-tag">TypeScript · React</span>
-          </div>
-          <p>A restaurant booking system — set to become the real booking page for <b>Feather</b>, a restaurant in Bristol. Below is exactly what customers see; behind the scenes the restaurant gets an admin dashboard with analytics and reports, a reservations calendar, a waitlist, table &amp; floor-plan management, and automated customer emails.</p>
-          <div class="embed-frame">
-            <iframe id="feather-booking" src="https://feather-ptlh.onrender.com/embed" title="Book a table at Feather" loading="lazy" style="width:100%;border:0;min-height:520px;"></iframe>
-          </div>
-          <div class="meter-row">
-            <div class="meter"><span></span></div>
-            <div class="meter-labels"><span class="stage">Going live · Feather, Bristol</span><span class="pct">75%</span></div>
-          </div>
-          <div class="actions">
-            <a class="btn btn-warning" href="https://feather-ptlh.onrender.com/embed" target="_blank">Open booking page ↗</a>
-          </div>
-        </article>
+       
 
         <article class="card work-card reveal" data-progress="25">
           <div class="work-head">
@@ -418,9 +420,19 @@
             <p>This project was a part of the <b>Software Engineering Project (SEP)</b> in 2nd Year of the Computer Science course. Along with 5 team memebers, we sought to meet the expectations of our client - <b>Dr. William Harris</b>. Dr. Harris is a resident <b>NHS</b> doctor and wishes to make an app that aides medical students studying for the <b>MSRA exam</b>.</p>
           </article>
 
-          <article class="card reveal">
+          <article class="card reveal span-full">
             <h3>Game of Life</h3>
-            <p>This was a group programming assignemnet that exposed us to the world of <b>concurrent programming</b> using the <b>Go</b> language. We created both a <b>parallel implementation</b> and an implementation that utilised <b>distributed systems</b> - we hosted the distributed system using an <b>EC2 instance</b> on <b>Amazon Web Services</b>.</p>
+            <p>This was a group programming assignemnet that exposed us to the world of <b>concurrent programming</b> using the <b>Go</b> language. We created both a <b>parallel implementation</b> and an implementation that utilised <b>distributed systems</b> - we hosted the distributed system using an <b>EC2 instance</b> on <b>Amazon Web Services</b>. The world is a <b>torus</b>, so every index wraps, and the work is split into horizontal strips — one <b>goroutine</b> per strip, each returning its slice down its own <b>channel</b>. No strip ever needs a lock or a halo swap, because the previous world is handed to every worker through a closure that only allows reads.</p>
+            <div class="demo demo-tall" data-demo="gol-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the Game of Life demo">
+                <span class="demo-ico">▶</span>
+                <span>Run it, and cut it into workers</span>
+                <span class="demo-note">the unit’s own start images · alive counts checked against its reference set</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="gol-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
           </article>
 
           <article class="card reveal">
@@ -458,9 +470,19 @@
             </div>
           </article>
 
-          <article class="card reveal">
+          <article class="card reveal span-full">
             <h3>Django Projects</h3>
-            <p>These projects were done during my hiatus from full time university at the <b>Software Engineering bootcamp</b>. I made a fake website for one of my friends using <b>Django</b>. This project was very fun, although I did not feel that my artistic choices were the best. I aim to one day make my CV a <b>Django project</b> or possibly a <b>flutter website</b>.</p>
+            <p>These projects were done during my hiatus from full time university at the <b>Software Engineering bootcamp</b>. I made a fake website for one of my friends using <b>Django</b>. This project was very fun, although I did not feel that my artistic choices were the best. I aim to one day make my CV a <b>Django project</b> or possibly a <b>flutter website</b>. The capstone site is <b>three apps</b> — home, albums, merch — and no models at all: each view is a function that takes a request and returns a <b>rendered template</b>, so the whole site is really its <b>URLconf</b>, which is what the panel beside the page traces on every click.</p>
+            <div class="demo demo-tall" data-demo="capstone-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the capstone Django site demo">
+                <span class="demo-ico">▶</span>
+                <span>Browse it, and watch Django route each click</span>
+                <span class="demo-note">the project's own templates, CSS and artwork · real status codes, 301 included</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="capstone-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
           </article>
         </div>
       </div>
@@ -511,7 +533,7 @@
         <article class="card reveal">
           <p class="meta">2023 — Present</p>
           <h3>University of Bristol</h3>
-          <p class="sub">Computer Science</p>
+          <p class="sub">Computer Science · 2:1 (68%) · Dissertation 75%</p>
           <p>I began studying Computer Science in the 23-24 academic year. Being one of the oldest students in my cohort, I enjoy giving my coursemates advice on how to manage University life; whilst I continue to learn myself. Although I have had a difficult start and still find myself making mistakes, I currently am truly enjoying my course and university as a whole. I look forward to making a positive change in the world.</p>
           <blockquote class="pull-quote">
             "When we write computer code, we aren't just designing a product. We are redesigning politics, society and culture, and so we had better have a good grasp of politics, society and culture."
