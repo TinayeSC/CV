@@ -1,0 +1,574 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>list.c · doubly linked list</title>
+<!--
+  A browser port of the two halves of my COMS10016 closed task.
+
+  list.c   — a doubly linked list held as a *circular* list with one sentinel
+             node. The sentinel is the 'none' position, sits before the first
+             item and after the last, and is what makes every operation O(1):
+             there is no end of the list to special-case, only a node you
+             recognise. The strip below draws the real struct — back, item,
+             next — and every button calls the operation of the same name.
+
+  visualise — the open half: the same node type used as a bit sequence, so a
+             value can be walked out into its binary representation and read
+             back. The rules here (including the sign scheme and the places
+             the C fell short) are the ones my submission actually used.
+
+  The pictogram notation — "|37", "3|7", "37|" — is the one from the test
+  suite at the bottom of list.c.
+-->
+<style>
+  :root{
+    --bg:#0a0910; --panel:#12101a; --panel2:#181524; --line:#262133;
+    --vi:#a78bfa; --vi-dim:#6b5aa8; --text:#ddd8e8; --dim:#867e9b;
+    --good:#7ddc9e; --bad:#f0806a; --sent:#5e5872;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:var(--mono);-webkit-font-smoothing:antialiased;}
+  body{display:flex;flex-direction:column;overflow:hidden;font-size:12px;}
+
+  #titlebar{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:8px 12px;
+    background:var(--panel);border-bottom:1px solid var(--line);}
+  #titlebar .sub{color:var(--dim);font-size:11px;}
+  .tabs{margin-left:auto;display:flex;gap:5px;}
+  .tab{font:inherit;font-size:10.5px;color:var(--dim);background:transparent;border:1px solid var(--line);
+    border-radius:20px;padding:4px 11px;cursor:pointer;transition:.15s;}
+  .tab:hover{color:var(--text);}
+  .tab.on{color:#d8c9ff;border-color:var(--vi-dim);background:rgba(167,139,250,.12);}
+
+  .view{flex:1;display:none;flex-direction:column;min-height:0;}
+  .view.on{display:flex;}
+
+  /* ---------- the strip ---------- */
+  #stripwrap{flex:0 0 auto;padding:16px 14px 10px;overflow-x:auto;overflow-y:hidden;
+    background:linear-gradient(180deg,#0d0b14,transparent);}
+  #strip{display:flex;align-items:flex-start;gap:0;min-width:min-content;padding-bottom:4px;}
+  .node{position:relative;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
+    transition:transform .28s cubic-bezier(.16,1,.3,1),opacity .28s;}
+  .node.enter{animation:pop .34s cubic-bezier(.16,1,.3,1);}
+  @keyframes pop{from{transform:translateY(-12px) scale(.9);opacity:0;}to{transform:none;opacity:1;}}
+  .cells{display:flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--panel2);}
+  .cell{padding:7px 8px;font-size:11px;color:var(--dim);border-right:1px solid var(--line);min-width:26px;text-align:center;}
+  .cell:last-child{border-right:0;}
+  .cell.val{color:var(--text);font-size:15px;min-width:40px;padding:5px 10px;background:rgba(255,255,255,.02);}
+  .node.cur .cells{border-color:var(--vi);box-shadow:0 0 0 1px var(--vi),0 6px 22px -10px var(--vi);}
+  .node.cur .cell.val{color:#e6dcff;background:rgba(167,139,250,.14);}
+  .node.sentinel .cells{border-style:dashed;border-color:var(--sent);background:transparent;}
+  .node.sentinel .cell.val{color:var(--sent);}
+  .node.ghost{opacity:.34;}
+  .tag{margin-top:6px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);height:12px;}
+  .node.cur .tag{color:var(--vi);}
+  .link{flex:0 0 auto;width:34px;padding-top:12px;text-align:center;color:var(--sent);font-size:10px;line-height:1.15;}
+  .link b{display:block;font-weight:400;color:#4c4661;}
+
+  #picto{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;padding:2px 15px 12px;}
+  #picto .p{font-size:19px;letter-spacing:.14em;color:#e6dcff;}
+  #picto .lbl{font-size:10px;color:var(--dim);}
+  #picto .len{margin-left:auto;font-size:10px;color:var(--dim);}
+
+  /* ---------- operations ---------- */
+  #ops{flex:1;min-height:0;overflow-y:auto;padding:0 14px 12px;border-top:1px solid var(--line);}
+  .grp{margin-top:11px;}
+  .grp h5{margin:0 0 6px;font-size:9px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);}
+  .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .op{font:inherit;font-size:11px;color:var(--text);background:rgba(167,139,250,.05);
+    border:1px solid var(--line);border-radius:3px;padding:5px 9px;cursor:pointer;transition:.14s;}
+  .op:hover{border-color:var(--vi-dim);color:#d8c9ff;}
+  .op:disabled{opacity:.32;cursor:not-allowed;}
+  .op .rt{color:var(--dim);font-size:10px;}
+  #val{font:inherit;font-size:11px;width:52px;color:var(--vi);background:var(--panel2);
+    border:1px solid var(--line);border-radius:3px;padding:5px 7px;text-align:center;}
+
+  /* ---------- log ---------- */
+  #log{flex:0 1 28%;min-height:80px;overflow-y:auto;padding:8px 14px 10px;
+    border-top:1px solid var(--line);background:var(--panel);font-size:11px;line-height:1.6;}
+  #log .l{color:#a79fbb;}
+  #log .l.first{color:var(--vi);}
+  #log .l .r{color:var(--dim);}
+  #log .l .t{color:var(--good);}
+  #log .l .f{color:var(--bad);}
+  #log .note{color:var(--dim);font-style:italic;}
+
+  /* ---------- visualise ---------- */
+  #vis{padding:14px;overflow-y:auto;}
+  #vis .cmd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;}
+  #vis .prompt{color:var(--vi-dim);}
+  #vis input[type=text]{font:inherit;font-size:12px;flex:1 1 220px;min-width:150px;color:var(--text);
+    background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:6px 9px;}
+  #vis input[type=text]:focus{outline:0;border-color:var(--vi-dim);}
+  #bitrow{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0 6px;}
+  .bit{width:20px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;
+    border:1px solid var(--line);border-radius:2px;background:var(--panel2);color:var(--dim);}
+  .bit.one{color:#e6dcff;border-color:var(--vi-dim);background:rgba(167,139,250,.16);}
+  .bit.msb{box-shadow:inset 0 -2px 0 var(--vi);}
+  .nib{width:9px;}
+  #out{font-size:15px;letter-spacing:.06em;color:#e6dcff;margin:8px 0 4px;word-break:break-all;}
+  #outnote{font-size:10.5px;color:var(--dim);line-height:1.6;}
+  #outnote b{color:#b9afd0;font-weight:400;}
+  .ex{font:inherit;font-size:10px;color:var(--dim);background:transparent;border:1px solid var(--line);
+    border-radius:20px;padding:3px 9px;cursor:pointer;}
+  .ex:hover{color:#d8c9ff;border-color:var(--vi-dim);}
+  .err{color:var(--bad);}
+  #visfoot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);}
+  #visfoot pre{margin:0 0 10px;font-size:10.5px;line-height:1.6;color:var(--vi-dim);
+    white-space:pre-wrap;word-break:break-word;}
+  #visfoot ul{margin:0;padding-left:16px;font-size:10.5px;line-height:1.75;color:var(--dim);}
+  #visfoot li{margin-bottom:5px;}
+  #visfoot b{color:#b9afd0;font-weight:400;}
+</style>
+
+<div id="titlebar">
+  <span>list.c</span>
+  <span class="sub">— circular doubly linked list, one sentinel, every op O(1)</span>
+  <div class="tabs">
+    <button class="tab on" data-view="list">list.c</button>
+    <button class="tab" data-view="vis">visualise</button>
+  </div>
+</div>
+
+<!-- ============================ list.c ============================ -->
+<div class="view on" id="view-list">
+  <div id="stripwrap"><div id="strip"></div></div>
+  <div id="picto">
+    <span class="lbl">pictogram</span><span class="p" id="pictoVal">|</span>
+    <span class="len" id="pictoLen"></span>
+  </div>
+
+  <div id="ops">
+    <div class="grp">
+      <h5>move the current position</h5>
+      <div class="row">
+        <button class="op" data-op="first">first(xs)</button>
+        <button class="op" data-op="last">last(xs)</button>
+        <button class="op" data-op="after">after(xs) <span class="rt">→ bool</span></button>
+        <button class="op" data-op="before">before(xs) <span class="rt">→ bool</span></button>
+        <button class="op" data-op="none">none(xs) <span class="rt">→ bool</span></button>
+      </div>
+    </div>
+    <div class="grp">
+      <h5>read and write the current item</h5>
+      <div class="row">
+        <input id="val" type="number" value="7" step="1">
+        <button class="op" data-op="get">get(xs) <span class="rt">→ item</span></button>
+        <button class="op" data-op="set">set(xs, x) <span class="rt">→ bool</span></button>
+        <button class="op" data-op="insertAfter">insertAfter(xs, x)</button>
+        <button class="op" data-op="insertBefore">insertBefore(xs, x)</button>
+      </div>
+    </div>
+    <div class="grp">
+      <h5>remove, and the awkward one</h5>
+      <div class="row">
+        <button class="op" data-op="deleteToAfter">deleteToAfter(xs) <span class="rt">→ bool</span></button>
+        <button class="op" data-op="deleteToBefore">deleteToBefore(xs) <span class="rt">→ bool</span></button>
+        <button class="op" data-op="reform">reform(xs)</button>
+      </div>
+    </div>
+    <div class="grp">
+      <h5>the list itself</h5>
+      <div class="row">
+        <button class="op" data-op="newList">newList(-1)</button>
+        <button class="op" data-op="demo">build "1234|"</button>
+        <button class="op" data-op="freeList">freeList(xs)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="log"></div>
+</div>
+
+<!-- ========================== visualise ========================== -->
+<div class="view" id="view-vis">
+  <div id="vis">
+    <div class="cmd">
+      <span class="prompt">./visualise</span>
+      <input type="text" id="cmdIn" value="char 65" spellcheck="false" autocomplete="off">
+      <button class="op" id="runCmd">run</button>
+    </div>
+    <div class="row" style="gap:5px;flex-wrap:wrap;">
+      <button class="ex">char 65</button>
+      <button class="ex">char -5</button>
+      <button class="ex">unsigned char 200</button>
+      <button class="ex">int 2085577</button>
+      <button class="ex">long -1</button>
+      <button class="ex">unsigned char 1010 1010</button>
+      <button class="ex">unsigned int 0000 0000 0000 0000 0000 0001 0000 0000</button>
+    </div>
+    <div id="bitrow"></div>
+    <div id="out"></div>
+    <div id="outnote"></div>
+
+    <div id="visfoot">
+      <pre>typedef struct node { struct node *back; bit x; struct node *next; } node;
+typedef struct sequence { node *start, *end; } seq;</pre>
+      <ul>
+        <li>Every bit above is a node — the same shape as <b>list.c</b>, but the ends point at
+            <b>NULL</b> instead of wrapping, so <b>seq</b> holds a start and an end rather than a sentinel.</li>
+        <li><b>unsignedRep</b> fills forwards from <b>start</b> (value mod 2, halve, step to <b>next</b>);
+            <b>printSequence</b> reads backwards from <b>end</b>, which is why the output comes out
+            most-significant bit first.</li>
+        <li>The unsigned types can be read the other way too: give it nibbles instead of a number
+            and <b>fromUnsignedBinary</b> walks them back to a decimal value.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =====================================================================
+     list.c — the model. Kept deliberately close to the C: a ring of nodes,
+     one of which is the sentinel, and a `current` pointer that is allowed
+     to be the sentinel (that is the 'none' position).
+     ===================================================================== */
+  let none, current, defaultItem = -1, freed = false, nextId = 1;
+
+  function newList(e) {
+    defaultItem = e;
+    none = { id: 0, x: e, back: null, next: null, sentinel: true };
+    none.back = none; none.next = none;      // an empty list is the sentinel alone
+    current = none; freed = false; nextId = 1;
+  }
+  const isNone = () => current === none;
+  const first = () => { current = none.next; };
+  const last  = () => { current = none.back; };
+  const after = () => { if (current === none) return false; current = current.next; return true; };
+  const before= () => { if (current === none) return false; current = current.back; return true; };
+  const get   = () => current.x;
+  const set   = (x) => { if (current === none) return false; current.x = x; return true; };
+
+  function insertAfter(x) {
+    const n = { id: nextId++, x: x, back: current, next: current.next };
+    current.next.back = n; current.next = n; current = n;
+  }
+  function insertBefore(x) {
+    const n = { id: nextId++, x: x, back: current.back, next: current };
+    current.back.next = n; current.back = n; current = n;
+  }
+  function deleteToAfter() {
+    if (current === none) return false;
+    const p = current.back, a = current.next;
+    p.next = a; a.back = p; current = a; return true;
+  }
+  function deleteToBefore() {
+    if (current === none) return false;
+    const p = current.back, a = current.next;
+    p.next = a; a.back = p; current = p; return true;
+  }
+  // Rotate the ring so the list ends with the current item, keeping the
+  // sequence intact. This follows the specification in list.h; my submitted
+  // C only ever handled the case where the current item was the first one
+  // (and swapped values for a two-item list) — see the note it logs.
+  function reform() {
+    if (current === none) return;
+    const c = current, a = c.next, f = none.next, l = none.back;
+    if (c === l) return;                     // already the last item
+    l.next = f; f.back = l;                  // close the ring where the sentinel was
+    none.next = a; a.back = none;            // new first item is the one after current
+    none.back = c; c.next = none;            // new last item is current
+    current = c;
+  }
+  function items() {
+    const out = []; let n = none.next;
+    while (n !== none) { out.push(n); n = n.next; }
+    return out;
+  }
+
+  /* ---------------------- drawing the strip ---------------------- */
+  const strip = document.getElementById('strip');
+  let seen = {};                              // node id -> already on screen
+
+  function nodeEl(n, opts) {
+    const el = document.createElement('div');
+    el.className = 'node' + (n === current && !opts.ghost ? ' cur' : '') +
+                   (n.sentinel ? ' sentinel' : '') + (opts.ghost ? ' ghost' : '');
+    const shortId = (p) => p === none ? '⌀' : String(p.id);
+    el.innerHTML =
+      '<div class="cells">' +
+        '<div class="cell">' + shortId(n.back) + '</div>' +
+        '<div class="cell val">' + (n.sentinel ? '⌀' : n.x) + '</div>' +
+        '<div class="cell">' + shortId(n.next) + '</div>' +
+      '</div>' +
+      '<div class="tag">' + (opts.ghost ? 'same node' :
+          n.sentinel ? (n === current ? 'none · current' : 'sentinel') :
+          (n === current ? 'current' : '')) + '</div>';
+    if (!n.sentinel && !seen[n.id] && !opts.ghost) el.classList.add('enter');
+    return el;
+  }
+  function linkEl() {
+    const el = document.createElement('div');
+    el.className = 'link';
+    el.innerHTML = '⇄<b>next / back</b>';
+    return el;
+  }
+
+  function draw() {
+    strip.innerHTML = '';
+    const chain = [none].concat(items());
+    chain.forEach(function (n, i) {
+      if (i) strip.appendChild(linkEl());
+      strip.appendChild(nodeEl(n, {}));
+    });
+    strip.appendChild(linkEl());
+    strip.appendChild(nodeEl(none, { ghost: true }));   // the ring closing back up
+    const nextSeen = {};
+    items().forEach(function (n) { nextSeen[n.id] = true; });
+    seen = nextSeen;
+
+    // a long list scrolls sideways — keep the node you are working on in view
+    const curEl = strip.querySelector('.node.cur');
+    if (curEl) {
+      const wrap = document.getElementById('stripwrap');
+      const want = curEl.offsetLeft - (wrap.clientWidth - curEl.offsetWidth) / 2;
+      wrap.scrollTo ? wrap.scrollTo({ left: Math.max(0, want), behavior: 'smooth' })
+                    : (wrap.scrollLeft = Math.max(0, want));
+    }
+
+    // the pictogram from the test suite: "|37", "3|7", "37|"
+    const its = items();
+    let p = '';
+    its.forEach(function (n) { if (n === current) p += '|'; p += n.x; });
+    if (isNone()) p += '|';
+    document.getElementById('pictoVal').textContent = p || '|';
+    document.getElementById('pictoLen').textContent =
+      its.length + (its.length === 1 ? ' item' : ' items') + ' · ' +
+      (isNone() ? 'no item selected' : 'current = ' + current.x);
+
+    const empty = its.length === 0;
+    [].forEach.call(document.querySelectorAll('.op'), function (b) {
+      const op = b.dataset.op;
+      if (op === 'reform') b.disabled = empty || isNone();
+      else if (op === 'get' || op === 'none' || op === 'newList' ||
+               op === 'demo' || op === 'freeList' ||
+               op === 'insertAfter' || op === 'insertBefore' ||
+               op === 'first' || op === 'last') b.disabled = false;
+      else b.disabled = isNone();
+    });
+  }
+
+  /* ---------------------------- the log --------------------------- */
+  const logEl = document.getElementById('log');
+  function log(call, ret, note) {
+    const d = document.createElement('div');
+    d.className = 'l';
+    let html = call;
+    if (ret !== undefined) {
+      const cls = ret === true ? 't' : ret === false ? 'f' : 'r';
+      html += ' <span class="r">→</span> <span class="' + cls + '">' + ret + '</span>';
+    }
+    d.innerHTML = html;
+    logEl.appendChild(d);
+    if (note) {
+      const nd = document.createElement('div');
+      nd.className = 'note'; nd.textContent = note;
+      logEl.appendChild(nd);
+    }
+    [].forEach.call(logEl.children, function (c, i) { c.classList.toggle('first', i === logEl.children.length - 1); });
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  const valEl = document.getElementById('val');
+  const readVal = () => { const v = parseInt(valEl.value, 10); return isNaN(v) ? 0 : v; };
+  const bump = () => { valEl.value = String(((readVal() % 9) + 1)); };
+
+  const OPS = {
+    first:   () => { first(); log('first(xs)'); },
+    last:    () => { last();  log('last(xs)'); },
+    after:   () => log('after(xs)', after()),
+    before:  () => log('before(xs)', before()),
+    none:    () => log('none(xs)', isNone()),
+    get:     () => log('get(xs)', get(), isNone() ? 'no item selected, so the default item comes back' : null),
+    set:     () => { const v = readVal(); log('set(xs, ' + v + ')', set(v)); },
+    insertAfter:  () => { const v = readVal(); insertAfter(v); log('insertAfter(xs, ' + v + ')', undefined,
+                          'the new node becomes the current item'); bump(); },
+    insertBefore: () => { const v = readVal(); insertBefore(v); log('insertBefore(xs, ' + v + ')', undefined,
+                          'the new node becomes the current item'); bump(); },
+    deleteToAfter:  () => log('deleteToAfter(xs)', deleteToAfter()),
+    deleteToBefore: () => log('deleteToBefore(xs)', deleteToBefore()),
+    reform:  () => { const wasFirst = current === none.next;
+                     reform();
+                     log('reform(xs)', undefined,
+                         wasFirst ? 'the ring is re-cut so the list ends at the current item'
+                                  : 'per list.h — my submitted C only handled this when the current item was the first'); },
+    newList: () => { newList(-1); logEl.innerHTML = ''; log('newList(-1)', undefined,
+                     'one sentinel node, pointing at itself both ways'); },
+    demo:    () => { newList(-1); logEl.innerHTML = '';
+                     [1,2,3,4].forEach(function (v) { insertAfter(v); });
+                     current = none;
+                     log('newList(-1); insertAfter 1, 2, 3, 4', undefined,
+                         'from "none" insertAfter puts the item at the front; after that each new node is the ' +
+                         'current one, so repeating it lays the values out in order'); },
+    freeList:() => { newList(defaultItem); log('freeList(xs)', undefined,
+                     'every node walked and freed; nothing left but the list you make next'); }
+  };
+
+  [].forEach.call(document.querySelectorAll('.op'), function (b) {
+    if (!b.dataset.op) return;
+    b.addEventListener('click', function () { OPS[b.dataset.op](); draw(); });
+  });
+
+  /* =====================================================================
+     visualise — the open half. Same node type, used as a bit sequence.
+     ===================================================================== */
+  const TYPES = {
+    'char':          { k: 8,  signed: true,  max: 128 },
+    'int':           { k: 32, signed: true,  max: 2147483647 },
+    'long':          { k: 64, signed: true,  max: 9223372036854775807 },
+    'unsigned char': { k: 8,  signed: false, max: 256 },
+    'unsigned int':  { k: 32, signed: false, max: 4294967296 }
+  };
+
+  // unsignedRep: fill the sequence from the low end, dividing by two.
+  // signedRep: add the type's max, fill, then force the top bit — the
+  // sign-and-offset scheme my submission used, not two's complement.
+  function represent(value, t) {
+    const bits = new Array(t.k).fill(0);
+    let s = BigInt(value);
+    let undefinedBits = false;
+    if (t.signed && s < 0n) {
+      s = s + BigInt(t.max);
+      for (let i = 0; i < t.k && s > 0n; i++) { bits[i] = Number(s % 2n); s /= 2n; }
+      bits[t.k - 1] = 1;
+    } else if (s > 0n) {
+      for (let i = 0; i < t.k && s > 0n; i++) { bits[i] = Number(s % 2n); s /= 2n; }
+    } else {
+      undefinedBits = true;    // neither branch runs in the C — see the note
+    }
+    return { bits: bits, undefinedBits: undefinedBits };
+  }
+
+  // fromUnsignedBinary, nibble by nibble, times 16^j — exactly as in main()
+  function fromNibbles(nibbles) {
+    let b = 0n, j = 0n;
+    for (let i = nibbles.length - 1; i >= 0; i--) {
+      let v = 0n;
+      for (let k = 0; k < 4; k++) if (nibbles[i][3 - k] === '1') v += 2n ** BigInt(k);
+      b += (16n ** j) * v; j++;
+    }
+    return b;
+  }
+
+  const bitrow = document.getElementById('bitrow');
+  const outEl = document.getElementById('out');
+  const noteEl = document.getElementById('outnote');
+
+  function showBits(bits, note) {
+    bitrow.innerHTML = '';
+    for (let i = bits.length - 1; i >= 0; i--) {
+      const d = document.createElement('div');
+      d.className = 'bit' + (bits[i] ? ' one' : '') + (i === bits.length - 1 ? ' msb' : '');
+      d.textContent = bits[i];
+      bitrow.appendChild(d);
+      if (i % 4 === 0 && i) { const g = document.createElement('div'); g.className = 'nib'; bitrow.appendChild(g); }
+    }
+    // printSequence walks from the end back to the start, a space every nibble
+    let s = '';
+    for (let i = bits.length - 1; i >= 0; i--) { s += bits[i]; if (i % 4 === 0) s += ' '; }
+    outEl.textContent = s.trim();
+    noteEl.innerHTML = note;
+  }
+
+  function runCommand(raw) {
+    const cmd = raw.trim().replace(/\s+/g, ' ');
+    const m = /^(unsigned (?:char|int)|char|int|long|double)\s+(.+)$/.exec(cmd);
+    if (!m) { bitrow.innerHTML = ''; outEl.innerHTML = '<span class="err">Input Error</span>';
+      noteEl.textContent = 'usage: char|int|long|unsigned char|unsigned int, then a value — or, for the unsigned types, a binary sequence in nibbles.'; return; }
+    const typeName = m[1], rest = m[2].trim();
+
+    if (typeName === 'double') {
+      bitrow.innerHTML = '';
+      outEl.innerHTML = '<span class="err">not implemented</span>';
+      noteEl.innerHTML = 'The C has a <b>doubleRep</b> for IEEE-754, and it does not work — it is marked ' +
+        '"DOES NOT WORK: I was stuck on this function and did not have time to sort it out" in the source. ' +
+        'Faking it here would be worse than saying so.';
+      return;
+    }
+    const t = TYPES[typeName];
+
+    // binary in, decimal out — only the unsigned types, as in the C
+    if (/^[01\s]+$/.test(rest)) {
+      const nibbles = rest.split(' ').filter(Boolean);
+      if (typeName.indexOf('unsigned') !== 0) {
+        bitrow.innerHTML = ''; outEl.innerHTML = '<span class="err">Error</span>';
+        noteEl.innerHTML = 'Converting <b>char</b> or <b>int</b> from binary is not supported in visualise v1 — ' +
+          'use unsigned int or unsigned char.'; return;
+      }
+      const want = t.k / 4;
+      if (nibbles.length !== want || nibbles.some(function (n) { return n.length !== 4; })) {
+        bitrow.innerHTML = ''; outEl.innerHTML = '<span class="err">Input Error</span>';
+        noteEl.innerHTML = typeName + ' needs exactly <b>' + want + ' nibbles</b> of 4 bits — got ' +
+          nibbles.length + '. The C checks each argument is 4 characters long and that every character is 0 or 1.';
+        return;
+      }
+      const bits = [];
+      nibbles.join('').split('').reverse().forEach(function (c) { bits.push(c === '1' ? 1 : 0); });
+      const v = fromNibbles(nibbles);
+      showBits(bits, 'Read back nibble by nibble: each group of four bits is a value 0–15, multiplied by ' +
+        '<b>16<sup>j</sup></b> for its position, and summed.');
+      outEl.textContent = String(v);
+      return;
+    }
+
+    // decimal in, binary out
+    if (!/^-?\d+$/.test(rest)) {
+      bitrow.innerHTML = ''; outEl.innerHTML = '<span class="err">Input Error</span>';
+      noteEl.textContent = 'checkstr() rejects anything that is not a run of digits with an optional leading minus.';
+      return;
+    }
+    const v = BigInt(rest);
+    const lo = t.signed ? -BigInt(t.max) : 0n;
+    const hi = t.signed ? BigInt(t.max) - 1n : BigInt(t.max) - 1n;
+    if (v < lo || v > hi) {
+      bitrow.innerHTML = ''; outEl.innerHTML = '<span class="err">Input Error</span>';
+      noteEl.innerHTML = typeName + ' holds <b>' + lo + '</b> to <b>' + hi + '</b>. Out of range values are ' +
+        'rejected before any nodes are allocated.';
+      return;
+    }
+    const r = represent(v, t);
+    let note;
+    if (r.undefinedBits) {
+      note = 'Zero is the honest bug here: <b>binary()</b> mallocs the nodes without writing to them, and ' +
+             '<b>represent()</b> only fills them in on the <b>s &gt; 0</b> and <b>s &lt; 0</b> branches — so the ' +
+             'real program printed whatever was in that memory. Shown as zeros.';
+    } else if (v < 0n) {
+      note = 'Negative values use my own scheme, not two&rsquo;s complement: add the type&rsquo;s maximum ' +
+             '(<b>' + t.max + '</b>), lay that out in binary, then force the top bit to 1 as the sign. ' +
+             'The top bit is marked below the sequence.';
+    } else {
+      note = 'Built by <b>unsignedRep</b>: take the value mod 2 into the current node, divide by two, ' +
+             'step to <b>next</b>, repeat. <b>printSequence</b> then walks from <b>end</b> back to <b>start</b>, ' +
+             'printing a space every four bits.';
+    }
+    showBits(r.bits, note);
+  }
+
+  document.getElementById('runCmd').onclick = function () { runCommand(document.getElementById('cmdIn').value); };
+  document.getElementById('cmdIn').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') runCommand(this.value);
+  });
+  [].forEach.call(document.querySelectorAll('.ex'), function (b) {
+    b.onclick = function () { document.getElementById('cmdIn').value = b.textContent; runCommand(b.textContent); };
+  });
+
+  /* ---------------------------- tabs ---------------------------- */
+  [].forEach.call(document.querySelectorAll('.tab'), function (t) {
+    t.onclick = function () {
+      [].forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.remove('on'); });
+      [].forEach.call(document.querySelectorAll('.view'), function (x) { x.classList.remove('on'); });
+      t.classList.add('on');
+      document.getElementById('view-' + t.dataset.view).classList.add('on');
+    };
+  });
+
+  /* ---------------------------- start ---------------------------- */
+  OPS.demo();
+  draw();
+  runCommand('char 65');
+})();
+</script>

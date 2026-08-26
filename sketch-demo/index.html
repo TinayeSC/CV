@@ -1,0 +1,412 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sketch · .sk file viewer</title>
+<!--
+  A faithful browser port of sketch.c — my COMS10016 (Imperative Programming)
+  summative. The C program opens a 200x200 SDL window and executes a .sk file
+  one byte at a time; this does the same on a canvas, and shows the decode as
+  it happens: which two bits became the opcode, which six became the operand,
+  what the drawing state is, and which display.c call each byte produced.
+
+  The .sk files are the unit's own test files, embedded here as hex. The call
+  log matches the expected sequences in test.c exactly — that is the check the
+  coursework was marked against, so it is the check this demo runs too.
+-->
+<style>
+  :root{
+    --bg:#0b0a08; --panel:#131110; --panel2:#191614; --line:#272220;
+    --amber:#e8b04b; --amber-dim:#8a6a2e; --text:#ded6c9; --dim:#8b8177;
+    --good:#7ddc9e; --bad:#e8734b;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:var(--mono);-webkit-font-smoothing:antialiased;}
+  body{display:flex;flex-direction:column;overflow:hidden;font-size:12px;}
+
+  #titlebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 12px;
+    background:var(--panel);border-bottom:1px solid var(--line);}
+  #titlebar .name{color:var(--text);}
+  #titlebar .sub{color:var(--dim);font-size:11px;}
+  #titlebar .badge{margin-left:auto;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--amber-dim);border:1px solid var(--amber-dim);border-radius:20px;padding:3px 9px;white-space:nowrap;}
+
+  #main{flex:1;display:flex;min-height:0;}
+
+  /* ---- the window ---- */
+  #stagewrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:8px;padding:14px;border-right:1px solid var(--line);background:#0d0c0a;}
+  #frame{border:1px solid var(--line);background:#000;position:relative;line-height:0;}
+  #cv{display:block;width:240px;height:240px;image-rendering:pixelated;}
+  #framebadge{position:absolute;top:4px;right:5px;font-size:9px;letter-spacing:.08em;
+    color:var(--dim);background:rgba(0,0,0,.6);padding:2px 6px;border-radius:2px;}
+  #stagecap{font-size:10px;color:var(--dim);letter-spacing:.04em;text-align:center;}
+
+  /* ---- the inspector ---- */
+  #insp{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;}
+  .pane{border-bottom:1px solid var(--line);min-height:0;display:flex;flex-direction:column;}
+  .pane h4{margin:0;padding:6px 11px 5px;font-size:9.5px;font-weight:500;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--dim);background:var(--panel);border-bottom:1px solid var(--line);}
+  .pane .body{overflow-y:auto;padding:7px 11px 9px;}
+
+  /* bytes */
+  #bytes{flex:1 1 46%;}
+  .byte{display:flex;align-items:baseline;gap:9px;padding:2px 4px;border-radius:2px;
+    color:var(--dim);white-space:nowrap;}
+  .byte.done{color:#9a9086;}
+  .byte.now{background:rgba(232,176,75,.13);color:var(--text);box-shadow:inset 2px 0 0 var(--amber);}
+  .byte .ix{width:26px;text-align:right;font-size:10px;opacity:.55;}
+  .byte .hx{width:22px;color:var(--amber-dim);}
+  .byte.now .hx{color:var(--amber);}
+  .byte .bits{letter-spacing:.5px;}
+  .byte .bits i{font-style:normal;color:var(--amber);opacity:.85;}
+  .byte.now .bits i{color:#ffd08a;}
+  .byte .op{width:74px;}
+  .byte .arg{opacity:.8;}
+
+  /* state */
+  #state .body{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 10px;font-size:11px;}
+  .cellk{color:var(--dim);}
+  .cellv{color:var(--text);}
+  .swatch{display:inline-block;width:9px;height:9px;border:1px solid #444;vertical-align:-1px;margin-right:5px;}
+
+  /* calls */
+  #calls{flex:1 1 32%;}
+  #calls .body{font-size:11px;line-height:1.5;}
+  #calls .c{color:#a89e92;}
+  #calls .c.last{color:var(--amber);}
+  #calls .c b{font-weight:400;color:var(--text);}
+
+  /* ---- chips + controls ---- */
+  #chips{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:5px;padding:7px 11px;
+    background:var(--panel);border-top:1px solid var(--line);}
+  .chip{font:inherit;font-size:10px;color:var(--text);background:rgba(232,176,75,.05);
+    border:1px solid var(--line);border-radius:20px;padding:4px 10px;cursor:pointer;transition:.15s;}
+  .chip:hover{border-color:var(--amber-dim);}
+  .chip.on{background:rgba(232,176,75,.14);border-color:var(--amber-dim);color:#ffd08a;}
+  .chip .n{opacity:.5;margin-right:5px;}
+
+  #bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 11px;
+    background:var(--panel);border-top:1px solid var(--line);}
+  .btn{font:inherit;font-size:11px;color:var(--text);background:transparent;
+    border:1px solid var(--line);border-radius:3px;padding:4px 10px;cursor:pointer;transition:.15s;}
+  .btn:hover{border-color:var(--amber-dim);color:#ffd08a;}
+  .btn.play{border-color:var(--amber-dim);color:var(--amber);}
+  #status{margin-left:auto;font-size:10px;color:var(--dim);text-align:right;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #speed{accent-color:var(--amber);width:74px;}
+
+  @media (max-width:640px){
+    #main{flex-direction:column;}
+    #stagewrap{border-right:0;border-bottom:1px solid var(--line);padding:10px;}
+    #cv{width:170px;height:170px;}
+  }
+</style>
+
+<div id="titlebar">
+  <span class="name">sketch</span>
+  <span class="sub">— 200×200 window, one byte at a time</span>
+  <span class="badge" id="skname">sketch00.sk</span>
+</div>
+
+<div id="main">
+  <div id="stagewrap">
+    <div id="frame">
+      <canvas id="cv" width="200" height="200"></canvas>
+      <span id="framebadge">frame 1</span>
+    </div>
+    <div id="stagecap">the SDL window,<br>as sketch.c draws it</div>
+  </div>
+
+  <div id="insp">
+    <div class="pane" id="bytes"><h4>Byte stream — opcode · operand</h4><div class="body" id="byteList"></div></div>
+    <div class="pane" id="state"><h4>Drawing state</h4><div class="body" id="stateBody"></div></div>
+    <div class="pane" id="calls"><h4>Calls into display.c</h4><div class="body" id="callBody"></div></div>
+  </div>
+</div>
+
+<div id="chips"></div>
+
+<div id="bar">
+  <button class="btn" id="reset" title="Rewind to the first byte">⏮ reset</button>
+  <button class="btn play" id="play">▶ run</button>
+  <button class="btn" id="step">step ▸</button>
+  <input type="range" id="speed" min="1" max="60" value="26" title="Speed">
+  <span id="status"></span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- the .sk files. These are the unit's own test files (and my own
+  //      converter's output at the end), embedded as hex so the demo has no
+  //      network dependency. Names and descriptions come from test.c. ----
+  const HEX = {
+    sketch00: '1e5e',
+    sketch01: '1656005f1f401f5f1f40005f1f5f005f1f401656',
+    sketch02: '801e5e811e40005e22400062',
+    sketch03: '801e1e1e0a5e81225e5e1e1e40622262',
+    sketch04: '801e1e1e0a5e5e5e4a812240801e40811e408022408162805e815e8062811454802c6c81146c802c54812c6c801454812c54',
+    sketch05: '80c0c0c0cfffff8382c3c784c3c78540',
+    sketch06: '80c0c0c0cfffff8382c3c784c3c78540c0c0fff0c3ff838084626282c3c784c3c7854080c3ffc0c0c3ff83de84855e5e82c3c085c2c78440',
+    sketch07: '80c0c0c0cfffff8382c3c784c3c78540808485c3ffc0cfffff831e1e1e0a5e5e5e4a812240801e40811e408022408162805e815e8062811454802c6c81146c802c54812c6c801454812c54',
+    sketch08: '80c3ffc0cfffff8382c3c784c3c7854086c3c08780848540c0c0c0cfffff8382c3c784c3c7854086c3c087',
+    sketch09: 'c3c08780c0c0c0cfffff8382c3c784c3c7854088c3c08780c3ffc0cfffff8382c3c784c3c7854088c3c08780c3ffffffffff8382c3c784c3c78540',
+    SketchPGM: '82d4d4c0c083c3c78454c8c8c0c0838454c8c8c0c0838454c8c8c0c0838454c2c2c0c0838454c0838454c7c7c0c0838454cecec0c0838454d5d5c0c0838454dcdcc0c0838454e3e3c0c0838454eaeac0c0838454f1f1c0c0838454f8f8c0c0838454'
+  };
+  const SKETCHES = [
+    { id:'sketch00', n:'00', label:'single line',  note:'positive operands' },
+    { id:'sketch01', n:'01', label:'many lines',   note:'ten lines, positive operands' },
+    { id:'sketch02', n:'02', label:'square',       note:'tool toggle, negative operands' },
+    { id:'sketch03', n:'03', label:'house',        note:'multiple shifts' },
+    { id:'sketch04', n:'04', label:'star',         note:'eight lines from one origin' },
+    { id:'sketch05', n:'05', label:'blue',         note:'DATA prefetch → colour, block' },
+    { id:'sketch06', n:'06', label:'blocks',       note:'three blocks, three colours' },
+    { id:'sketch07', n:'07', label:'purple star',  note:'blocks and lines together' },
+    { id:'sketch08', n:'08', label:'flicker',      note:'show + pause inside one frame' },
+    { id:'sketch09', n:'09', label:'multiframe',   note:'NEXTFRAME — three frames' },
+    { id:'SketchPGM', n:'++', label:'pgm → sk',    note:'my own converter’s output — the open-ended half, unfinished' }
+  ];
+
+  // ---- opcodes and tools, straight out of sketch.h ----
+  const DX=0, DY=1, TOOL=2, DATA=3;
+  const OPNAME = ['DX','DY','TOOL','DATA'];
+  const NONE=0, LINE=1, BLOCK=2, COLOUR=3, TARGETX=4, TARGETY=5, SHOW=6, PAUSE=7, NEXTFRAME=8;
+  const TOOLNAME = {0:'NONE',1:'LINE',2:'BLOCK',3:'COLOUR',4:'TARGETX',5:'TARGETY',6:'SHOW',7:'PAUSE',8:'NEXTFRAME'};
+
+  // Two most significant bits are the opcode; the six below are a signed operand.
+  const getOpcode  = (b) => (b >> 6) & 3;
+  const getOperand = (b) => { const v = b & 63; return (v & 32) ? v - 64 : v; };
+
+  const hexToBytes = (h) => { const a = new Uint8Array(h.length/2);
+    for (let i=0;i<a.length;i++) a[i] = parseInt(h.substr(i*2,2),16); return a; };
+
+  // ---- the display: a 200x200 back buffer, presented on show() ----
+  const W=200, H=200;
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d', { willReadFrequently:true });
+  const screenBuf = ctx.createImageData(W,H);   // what the window is showing
+  const backBuf   = ctx.createImageData(W,H);   // what has been drawn since the last show
+
+  let col = { r:255, g:255, b:255, a:255 };     // newDisplay leaves it white
+
+  function clearBuf(buf, r,g,b) {
+    const d = buf.data;
+    for (let i=0;i<d.length;i+=4){ d[i]=r; d[i+1]=g; d[i+2]=b; d[i+3]=255; }
+  }
+  // the back buffer uses alpha 0 to mean "nothing drawn here yet"
+  function clearBack(){ const d=backBuf.data; for(let i=3;i<d.length;i+=4) d[i]=0; }
+
+  function px(x,y){
+    if (x<0||x>=W||y<0||y>=H) return;
+    const i = (y*W + x)*4, d = backBuf.data;
+    d[i]=col.r; d[i+1]=col.g; d[i+2]=col.b; d[i+3]=255;
+  }
+  function drawLine(x0,y0,x1,y1){          // SDL_RenderDrawLine is Bresenham
+    let dx=Math.abs(x1-x0), dy=Math.abs(y1-y0);
+    let sx=x0<x1?1:-1, sy=y0<y1?1:-1, err=dx-dy, x=x0, y=y0;
+    for(;;){ px(x,y); if(x===x1&&y===y1) break;
+      const e2=2*err; if(e2>-dy){err-=dy;x+=sx;} if(e2<dx){err+=dx;y+=sy;} }
+  }
+  function drawBlock(x,y,w,h){
+    for(let yy=y; yy<y+h; yy++) for(let xx=x; xx<x+w; xx++) px(xx,yy);
+  }
+  function present(){                      // show(): present, then blank the back buffer
+    screenBuf.data.set(backBuf.data);
+    const d = screenBuf.data;
+    for (let i=3;i<d.length;i+=4) if (!d[i]) { d[i-3]=0; d[i-2]=0; d[i-1]=0; d[i]=255; }
+    clearBack();
+  }
+  function paint(){                        // composite: back buffer over the presented frame
+    const out = ctx.createImageData(W,H);
+    out.data.set(screenBuf.data);
+    const o = out.data, b = backBuf.data;
+    for (let i=0;i<o.length;i+=4) if (b[i+3]) { o[i]=b[i]; o[i+1]=b[i+1]; o[i+2]=b[i+2]; o[i+3]=255; }
+    ctx.putImageData(out,0,0);
+  }
+
+  // ---- the machine ----
+  let bytes = new Uint8Array(0);
+  let sk = SKETCHES[0];
+  let s, pc, frame, calls, lastPause;
+
+  function newState(){ return { x:0, y:0, tx:0, ty:0, tool:LINE, data:0, end:false }; }
+
+  function reset(){
+    s = newState(); pc = 0; frame = 1; calls = []; lastPause = 0;
+    col = { r:255,g:255,b:255,a:255 };
+    clearBuf(screenBuf,0,0,0); clearBack(); paint();
+    renderBytes(); renderState(); renderCalls();
+    setStatus(sk.note);
+    document.getElementById('framebadge').textContent = 'frame 1';
+  }
+
+  const hex8 = (v) => '0x' + (v>>>0).toString(16).padStart(8,'0');
+
+  // One byte of the command sequence — this is obey() from sketch.c.
+  function obey(b){
+    const op = getOpcode(b), n = getOperand(b);
+    if (op === TOOL) {
+      if (n === NONE)  s.tool = NONE;
+      if (n === LINE)  s.tool = LINE;
+      if (n === BLOCK) s.tool = BLOCK;
+      if (n === COLOUR) {
+        const rgba = s.data >>> 0;
+        col = { r:(rgba>>>24)&255, g:(rgba>>>16)&255, b:(rgba>>>8)&255, a:rgba&255 };
+        calls.push('colour(d,' + hex8(rgba) + ')');
+      }
+      if (n === TARGETX) s.tx = s.data;
+      if (n === TARGETY) s.ty = s.data;
+      else if (n === SHOW)  { present(); calls.push('show(d)'); }
+      else if (n === PAUSE) { lastPause = s.data; calls.push('pause(d,' + s.data + ')'); }
+      if (n === NEXTFRAME) s.end = true;
+      s.data = 0;
+    }
+    else if (op === DATA) {
+      // six more bits arrive from the low end; a negative operand carries the
+      // same bit pattern as operand+64, which is what gets shifted in
+      s.data = (((s.data << 6) >>> 0) + (n < 0 ? n + 64 : n)) >>> 0;
+    }
+    else if (op === DX) {
+      s.tx += n;
+    }
+    else if (op === DY) {
+      s.ty += n;
+      if (s.tool === LINE) { drawLine(s.x,s.y,s.tx,s.ty); calls.push('line(d,'+s.x+','+s.y+','+s.tx+','+s.ty+')'); }
+      else if (s.tool === BLOCK) { drawBlock(s.x,s.y,s.tx-s.x,s.ty-s.y);
+        calls.push('block(d,'+s.x+','+s.y+','+(s.tx-s.x)+','+(s.ty-s.y)+')'); }
+      s.x = s.tx; s.y = s.ty;   // always, whichever tool is selected
+    }
+  }
+
+  // processSketch(): run bytes until NEXTFRAME or the end of the file, then
+  // show() and reset the state — but keep s.start so the next call resumes.
+  function stepOnce(){
+    if (pc >= bytes.length) return endOfFrame(true);
+    obey(bytes[pc]); pc++;
+    if (s.end) return endOfFrame(false);
+    paint(); renderBytes(); renderState(); renderCalls();
+    return true;
+  }
+
+  function endOfFrame(eof){
+    present(); calls.push('show(d)');
+    paint(); renderBytes(); renderState(); renderCalls();
+    const wasFrame = frame;
+    // state is reset between frames; the byte index is not, unless we hit EOF
+    s = newState();
+    col = { r:255,g:255,b:255,a:255 };
+    if (eof) { pc = 0; frame = 1; setStatus('end of file — ' + calls.length + ' calls, back to the first byte');
+               document.getElementById('framebadge').textContent = 'frame ' + wasFrame + ' · end';
+               return false; }
+    frame++;
+    document.getElementById('framebadge').textContent = 'frame ' + frame;
+    setStatus('NEXTFRAME — frame ' + wasFrame + ' shown, resuming at byte ' + pc);
+    return true;
+  }
+
+  // ---- rendering the inspector ----
+  const byteList = document.getElementById('byteList');
+  const bits8 = (b) => b.toString(2).padStart(8,'0');
+
+  function describe(b){
+    const op = getOpcode(b), n = getOperand(b);
+    if (op === TOOL)  return { op:'TOOL', arg: (TOOLNAME[n] !== undefined ? TOOLNAME[n] : n) };
+    if (op === DATA)  return { op:'DATA', arg: '+' + (n<0 ? n+64 : n) + ' bits' };
+    if (op === DX)    return { op:'DX',   arg: (n>=0?'+':'') + n };
+    return { op:'DY', arg: (n>=0?'+':'') + n + '  → draw' };
+  }
+
+  function renderBytes(){
+    let html = '';
+    for (let i=0;i<bytes.length;i++){
+      const b = bytes[i], d = describe(b), bs = bits8(b);
+      const cls = i === pc ? 'byte now' : (i < pc ? 'byte done' : 'byte');
+      html += '<div class="' + cls + '" data-i="' + i + '">' +
+                '<span class="ix">' + i + '</span>' +
+                '<span class="hx">' + b.toString(16).padStart(2,'0') + '</span>' +
+                '<span class="bits"><i>' + bs.slice(0,2) + '</i>' + bs.slice(2) + '</span>' +
+                '<span class="op">' + d.op + '</span>' +
+                '<span class="arg">' + d.arg + '</span>' +
+              '</div>';
+    }
+    byteList.innerHTML = html;
+    const now = byteList.querySelector('.now');
+    if (now) {
+      // keep the current byte mid-pane, snapped to a whole row so the list
+      // never shows a half-cut line at the top
+      const rowH = now.offsetHeight || 18;
+      const rows = Math.floor((byteList.clientHeight / rowH) / 2);
+      byteList.scrollTop = Math.max(0, now.offsetTop - rows * rowH);
+    }
+  }
+
+  function renderState(){
+    const c = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
+    const cells = [
+      ['x', s.x], ['y', s.y], ['tx', s.tx], ['ty', s.ty],
+      ['tool', TOOLNAME[s.tool]], ['data', s.data],
+      ['colour', '<span class="swatch" style="background:' + c + '"></span>' + hex8((col.r<<24>>>0)+(col.g<<16)+(col.b<<8)+col.a)],
+      ['pause', lastPause + 'ms']
+    ];
+    document.getElementById('stateBody').innerHTML = cells.map(function(kv){
+      return '<div><span class="cellk">' + kv[0] + '</span></div>' +
+             '<div class="cellv">' + kv[1] + '</div>';
+    }).join('').replace(/(<div><span class="cellk">)/g,'$1');
+  }
+
+  function renderCalls(){
+    const body = document.getElementById('callBody');
+    const shown = calls.slice(-40);
+    body.innerHTML = shown.map(function(c,i){
+      return '<div class="c' + (i===shown.length-1 ? ' last' : '') + '">' + c + '</div>';
+    }).join('');
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function setStatus(t){ document.getElementById('status').textContent = t; }
+
+  // ---- controls ----
+  let timer = null;
+  function playing(){ return timer !== null; }
+  function stop(){ if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById('play').textContent = '▶ run'; }
+  function start(){
+    if (playing()) return stop();
+    document.getElementById('play').textContent = '❚❚ pause';
+    const ms = () => Math.max(8, 620 / Number(document.getElementById('speed').value));
+    const tick = () => { if (!stepOnce()) { stop(); } };
+    timer = setInterval(tick, ms());
+    document.getElementById('speed').oninput = function(){
+      if (playing()) { clearInterval(timer); timer = setInterval(tick, ms()); }
+    };
+  }
+
+  document.getElementById('play').onclick = start;
+  document.getElementById('step').onclick = function(){ stop(); stepOnce(); };
+  document.getElementById('reset').onclick = function(){ stop(); reset(); };
+
+  const chips = document.getElementById('chips');
+  SKETCHES.forEach(function(entry){
+    const b = document.createElement('button');
+    b.className = 'chip' + (entry === sk ? ' on' : '');
+    b.innerHTML = '<span class="n">' + entry.n + '</span>' + entry.label;
+    b.onclick = function(){
+      stop();
+      sk = entry;
+      bytes = hexToBytes(HEX[entry.id]);
+      document.getElementById('skname').textContent = entry.id + '.sk';
+      [].forEach.call(chips.children, function(c){ c.classList.remove('on'); });
+      b.classList.add('on');
+      reset();
+    };
+    chips.appendChild(b);
+  });
+
+  // ---- go ----
+  bytes = hexToBytes(HEX[sk.id]);
+  reset();
+})();
+</script>

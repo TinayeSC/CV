@@ -972,6 +972,14 @@ body.has-cursor .spotlight { opacity: 1; }
   background: var(--bg-elev-2);
 }
 .demo.loaded { height: clamp(320px, 46vh, 520px); }
+/* FirstTouch / Filmbook: narrower frame, and tall enough that the embedded app
+   lays out in full so nothing has to be scrolled inside the iframe. */
+.demo-narrow {
+  width: min(100%, 440px);
+  margin-left: auto;
+  margin-right: auto;
+}
+.demo-narrow.loaded { height: 560px; }
 .demo iframe {
   position: absolute;
   inset: 0;
@@ -1013,10 +1021,14 @@ body.has-cursor .spotlight { opacity: 1; }
 }
 .demo-play:hover .demo-ico { transform: scale(1.08); background: rgba(197, 194, 187, 0.14); }
 .demo-note { color: var(--text-muted); font-size: 0.72rem; margin-left: auto; text-align: right; }
+/* in the narrow frame the note drops under the label instead of overflowing */
+.demo-narrow .demo-play { flex-wrap: wrap; padding: 14px 16px; }
+.demo-narrow .demo-note { flex-basis: 100%; margin-left: 48px; text-align: left; }
 
 /* Directly-embedded live frame (Feather booking widget) */
 .embed-frame {
-  margin-top: 18px;
+  width: min(100%, 440px);
+  margin: 18px auto 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -2056,4 +2068,679 @@ body { background-color: transparent; }
   .af-floor { opacity: 0.24; }
   .af-motes { display: none; }
   .card::before { inset: 6px -12px; }
+}
+
+/* ============================================================
+   THE CHAPTER RAIL  (Aug 2026, restrained pass)
+
+   What was an "athanor" rig on both margins — bubbling vessel,
+   travelling rulers, spinning corner apparatus — is now one
+   quiet index on the left. Seven marks, a thread, and a fill
+   showing how far through the page you are. No glow, no pulse,
+   no scaling: the current chapter is simply the one that is not
+   dimmed. Ornament earns its place here or it is not here.
+
+   Gated on `html.athanor-on`; hidden below 1200px where there
+   is no margin to put it in.
+   ============================================================ */
+
+.athanor {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  display: none;
+  color: var(--au);
+}
+.athanor-on .athanor { display: block; }
+@media (max-width: 1199px) { .athanor { display: none !important; } }
+
+.ath-rail {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ath-left { left: 0; }
+
+.ath-spine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.ath-spine::before {                 /* the thread the marks hang on */
+  content: '';
+  position: absolute;
+  top: -14px; bottom: -14px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-0.5px);
+  background: rgba(240, 226, 200, 0.13);
+}
+.ath-spine::after {                  /* how far through the page you are */
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 1px;
+  height: calc(var(--prog, 0) * 100%);
+  transform: translateX(-0.5px);
+  background: rgba(226, 183, 108, 0.55);
+}
+.ath-node {
+  width: 13px;
+  height: 13px;
+  opacity: 0.22;
+  color: var(--text-dim);
+  transition: opacity 420ms var(--ease-spatial), color 420ms var(--ease-spatial);
+}
+.ath-node svg { width: 100%; height: 100%; display: block; }
+.ath-node.is-active { opacity: 0.92; color: var(--au); }
+
+
+/* ============================================================
+   THE DESCENT  (Aug 2026, restrained pass)
+
+   Still a pinned 3D corridor — the page stops travelling down
+   and starts travelling in — but drawn as drafting, not as
+   spectacle. Thin unfilled rings, no spin, small marks, a
+   caption you read rather than an emblem you admire. The
+   drama is the movement through depth; everything else stays
+   out of its way.
+
+   Gated on `html.tunnel-on`, set by JS only when GSAP is
+   present, the viewport is big enough and motion is allowed.
+   ============================================================ */
+
+.descent { display: none; }
+.tunnel-on .descent {
+  display: block;
+  position: relative;
+  height: 100vh;
+  padding: 0;
+  overflow: hidden;
+  perspective: 1000px;
+  perspective-origin: 50% 50%;
+}
+.descent-stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.gate {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 54vmin; height: 54vmin;
+  margin: -27vmin 0 0 -27vmin;
+  transform-style: preserve-3d;
+  display: grid;
+  place-items: center;
+  color: var(--au);
+  text-decoration: none;
+  will-change: opacity;
+}
+.gate-ring { position: absolute; inset: 0; opacity: 0.72; }
+.gate-ring svg { width: 100%; height: 100%; overflow: visible; }
+.gate-glyph {
+  width: 5vmin; height: 5vmin;
+  opacity: 0.85;
+}
+.gate-glyph svg { width: 100%; height: 100%; display: block; }
+.gate-label {
+  /* Rings read fine stacked to the horizon; seven captions at the
+     vanishing point do not. --lo is a much tighter envelope. */
+  opacity: var(--lo, 1);
+  position: absolute;
+  bottom: 20%;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.gate-label b {
+  display: block;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text-dim);
+  margin-top: 7px;
+}
+
+/* the light at the end — a suggestion of one, not a flare */
+.descent-core {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 40vmin; height: 40vmin;
+  margin: -20vmin 0 0 -20vmin;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(226,183,108,0.20), rgba(226,183,108,0.07) 38%, transparent 70%);
+  opacity: var(--core, 0);
+  transform: scale(calc(0.5 + var(--core, 0) * 0.9));
+}
+
+.descent-hint {
+  position: absolute;
+  left: 0; right: 0; bottom: 7vh;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: var(--hint, 1);
+}
+.descent-hint::after {
+  content: '';
+  display: block;
+  width: 1px; height: 28px;
+  margin: 12px auto 0;
+  background: linear-gradient(180deg, rgba(226,183,108,0.45), transparent);
+}
+
+
+/* ============================================================
+   TUNNEL SECTIONS
+   Each chapter arrives out of a little depth and settles at the
+   camera to be read at full fidelity. Kept deliberately shallow:
+   a long swoop on a CV is a distraction, a short one is a sense
+   of space.
+   ============================================================ */
+
+.tunnel-sec { transform-origin: 50% 0%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .descent { display: none !important; }
+  .tunnel-sec { transform: none !important; opacity: 1 !important; }
+  .ath-node { transition: none; }
+}
+
+
+/* ============================================================
+   PROFESSIONAL PASS  (Aug 2026)
+
+   A whole-site tightening. Two kinds of change:
+
+     STRUCTURE — records get a meta column, so dates and tags sit
+       in the margin instead of stacked on top of the prose, and
+       every section heading uses the same hierarchy.
+     RESTRAINT — glows, saturation and skeuomorphism come down.
+       The alchemy stays in the palette, the glyphs and the
+       depth; it stops being something the page shouts about.
+
+   This layer is last on purpose: it overrides the alchemical
+   layer above it, which overrides the editorial layer above
+   that. Order is the mechanism — don't reshuffle the blocks.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1 · RECORDS BECOME A LEDGER
+   Each card is a two-column grid: meta in the margin, content
+   in the measure. `display: contents` on .work-head lets the
+   title and its tag split across both columns without changing
+   the markup.
+   ------------------------------------------------------------ */
+
+@media (min-width: 900px) {
+  .card {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    column-gap: clamp(24px, 3.5vw, 56px);
+    align-items: start;
+  }
+  .card > *,
+  .card .work-head > * { grid-column: 2; }
+  .card > .work-head { display: contents; }
+  /* grid stretches children by default, which centres a <button>'s
+     label across the whole measure — pin the toggle to the start. */
+  .card > .more-toggle { justify-self: start; text-align: left; }
+
+  /* the margin column: period, and the stack it is built from */
+  .card > .meta,
+  .card .work-head > .lang-tag {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    padding-top: 0.55em;          /* optically aligns with the h3 */
+    text-align: left;
+  }
+  /* nested small-builds lists keep the simple single measure */
+  .grid .grid-2 .card { display: block; }
+}
+
+.card > .meta {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.card .work-head > .lang-tag { font-size: 0.7rem; letter-spacing: 0.08em; }
+.card > .sub {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--au-dim);
+  margin-bottom: 14px;
+}
+.card p { max-width: 66ch; }
+.container { max-width: 1180px; }
+
+/* ------------------------------------------------------------
+   2 · ONE HEADING HIERARCHY
+   Reading / Writing sections were running at half the scale of
+   the numbered chapters with an ad-hoc gold bullet. They now use
+   the same head, with a label instead of a chapter number —
+   .sec-label deliberately is NOT .sec-num, because JS injects a
+   chapter glyph into every .sec-num and there are exactly seven
+   of those.
+   ------------------------------------------------------------ */
+
+.sec-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+.sec-label::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  max-width: 220px;
+  background: linear-gradient(90deg, rgba(226,183,108,0.30), transparent);
+}
+.books-section .section-head h2,
+#Blog .section-head h2,
+.section-head a.no-underline h2 {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.section-head a.no-underline { display: block; }
+/* the ad-hoc gold diamond these headings used to carry */
+.books-section h2::before,
+#Blog h2::before { content: none; }
+
+/* ------------------------------------------------------------
+   3 · THE SUBSCRIBE FORM
+   The one component the redesign never reached: a rounded panel
+   with a filled cream button, sitting inside a flat hairline
+   page. Brought onto the same system as everything else.
+   ------------------------------------------------------------ */
+
+form#subscribeForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+  max-width: 560px;
+  margin-top: 40px;
+  padding: 26px 0 0;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+}
+form#subscribeForm label {
+  flex: 1 0 100%;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+form#subscribeForm input[type="email"] {
+  flex: 1 1 240px;
+  padding: 9px 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  transition: border-color var(--transition);
+}
+form#subscribeForm input[type="email"]::placeholder { color: var(--text-muted); }
+form#subscribeForm input[type="email"]:focus {
+  outline: none;
+  border-bottom-color: var(--au);
+  box-shadow: none;
+}
+form#subscribeForm button {
+  flex: 0 0 auto;
+  padding: 9px 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+form#subscribeForm button:hover {
+  background: none;
+  color: var(--au);
+  border-bottom-color: var(--au);
+}
+
+/* the blog/essay lists, to match the record rhythm */
+.blog-inner li a { font-size: 1.02rem; }
+.blog-date { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; }
+
+/* ------------------------------------------------------------
+   4 · RESTRAINT
+   Every glow on the page, at half strength or gone. Nothing
+   here is a new effect — it is the same effects, quieter.
+   ------------------------------------------------------------ */
+
+/* no haloed numerals, no glowing marks */
+.stat .num { text-shadow: none; }
+.sec-glyph { filter: none; opacity: 0.7; }
+.meter > span { box-shadow: none; }
+.card:hover::after { box-shadow: none; }
+.scroll-progress { height: 2px; box-shadow: none; }
+.contact-links a.primary::after,
+.btn::after, .btn-warning::after,
+.hero-links a::after, .contact-links a::after { box-shadow: none; }
+
+/* the portrait: a formal photo on a blue studio backdrop was
+   fighting the warm dark page. Near-monochrome, warmed, so it
+   belongs to the palette instead of arguing with it. */
+.hero-portrait img {
+  filter: grayscale(88%) contrast(1.08) brightness(0.96) sepia(0.22);
+}
+.hero-portrait:hover img {
+  filter: grayscale(55%) contrast(1.06) sepia(0.1);
+}
+.hero-portrait::before {
+  border-color: var(--border-strong);
+  box-shadow:
+    0 1px 0 rgba(255, 238, 208, 0.07) inset,
+    0 40px 70px -34px rgba(0, 0, 0, 0.95);
+}
+
+/* the sigil sits behind a face — it should be felt, not read */
+.sigil { opacity: 0.16; }
+
+/* the depth field: warm and cool only, no green/violet spread,
+   and the floor reduced to a suggestion of ground */
+.af-nebula {
+  background:
+    radial-gradient(40% 44% at 20% 16%, rgba(226, 183, 108, 0.10), transparent 64%),
+    radial-gradient(36% 40% at 82% 30%, rgba(124, 102, 200, 0.055), transparent 66%),
+    radial-gradient(44% 38% at 60% 90%, rgba(193, 112, 63, 0.05), transparent 68%);
+}
+.af-floor { opacity: 0.22; }
+.af-horizon { opacity: 0.28; }
+.af-motes { opacity: 0.5; }
+
+/* the shelf: the wooden cabinet and ledges from section 9 stand as
+   they are — this pass only keeps them from collapsing into an empty
+   brown slab when Goodreads is blocked, which ad blockers routinely do. */
+#books [id^="gr_grid_widget"]:empty,
+#favorite-books [id^="gr_grid_widget"]:empty { display: none; }
+#cbooks .gr_grid_book_container,
+#books  .gr_grid_book_container,
+#favorite-books .gr_grid_book_container {
+  box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.85);
+}
+#cbooks .gr_grid_book_container:hover,
+#books  .gr_grid_book_container:hover,
+#favorite-books .gr_grid_book_container:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 18px -8px rgba(0, 0, 0, 0.9);
+}
+
+/* the nav rail: slightly tighter, less pill-shaped emphasis */
+.topnav a.is-active { background: rgba(226, 183, 108, 0.07); box-shadow: none; }
+
+/* the contact finale glow, halved */
+.contact-final {
+  background: radial-gradient(90% 120% at 50% 130%, rgba(226,183,108,0.05), transparent 62%);
+}
+
+
+/* ============================================================
+   THE SPATIAL CAROUSEL  (Aug 2026)
+
+   "What I'm Working On" was five rows in a list. It is now a
+   ring of five panes seen in perspective: the one you are
+   reading square to the camera, its neighbours turned away and
+   set back in depth, the ring rotating as you move through it.
+
+   The document still contains that plain list — JS wraps each
+   .work-card in a slot and adds .spatial, so with no JS the
+   section degrades to exactly what the markup says it is. The
+   same happens below 820px, where there is no room either side
+   of a card for depth to be worth anything.
+
+   The depth here is layout, not decoration, so it survives a
+   reduced-motion preference; only the transitions stop.
+   ============================================================ */
+
+.spatial-stage { position: relative; }
+
+.spatial {
+  position: relative;
+  height: var(--sp-h, 480px);
+  /* a little wider than the measure, so the receding panes have
+     somewhere to recede to; clipped on x only, which keeps them
+     off the page's horizontal scroll */
+  margin-inline: clamp(-90px, -6vw, 0px);
+  overflow-x: clip;
+  overflow-y: visible;
+  perspective: 1600px;
+  perspective-origin: 50% 45%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+/* .is-ready is added a frame after the first measure — the carousel
+   should arrive laid out, not animate itself into position on load */
+.spatial.is-ready { transition: height 560ms var(--ease-spatial); }
+/* Projects: pipelines, playgrounds and a grammar tree need the room */
+.spatial.is-wide { --sp-w: min(900px, 76vw); }
+
+.spatial-slot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--sp-w, min(680px, 70vw));
+  height: 100%;
+  padding: clamp(20px, 2.4vw, 32px) clamp(22px, 2.8vw, 38px);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  /* opaque on purpose: a pane has to occlude the ones behind it,
+     or the ring reads as five cards printed on top of each other */
+  background-color: #0f0d15;
+  background-image: linear-gradient(180deg, rgba(255, 246, 232, 0.035), rgba(255, 246, 232, 0.008));
+  overflow: hidden;
+  opacity: var(--o, 1);
+  /* --x is a percentage of the pane's own width, so the ring stays
+     in proportion at any viewport; --z and --ry are set in JS */
+  transform:
+    translate(-50%, 0)
+    translate3d(var(--x, 0px), 0, var(--z, 0px))
+    rotateY(var(--ry, 0deg));
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.spatial.is-ready .spatial-slot {
+  transition: transform 760ms var(--ease-spatial),
+              opacity 520ms var(--ease-spatial),
+              box-shadow 520ms var(--ease-spatial),
+              border-color 520ms var(--ease-spatial);
+}
+.spatial-slot.is-active {
+  border-color: var(--pane-edge);
+  box-shadow: var(--lift);
+  background-color: #100e17;
+  background-image:
+    linear-gradient(180deg, rgba(255, 246, 232, 0.14), transparent 2px),   /* lit top edge */
+    radial-gradient(520px circle at 50% -8%, rgba(226, 183, 108, 0.09), transparent 62%),
+    linear-gradient(180deg, rgba(255, 246, 232, 0.05), rgba(255, 246, 232, 0.01));
+}
+/* a pane that isn't the one you're reading is a target, not a document */
+.spatial-slot:not(.is-active) { cursor: pointer; }
+.spatial-slot:not(.is-active) .card { pointer-events: none; }
+/* a scrim over the panes you aren't reading: opacity alone doesn't push a
+   live white embed (the Feather booking form) back into the dark */
+.spatial-slot:not(.is-active)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(8, 7, 11, 0.46);
+  pointer-events: none;
+}
+/* panes are clipped to the height of the active one — fade the cut */
+.spatial-slot:not(.is-active)::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 88px;
+  background: linear-gradient(180deg, rgba(8, 7, 11, 0), rgba(8, 7, 11, 0.92));
+  pointer-events: none;
+}
+
+/* inside a pane the card drops the editorial list furniture — the
+   rule, the node, the hover slab — because the pane is the frame now */
+.spatial .card {
+  display: block;
+  border: none;
+  padding: 0;
+  transform: none;
+  transition: none;
+}
+.spatial .card::before,
+.spatial .card::after { content: none; }
+.spatial .card > .work-head { display: flex; }
+.spatial .card p { max-width: none; }
+
+/* --- the rail: one chevron either side of the measure --- */
+.spatial-rail {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: var(--sp-h, 480px);
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 3;
+}
+.sp-arrow {
+  pointer-events: auto;
+  width: 44px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: rgba(8, 7, 11, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 300ms ease, border-color 300ms ease, background 300ms ease;
+}
+.sp-arrow:hover { color: var(--au); border-color: var(--pane-edge); background: rgba(21, 18, 28, 0.78); }
+.sp-arrow:focus-visible { outline: 1px solid var(--au); outline-offset: 3px; }
+.sp-arrow svg { width: 17px; height: 17px; display: block; }
+
+/* the list that sits under a carousel */
+.small-builds { margin-top: clamp(44px, 5vw, 80px); }
+.small-builds > .sec-label { margin-bottom: 4px; }
+/* a small build that carries a live demo takes the whole row — half a column
+   is not enough frame for a program you are meant to drive */
+.small-builds .span-full { grid-column: 1 / -1; }
+.demo-tall.loaded { height: clamp(430px, 62vh, 580px); }
+
+/* --- the foot: ticks, the count, the affordance --- */
+.spatial-foot {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 26px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+.sp-dots { display: flex; align-items: center; gap: 9px; }
+.sp-dot {
+  width: 26px;
+  height: 2px;
+  padding: 0;
+  border: 0;
+  background: rgba(240, 226, 200, 0.16);
+  cursor: pointer;
+  transition: background 320ms ease;
+}
+.sp-dot:hover { background: rgba(240, 226, 200, 0.42); }
+.sp-dot.is-active { background: var(--au); }
+.sp-dot:focus-visible { outline: 1px solid var(--au); outline-offset: 4px; }
+.sp-count { margin: 0; white-space: nowrap; }
+.sp-count b {
+  margin-left: 12px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+  color: var(--text-dim);
+}
+.sp-hint { margin: 0 0 0 auto; opacity: 0.55; white-space: nowrap; }
+
+/* below 820px there is no room either side of a card for depth to
+   mean anything, so the ring lies back down as a list */
+@media (max-width: 819px) {
+  .spatial {
+    height: auto;
+    margin-inline: 0;
+    perspective: none;
+    overflow: visible;
+    -webkit-mask-image: none;
+            mask-image: none;
+  }
+  .spatial-slot {
+    position: relative;
+    left: auto;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    transform: none;
+    opacity: 1;
+    margin-bottom: 16px;
+  }
+  .spatial-slot:not(.is-active) { cursor: auto; }
+  .spatial-slot:not(.is-active) .card { pointer-events: auto; }
+  .spatial-slot:not(.is-active)::before,
+  .spatial-slot:not(.is-active)::after { content: none; }
+  .spatial-rail, .spatial-foot { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spatial.is-ready,
+  .spatial.is-ready .spatial-slot { transition: none; }
 }

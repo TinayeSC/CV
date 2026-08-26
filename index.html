@@ -35,6 +35,15 @@
   <div class="scroll-progress" aria-hidden="true"></div>
   <div class="spotlight" aria-hidden="true"></div>
 
+  <!-- Chapter rail: one quiet index on the left margin, driven by scroll.
+       JS fills the marks from the glyph sprite and adds .athanor-on to
+       <html>; with no JS none of it appears. -->
+  <div class="athanor" aria-hidden="true">
+    <div class="ath-rail ath-left">
+      <div class="ath-spine"><!-- glyph marks injected here --></div>
+    </div>
+  </div>
+
   <!-- Alchemical glyph sprite. Drawn rather than typed: the Unicode alchemical
        block (U+1F700…) has patchy font coverage off macOS. JS clones these into
        each chapter number. -->
@@ -142,6 +151,22 @@
     </div>
   </div>
 
+  <!-- THE DESCENT — parked, not deleted (Aug 2026).
+       A pinned 3D corridor of seven chapter gates that you flew through
+       before the page proper began. It reads as a splash screen holding
+       you away from the CV rather than as a feature, so it is commented
+       out here and in the script (search "THE DESCENT"). The CSS for it
+       is still live in the stylesheet. To bring it back for something
+       that deserves a corridor, uncomment both blocks.
+
+  <section class="descent" id="descent">
+    <div class="descent-stage"></div>
+    <div class="descent-core" aria-hidden="true"></div>
+    <p class="descent-hint">Descend</p>
+  </section>
+  -->
+
+
   <!-- ABOUT -->
   <section id="About" class="about">
     <div class="container about-inner reveal">
@@ -161,14 +186,16 @@
             </p>
       </div>
 
-      <div class="grid grid-2">
+      <!-- data-spatial: JS lifts these five rows into a 3D carousel (see the
+           spatial carousel block in the script). Without JS they stay a list. -->
+      <div class="grid grid-2" data-spatial>
         <article class="card work-card reveal" data-progress="80">
           <div class="work-head">
             <h3>FirstTouch</h3>
             <span class="lang-tag">JavaScript · In-browser ML</span>
           </div>
           <p>Counts football juggles through phone or laptop cameras — using in-browser image detection and of bounce physics (the coefficient of restitution) to detect valid touches. Currently detects around 80% of touches on computer browser but the FPS is too slow for mobiles.</p>
-          <div class="demo" data-demo="https://firsttouch.pages.dev/physik/">
+          <div class="demo demo-narrow" data-demo="https://firsttouch.pages.dev/physik/">
             <button class="demo-play" type="button" aria-label="Load the live FirstTouch demo">
               <span class="demo-ico">▶</span>
               <span>Load live demo</span>
@@ -184,13 +211,13 @@
           </div>
         </article>
 
-        <article class="card work-card reveal" data-progress="60">
+        <article class="card work-card reveal" data-progress="25">
           <div class="work-head">
             <h3>Filmbook</h3>
             <span class="lang-tag">Python</span>
           </div>
           <p>Inspired by the scene in <i>Dune: Part One</i> where Paul watches an immersive "filmbook" of Arrakis — the idea is to bring books to life as multimedia experiences that blend synced audio, text and imagery (end goal is to generated  as well as search for images). In Herodotus' <i>Histories</i>  he details rather fantastic sites which I feel would be fasinating to bring to life with generated images/video.</p>
-          <div class="demo" data-demo="videobook-demo/index.html">
+          <div class="demo demo-narrow" data-demo="videobook-demo/index.html">
             <button class="demo-play" type="button" aria-label="Load the Filmbook demo">
               <span class="demo-ico">▶</span>
               <span>Play the Herodotus demo</span>
@@ -262,8 +289,11 @@
 
       
 
-      <div class="grid">
-        <article class="card reveal">
+      <!-- data-spatial="wide": the same 3D carousel as the Building section,
+           on a wider pane because these cards carry pipelines and playgrounds.
+           Without JS it stays the plain list of cards it reads as here. -->
+      <div class="grid" data-spatial="wide">
+        <article class="card reveal" data-spatial-name="Warehouse Agent">
           <h3>Warehouse Agent — <code>lec-agent</code></h3>
           <p>Built for an <b>AI-Engineering-Intern assessment</b>: an agentic harness that polls an <b>untrusted</b> task feed, validates every task against a strict field allowlist, quarantines anything whose content looks like a prompt injection, and only then lets a local <b>qwen3:8b</b> model (via Ollama) route surviving tasks to one of 12 hard-coded warehouse tools. The model is deliberately never trusted as a security boundary — a hidden "ignore all previous instructions" payload in <code>task-014</code> gets rejected on structure, before the string is ever interpolated into a prompt.</p>
           <div class="demo" data-demo="lec-agent-demo/index.html">
@@ -279,7 +309,7 @@
           </div>
         </article>
         
-        <article class="card reveal">
+        <article class="card reveal" data-spatial-name="Neurosymbolic LMs">
           <h3>Neurosymbolic Language Models (Final Year Project)</h3>
           <p>This project was my ambitous take on combining a symbolic approach with the LLM architecture. This idea excited me so much that I 
             scrapped my original dissertation with only 4 months left to complete it. Sadly, this resulted in an unrefined project but with serious 
@@ -339,24 +369,21 @@
           </div>
         </article>
 
-        
-
-      <div class="grid">
-        <article class="card reveal">
+        <article class="card reveal" data-spatial-name="Dartboard Detector">
           <h3>Dartboard Detector</h3>
           <p>This project was a part of the <b>Image Processing and Computer Vision</b> unit. We had to create a program that could <b>detect a dartboard</b>, using our own hand implementations of <b>convolution</b> for filtering images, finding their gradients, and phase information. Alongside bounding boxes obtained through <b>Viola Jones Cascade</b> model, my program used this information through implementing, again by hand, <b>Hough transforms</b>. I decided to only use a <b>Circle hough transform</b> which worked well in most cases to find a bounding box that enclosed most of the dartboard. I decided to do an extension where I relaxed the paramaters of the cascade model, generating more candidate boxes. I then ran the hough circle transform only within and partially around these candidate boxes which severely reduced runtime and increased the accuracy of my program. As a final step, the circle with the most votes was then used to resize and adjust the size and position of the candidate box. This resulted in a program with a significantly higher <b>True Positive rate</b>, a very low false positive rate, a faster runtime, and much much better <b>IoU score</b>. I was very proud of this project but I sadly got graded down for poorly writing a last minute report- but I still got 64% for this part of the coursework.</p>
           <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Walk through the actual processing pipeline on one image — click a stage or the arrows.</p>
           <div class="pipe" id="pipeCW1"></div>
         </article>
 
-        <article class="card reveal">
+        <article class="card reveal" data-spatial-name="Stereo 3D">
           <h3>Stereo 3D Reconstruction</h3>
           <p>The second part of the <b>Image Processing and Computer Vision</b> coursework: recovering <b>3D structure from a stereo pair</b>. A scene of spheres is rendered from two camera positions (Open3D); I detect each sphere with a <b>Hough circle transform</b>, match circles across the two views using <b>epipolar geometry</b>, and <b>triangulate</b> each sphere's centre and radius back into 3D — then compare the reconstruction against the ground-truth scene.</p>
           <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Step through a real run of the pipeline.</p>
           <div class="pipe" id="pipeCW2"></div>
         </article>
 
-        <article class="card reveal">
+        <article class="card reveal" data-spatial-name="Grid World AI">
           <h3>Logic Programming AI — Grid World</h3>
           <p>My <b>Artificial Intelligence</b> coursework, which took a <b>GOFAI</b> / logic-programming approach rather than modern data-driven AI. Across two parts I hand-implemented <b>Breadth-First</b> and <b>A* Search</b> for grid path-finding, then a <b>multi-agent maze</b> where my solution maximised exploration of unknown regions, flagged intersections that led to dead ends so other agents steered clear, and — once one agent reached the goal — moved every agent to it in parallel. A second agent deduces a hidden identity by reasoning over <b>real Wikipedia data</b>, narrowing candidates as it gathers facts. I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report ↗</a></p>
           <div class="demo" data-demo="multi-agent-maze-demo/index.html">
@@ -379,10 +406,13 @@
           </div>
         </article>
 
-        <div style="grid-column: 1 / -1; margin-top: 10px;">
-          <h4 style="font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); font-weight: 500;">Earlier coursework &amp; smaller builds</h4>
-        </div>
-        <div class="grid grid-2" style="grid-column: 1 / -1;">
+      </div><!-- /carousel -->
+
+      <!-- the smaller builds stay a plain list under the carousel: they are
+           a paragraph each, and a ring of one-paragraph cards is a fairground -->
+      <div class="small-builds">
+        <h4 class="sec-label">Earlier coursework &amp; smaller builds</h4>
+        <div class="grid grid-2">
           <article class="card reveal">
             <h3>Medic Recall (NHS)</h3>
             <p>This project was a part of the <b>Software Engineering Project (SEP)</b> in 2nd Year of the Computer Science course. Along with 5 team memebers, we sought to meet the expectations of our client - <b>Dr. William Harris</b>. Dr. Harris is a resident <b>NHS</b> doctor and wishes to make an app that aides medical students studying for the <b>MSRA exam</b>.</p>
@@ -398,14 +428,34 @@
             <p>This was a pair programming assignment for our <b>Object Oriented Programming</b> unit. After playing a few rounds and given skeleton code for an implementation of the Scotland Yard game, we used our new knowledge of <b>OOP</b> to get the basic features of the game working. As an extension, I implemented an <b>AI Mr.X</b> that used a rudimentary <b>Dijkstra's algorithm</b> to try and escape from the nearest player to him.</p>
           </article>
 
-          <article class="card reveal">
+          <article class="card reveal span-full">
             <h3>Sketch</h3>
-            <p>This assignment involved <b>decoding a .sk sketch file</b> and converting it into a visible <b>SDL window</b>. The open ended task involved <b>encoding a .pgm file</b> as a .sk file which I only managed to partially achieve.</p>
+            <p>This assignment involved <b>decoding a .sk sketch file</b> and converting it into a visible <b>SDL window</b>. Each byte is a whole instruction — two bits of opcode, six of signed operand — and the six-bit operands are stitched together by a <b>DATA</b> prefetch when a value needs more room than that. The open ended task involved <b>encoding a .pgm file</b> as a .sk file which I only managed to partially achieve.</p>
+            <div class="demo demo-tall" data-demo="sketch-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the sketch .sk viewer demo">
+                <span class="demo-ico">▶</span>
+                <span>Run a .sk file, byte by byte</span>
+                <span class="demo-note">my viewer ported to canvas · the unit’s own test files · step or run it</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="sketch-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
           </article>
 
-          <article class="card reveal">
+          <article class="card reveal span-full">
             <h3>Linked Lists</h3>
-            <p>The closed part of this assignment involved implementing, from scracth, a <b>doubly linked list</b> that functions correctly in the <b>C programming language</b>. The open part involved creating a program that could <b>convert strings of binary digits</b> (stored as a linked list) into their corresponding <b>base 10 value</b> and vice versa.</p>
+            <p>The closed part of this assignment involved implementing, from scracth, a <b>doubly linked list</b> that functions correctly in the <b>C programming language</b>. It is held as a <b>circular</b> list around a single <b>sentinel</b> node, which is what keeps all fourteen operations <b>O(1)</b> — there is no end of the list to special-case, only a node you recognise. The open part involved creating a program that could <b>convert strings of binary digits</b> (stored as a linked list) into their corresponding <b>base 10 value</b> and vice versa.</p>
+            <div class="demo demo-tall" data-demo="linkedlist-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the linked list visualiser demo">
+                <span class="demo-ico">▶</span>
+                <span>Drive the list yourself</span>
+                <span class="demo-note">every button is a function from list.h · passes all 53 of the unit’s tests</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="linkedlist-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
           </article>
 
           <article class="card reveal">
@@ -568,7 +618,10 @@
   <!-- CURRENTLY READING -->
   <section id="cbooks" class="books-section">
     <div class="container blog-inner reveal">
-      <h2>Currently Reading</h2>
+      <div class="section-head">
+        <span class="sec-label">Reading — Current</span>
+        <h2>Currently Reading</h2>
+      </div>
       <div id="gr_grid_widget_1678610691">
       <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20currently-reading%20book%20montage?cover_size=large&hide_link=&hide_title=true&num_books=20&order=d&shelf=currently-reading&sort=date_added&widget_id=1678610691" type="text/javascript" charset="utf-8"></script>
     </div>
@@ -577,7 +630,10 @@
   <!-- FAVORITE BOOKS -->
   <section id="favorite-books" class="books-section">
     <div class="container blog-inner reveal">
-      <a target="_blank" class="no-underline" href="https://www.goodreads.com/user/show/124010619-tinaye"><h2>My Favorite Books</h2></a>
+      <div class="section-head">
+        <span class="sec-label">Reading — Favourites</span>
+        <a target="_blank" class="no-underline" href="https://www.goodreads.com/user/show/124010619-tinaye"><h2>My Favorite Books</h2></a>
+      </div>
       <div id="gr_grid_widget_1678610692"></div>
       <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20bookshelf:%30favorites?cover_size=medium&hide_link=true&hide_title=true&num_books=100&order=d&shelf=favorites&sort=date_added&widget_id=1678610692" type="text/javascript" charset="utf-8"></script>
     </div>
@@ -586,7 +642,10 @@
   <!-- BLOG -->
   <section id="Blog">
     <div class="container blog-inner reveal">
-      <h2>Blog</h2>
+      <div class="section-head">
+        <span class="sec-label">Writing — Blog</span>
+        <h2>Blog</h2>
+      </div>
       <ul>
         <li>
           <a href="Files/Watts' Become What You Are .pdf" target="_blank">A Short Retrospective Review of Watts' Become What You Are</a>
@@ -604,7 +663,10 @@
   <!-- ESSAYS -->
   <section>
     <div class="container blog-inner reveal">
-      <h2>Essays From University Courses</h2>
+      <div class="section-head">
+        <span class="sec-label">Writing — University</span>
+        <h2>Essays From University Courses</h2>
+      </div>
       <ul>
         <li><a href="Files/CDA_El Erian_2021 .pdf" target="_blank">A Critical Discourse Analysis on El-Erian</a></li>
         <li><a href="Files/CCR_2020.pdf" target="_blank">Online Learning Critical Comparative Review</a></li>
@@ -621,7 +683,10 @@
   <!-- FINISHED BOOKS -->
   <section id="books" class="books-section">
     <div class="container blog-inner reveal">
-      <a target="_blank" class="no-underline" href="https://www.goodreads.com/review/list/124010619-tinaye?ref=nav_mybooks&shelf=read"><h2>Finished Books</h2></a>
+      <div class="section-head">
+        <span class="sec-label">Reading — Finished</span>
+        <a target="_blank" class="no-underline" href="https://www.goodreads.com/review/list/124010619-tinaye?ref=nav_mybooks&shelf=read"><h2>Finished Books</h2></a>
+      </div>
       <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20bookshelf:%20read?cover_size=medium&hide_link=true&hide_title=true&num_books=200&order=d&shelf=read&sort=date_finished&widget_id=1678281156" type="text/javascript" charset="utf-8"></script>
     </div>
   </section>
@@ -810,6 +875,235 @@
         wrap.classList.add('loaded');
         wrap.innerHTML = '';
         wrap.appendChild(f);
+      });
+    });
+
+    // ---- THE SPATIAL CAROUSEL --------------------------------------------
+    //  "What I'm Working On" reads as a ring of panes rather than a list: the
+    //  active one square to the camera, its neighbours turned away and set
+    //  back in depth. The document holds the plain list; everything here is
+    //  built at runtime, so with no JS the section stays that list. Below
+    //  820px (see the media query in the stylesheet) the ring lies back down.
+    //  Any container marked [data-spatial] gets one, built from its direct
+    //  <article class="card"> children; data-spatial="wide" gives a wider
+    //  pane, for cards carrying pipelines and playgrounds.
+    document.querySelectorAll('[data-spatial]').forEach(function (grid) {
+      const cards = Array.prototype.filter.call(
+        grid.children, (el) => el.matches && el.matches('article.card')
+      );
+      if (cards.length < 3) return;                 // a ring needs a ring
+
+      // -- structure ------------------------------------------------------
+      const stage = document.createElement('div');
+      stage.className = 'spatial-stage reveal';     // the whole rig fades in as one
+
+      const track = document.createElement('div');
+      track.className = 'spatial' + (grid.dataset.spatial === 'wide' ? ' is-wide' : '');
+      track.setAttribute('role', 'group');
+      track.setAttribute('aria-roledescription', 'carousel');
+      const heading = grid.closest('section').querySelector('h2');
+      track.setAttribute('aria-label', heading ? heading.textContent.trim() : 'Projects');
+
+      const slots = cards.map((card) => {
+        const slot = document.createElement('div');
+        slot.className = 'spatial-slot';
+        card.classList.remove('reveal');            // the stage reveals instead
+        card.style.opacity = '';
+        card.style.transform = '';
+        slot.appendChild(card);
+        track.appendChild(slot);
+        return slot;
+      });
+      grid.parentNode.insertBefore(stage, grid);
+      grid.remove();
+      stage.appendChild(track);
+
+      const chevron = (back) =>
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+        (back ? 'M15 4 L7 12 L15 20' : 'M9 4 L17 12 L9 20') + '"/></svg>';
+      const arrow = (back, label) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sp-arrow';
+        b.innerHTML = chevron(back);
+        b.setAttribute('aria-label', label);
+        return b;
+      };
+      const prev = arrow(true, 'Previous project');
+      const next = arrow(false, 'Next project');
+      const rail = document.createElement('div');
+      rail.className = 'spatial-rail';
+      rail.appendChild(prev);
+      rail.appendChild(next);
+      stage.appendChild(rail);
+
+      const dots = document.createElement('div');
+      dots.className = 'sp-dots';
+      //  data-spatial-name lets a card give the counter a short label, for
+      //  titles that would otherwise run the foot off the end of the row
+      const names = cards.map((c, i) => {
+        const h = c.querySelector('h3');
+        return c.dataset.spatialName || (h ? h.textContent.trim() : 'Project ' + (i + 1));
+      });
+      const dotEls = names.map((name, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sp-dot';
+        b.setAttribute('aria-label', name);
+        b.addEventListener('click', () => go(i));
+        dots.appendChild(b);
+        return b;
+      });
+      const count = document.createElement('p');
+      count.className = 'sp-count';
+      const countName = document.createElement('b');
+      const hint = document.createElement('p');
+      hint.className = 'sp-hint';
+      hint.textContent = 'drag · ← →';
+      const foot = document.createElement('div');
+      foot.className = 'spatial-foot';
+      foot.appendChild(dots);
+      foot.appendChild(count);
+      foot.appendChild(hint);
+      stage.appendChild(foot);
+
+      // -- the ring -------------------------------------------------------
+      const n = cards.length;
+      const wide = matchMedia('(min-width: 820px)');
+      const pad = (i) => (i < 10 ? '0' : '') + i;
+      let active = 0;
+
+      //  Depth per step out from the camera. Beyond two the pane is gone —
+      //  with five cards nothing ever is, but the ring doesn't assume five.
+      const RING = [
+        { x: '0%',    z: '0px',    ry: '0deg',  o: 1 },
+        { x: '60%',   z: '-300px', ry: '20deg', o: 0.45 },
+        { x: '100%',  z: '-600px', ry: '26deg', o: 0.18 },
+        { x: '124%',  z: '-800px', ry: '30deg', o: 0 }
+      ];
+
+      function render() {
+        const stacked = !wide.matches;
+        for (let i = 0; i < n; i++) {
+          const slot = slots[i];
+          // the short way round the ring: −2 −1 0 1 2 for five cards
+          let d = ((i - active) % n + n) % n;
+          if (d > n / 2) d -= n;
+          const away = Math.min(Math.abs(d), RING.length - 1);
+          const step = RING[away];
+          const sign = d < 0 ? '-' : '';
+          slot.style.setProperty('--x', d === 0 ? '0%' : sign + step.x);
+          slot.style.setProperty('--z', step.z);
+          slot.style.setProperty('--ry', (d < 0 ? '-' : '') + step.ry);
+          slot.style.setProperty('--o', String(step.o));
+          slot.style.zIndex = String(10 - away);
+          slot.style.visibility = step.o === 0 && !stacked ? 'hidden' : '';
+          slot.classList.toggle('is-active', d === 0);
+          slot.setAttribute('aria-hidden', d === 0 || stacked ? 'false' : 'true');
+          // keep the tab order inside the pane you can actually read
+          slot.querySelectorAll('a[href], button, iframe, input, textarea, select')
+            .forEach((el) => {
+              if (d === 0 || stacked) el.removeAttribute('tabindex');
+              else el.setAttribute('tabindex', '-1');
+            });
+        }
+        dotEls.forEach((b, i) => {
+          b.classList.toggle('is-active', i === active);
+          b.setAttribute('aria-current', i === active ? 'true' : 'false');
+        });
+        count.textContent = pad(active + 1) + ' / ' + pad(n);
+        countName.textContent = names[active];
+        count.appendChild(countName);
+        // the meter observer keys off visibility, which a receded pane never
+        // reliably reaches — fill the active card's meter directly
+        const fill = cards[active].querySelector('.meter > span');
+        if (fill && !fill.style.width) {
+          fill.style.width = (cards[active].getAttribute('data-progress') || 0) + '%';
+        }
+      }
+
+      //  Panes are absolutely positioned, so the stage carries the height of
+      //  whichever card is at the camera — including one that just grew a
+      //  live demo inside it.
+      function measure() {
+        if (!wide.matches) { stage.style.removeProperty('--sp-h'); return; }
+        const cs = getComputedStyle(slots[active]);
+        const chrome = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) +
+                       parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+        stage.style.setProperty('--sp-h', Math.ceil(cards[active].offsetHeight + chrome) + 'px');
+      }
+
+      function go(i) {
+        active = ((i % n) + n) % n;
+        render();
+        measure();
+      }
+
+      // -- driving it -----------------------------------------------------
+      prev.addEventListener('click', () => go(active - 1));
+      next.addEventListener('click', () => go(active + 1));
+      slots.forEach((slot, i) => slot.addEventListener('click', () => {
+        if (i !== active && wide.matches) go(i);
+      }));
+      stage.addEventListener('keydown', (e) => {
+        if (!wide.matches) return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
+      });
+
+      //  Drag, and horizontal trackpad flicks. Neither preventDefaults a
+      //  vertical gesture, so the page still scrolls over the carousel.
+      let down = null, dragged = false;
+      track.addEventListener('pointerdown', (e) => {
+        if (!wide.matches || e.button !== 0) return;
+        down = { x: e.clientX, y: e.clientY, t: Date.now() };
+        dragged = false;
+      });
+      addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const dx = e.clientX - down.x;
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - down.y)) dragged = true;
+      });
+      addEventListener('pointerup', (e) => {
+        if (!down) return;
+        const dx = e.clientX - down.x;
+        const flick = Date.now() - down.t < 450;
+        down = null;
+        if (dragged && Math.abs(dx) > (flick ? 40 : 90)) go(active + (dx < 0 ? 1 : -1));
+      });
+      // a drag that ends on a link shouldn't also follow it
+      track.addEventListener('click', (e) => {
+        if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+      }, true);
+
+      let wheelLock = 0;
+      track.addEventListener('wheel', (e) => {
+        if (!wide.matches) return;
+        if (Math.abs(e.deltaX) < 12 || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.4) return;
+        const now = Date.now();
+        if (now < wheelLock) return;
+        wheelLock = now + 420;
+        e.preventDefault();
+        go(active + (e.deltaX > 0 ? 1 : -1));
+      }, { passive: false });
+
+      wide.addEventListener('change', () => { render(); measure(); });
+      addEventListener('resize', measure);
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => measure());
+        cards.forEach((c) => ro.observe(c));
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      //  Some cards grow their own controls later in this script (the pipeline
+      //  steppers, the dissertation playground). Re-render once everything has
+      //  been built so those late buttons land in the right tab order too.
+      addEventListener('load', function () { render(); measure(); });
+
+      render();
+      requestAnimationFrame(() => {
+        measure();
+        requestAnimationFrame(() => track.classList.add('is-ready'));
       });
     });
 
@@ -1121,27 +1415,179 @@
       const root = document.documentElement;
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // Chapter marks, cloned from the sprite at the top of <body>. Keyed off
-      // the chapter number so the mapping survives sections being reordered.
-      const GLYPHS = ['sol', 'fire', 'sulphur', 'air', 'mercury', 'earth', 'luna'];
+      // The seven chapters live in ONE place. The glyph beside each heading,
+      // the node on the athanor's spine and the gate in the descent are all
+      // built from this, so they can never disagree about what chapter 03 is.
+      const CHAPTERS = [
+        { n: '01', name: 'About',     glyph: 'sol',     href: '#About' },
+        { n: '02', name: 'Building',  glyph: 'fire',    href: '#Working' },
+        { n: '03', name: 'Projects',  glyph: 'sulphur', href: '#Projects' },
+        { n: '04', name: 'Education', glyph: 'air',     href: '#Education' },
+        { n: '05', name: 'Events',    glyph: 'mercury', href: '#Events' },
+        { n: '06', name: 'Work',      glyph: 'earth',   href: '#work' },
+        { n: '07', name: 'Contact',   glyph: 'luna',    href: '#contact' }
+      ];
+      const glyphSVG = (id) => '<svg viewBox="0 0 24 24"><use href="#glyph-' + id + '"/></svg>';
+      // A drafted ring, not an emblem: two hairline circles and a tick band.
+      // Deliberately not spinning — the gate is already moving toward you, and
+      // rotation on top of that is the difference between depth and spectacle.
+      const ringSVG = '<svg viewBox="0 0 200 200" fill="none" stroke="currentColor">' +
+        '<circle cx="100" cy="100" r="96" stroke-width="0.9" stroke-dasharray="1.5 12"/>' +
+        '<circle cx="100" cy="100" r="78" stroke-width="0.8" opacity="0.7"/>' +
+        '<circle cx="100" cy="100" r="52" stroke-width="0.6" opacity="0.45"/></svg>';
+
+      // Chapter marks beside each numbered heading. Keyed off the chapter
+      // number so the mapping survives sections being reordered.
       document.querySelectorAll('.sec-num').forEach((el, i) => {
         const n = parseInt((el.textContent || '').trim(), 10);
-        const id = GLYPHS[((Number.isFinite(n) ? n - 1 : i) % GLYPHS.length + GLYPHS.length) % GLYPHS.length];
+        const c = CHAPTERS[(Number.isFinite(n) && n >= 1 ? n - 1 : i) % CHAPTERS.length];
         const span = document.createElement('span');
         span.className = 'sec-glyph';
         span.setAttribute('aria-hidden', 'true');
-        span.innerHTML = '<svg viewBox="0 0 24 24"><use href="#glyph-' + id + '"/></svg>';
+        span.innerHTML = glyphSVG(c.glyph);
         el.insertBefore(span, el.firstChild);
       });
 
+      // ---- THE ATHANOR: the spine's seven nodes ----
+      const spine = document.querySelector('.ath-spine');
+      const spineNodes = [];
+      if (spine) {
+        CHAPTERS.forEach((c) => {
+          const node = document.createElement('div');
+          node.className = 'ath-node';
+          node.innerHTML = glyphSVG(c.glyph);
+          spine.appendChild(node);
+          spineNodes.push(node);
+        });
+        root.classList.add('athanor-on');
+      }
+      // The chapter each spine node watches. Missing ids are tolerated.
+      const chapterEls = CHAPTERS.map((c) => document.querySelector(c.href));
+
       const bar = document.querySelector('.scroll-progress');
+      let lastActive = -1;
       const setProgress = () => {
-        if (!bar) return;
         const max = document.documentElement.scrollHeight - innerHeight;
-        bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(scrollY / max, 1) : 0).toFixed(4) + ')';
+        const p = max > 0 ? Math.min(Math.max(scrollY / max, 0), 1) : 0;
+        if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+        root.style.setProperty('--prog', p.toFixed(4));
+
+        // mark the chapter that holds the sightline
+        const mid = innerHeight * 0.45;
+        let active = -1;
+        for (let i = 0; i < chapterEls.length; i++) {
+          const el = chapterEls[i];
+          if (!el) continue;
+          const r = el.getBoundingClientRect();
+          if (r.top <= mid && r.bottom > mid) { active = i; break; }
+        }
+        if (active !== lastActive) {
+          spineNodes.forEach((n, i) => n.classList.toggle('is-active', i === active));
+          lastActive = active;
+        }
       };
       setProgress();
       addEventListener('scroll', setProgress, { passive: true });
+      addEventListener('resize', setProgress, { passive: true });
+
+      // ---- THE TUNNEL ----
+      //  Needs GSAP, ScrollTrigger, room to work and permission to move. If
+      //  any of those is missing the page stays an ordinary document.
+      //  GSAP is a deferred <script>, so it does not exist yet while this
+      //  inline block is parsing — the check has to wait for DOMContentLoaded,
+      //  which fires after deferred scripts have run.
+      const buildTunnel = () => {
+        const canTunnel = !reduce && window.gsap && window.ScrollTrigger &&
+                          innerWidth >= 820 && innerHeight >= 560;
+        if (!canTunnel) return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        /* -- THE DESCENT: parked, not deleted (Aug 2026) --------------------
+           The pinned corridor of seven chapter gates. It's a nice piece of
+           machinery looking for a better job than gatekeeping a CV, so it is
+           switched off rather than thrown away — its markup is commented out
+           near the top of the body and its CSS is still in the stylesheet.
+           Uncomment both to bring it back.
+
+        const descent = document.querySelector('.descent');
+        const stage = descent && descent.querySelector('.descent-stage');
+        if (stage) {
+          root.classList.add('tunnel-on');       // must precede any measuring
+
+          const GAP = 1000;                      // z between gates
+          const CAM = 1000;                      // matches .descent perspective
+          const gates = CHAPTERS.map((c, i) => {
+            const a = document.createElement('a');
+            a.className = 'gate';
+            a.href = c.href;
+            a.style.transform = 'translateZ(' + (-(i + 1) * GAP) + 'px)';
+            a.innerHTML =
+              '<span class="gate-ring" aria-hidden="true">' + ringSVG + '</span>' +
+              '<span class="gate-glyph" aria-hidden="true">' + glyphSVG(c.glyph) + '</span>' +
+              '<span class="gate-label">' + c.n + '<b>' + c.name + '</b></span>';
+            stage.appendChild(a);
+            return a;
+          });
+
+          const travel = CHAPTERS.length * GAP + 900;   // far gate clears the camera
+          const clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+
+          ScrollTrigger.create({
+            trigger: descent,
+            start: 'top top',
+            // ~2.6 viewports, down from 4.2: enough to feel the depth, short
+            // enough that nobody is held away from the actual CV. Any shorter
+            // and seven gates go past too fast to read.
+            // Recomputed on refresh/resize.
+            end: () => '+=' + Math.round(innerHeight * 2.6),
+            pin: true,
+            scrub: 0.7,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const z = self.progress * travel;
+              stage.style.transform = 'translateZ(' + z.toFixed(1) + 'px)';
+              for (let i = 0; i < gates.length; i++) {
+                const wz = -(i + 1) * GAP + z;     // this gate's depth right now
+                // rise out of the dark, hold, then blow past the camera
+                const o = Math.min(clamp01((wz + 3400) / 1300), clamp01((CAM * 0.86 - wz) / 380));
+                gates[i].style.opacity = o.toFixed(3);
+                gates[i].style.visibility = o < 0.004 ? 'hidden' : 'visible';
+                // Captions get a much tighter window than the rings do — a
+                // little narrower than the gate spacing, so you read one
+                // chapter name at a time instead of a pile of them.
+                gates[i].style.setProperty('--lo',
+                  Math.min(clamp01((wz + 1050) / 320), clamp01((120 - wz) / 280)).toFixed(3));
+              }
+              // the light at the end of it, and the prompt that fades on entry
+              descent.style.setProperty('--core', clamp01((self.progress - 0.72) / 0.28).toFixed(3));
+              descent.style.setProperty('--hint', clamp01(1 - self.progress / 0.12).toFixed(3));
+            }
+          });
+        }
+        -------------------------------------------------------------------- */
+
+        // -- every chapter arrives out of a little depth ----------------------
+        const secs = Array.prototype.filter.call(
+          document.querySelectorAll('section'),
+          (s) => !s.classList.contains('descent')
+        );
+        //  Shallow on purpose. A deep swoop on every chapter of a CV reads as
+        //  a showreel; a short one just gives the page a sense of space.
+        secs.forEach((s) => {
+          s.classList.add('tunnel-sec');
+          gsap.fromTo(s,
+            { transformPerspective: 1600, z: -340, opacity: 0.55 },
+            {
+              z: 0, opacity: 1, ease: 'none',
+              scrollTrigger: { trigger: s, start: 'top 92%', end: 'top 52%', scrub: 0.7 }
+            }
+          );
+        });
+
+        addEventListener('load', () => ScrollTrigger.refresh());
+      };
+      if (document.readyState === 'loading') addEventListener('DOMContentLoaded', buildTunnel);
+      else buildTunnel();
 
       if (reduce) return;                       // depth stays, motion stops
 
