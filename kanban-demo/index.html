@@ -6,16 +6,16 @@
   A replay of the MedicRecall kanban board across its whole life — two boards,
   one continuous timeline:
 
-    · Software Engineering Project   spe-uob/projects/159        353 cards
+    · Software Engineering Project    353 cards
         Sep 2024 – Apr 2025, six people, one NHS client, one academic year.
-    · Summer Internship              users/elsawakfi/projects/1   61 cards
+    · Summer Internship               61 cards
         Jun – Oct 2025, the continuation. Half of these cards are mine —
         30 I opened, 32 assigned to me.
 
   Both live boards read (almost) all-Done now, so this rebuilds them from
   their own data: every card's creation date, its Start / Target dates, its
-  sprint, its author and assignees, and the day it actually closed — pulled
-  from the GitHub Projects v2 API.
+  sprint, its author and assignees, and the day it actually closed — taken
+  directly from the SEP GitHub and the MedicRecall Summer Intern repo.
 
   The strip along the top is work-in-progress over time: for each day, the
   number of cards started but not finished. The brighter gold line is my
@@ -168,7 +168,6 @@
   .pr .files .p{color:var(--muted);}
   .pr .quote{font-size:11px;color:var(--dim);border-left:2px solid var(--line2);padding:2px 0 2px 8px;margin-bottom:7px;}
   .pr .quote .qh{font-family:var(--mono);font-size:9.5px;color:var(--muted);display:block;margin-bottom:2px;}
-  .pr .prlink{display:inline-block;margin-top:9px;font-family:var(--mono);font-size:10.5px;color:var(--mine);}
   #prnote{color:var(--muted);font-size:12px;font-style:italic;}
 
   #foot{flex:0 0 auto;display:flex;gap:16px;flex-wrap:wrap;padding:6px 14px;background:var(--panel);
@@ -235,7 +234,7 @@
   <span><b id="f-mine">0</b></span>
   <span><b id="f-range">—</b></span>
   <span id="f-boards"></span>
-  <span>source: <a id="f-src" href="https://github.com" target="_blank" rel="noopener">GitHub Projects v2 API</a></span>
+  <span id="f-src">taken directly from SEP GitHub &amp; MedicRecall Summer Intern Repo</span>
 </div>
 
 <script>
@@ -267,8 +266,7 @@ function init(){
   document.getElementById('f-mine').textContent  = 'you: ' + DATA.meta.mineAuthored + ' opened, ' + DATA.meta.mineAssigned + ' assigned';
   document.getElementById('f-range').textContent = short(lo) + ' – ' + short(hi);
   document.getElementById('f-boards').innerHTML  = DATA.meta.boards.map(b => '<b>' + b.cards + '</b> ' + b.label).join(' + ');
-  document.getElementById('f-src').href = 'https://' + DATA.meta.boards[0].url;
-  document.getElementById('barsub').textContent = DATA.meta.boards.map(b => b.url.replace('github.com/','')).join('  ·  ');
+  document.getElementById('barsub').textContent = DATA.meta.boards.map(b => b.src).join('  ·  ');
   document.getElementById('gcount').textContent = DATA.items.length;
 
   drawChart();
@@ -593,7 +591,6 @@ function buildPRs(){
         '<div><p class="sec">Most-changed files</p><ul class="files">' + files + '</ul></div>' +
         '<div><p class="sec">From the discussion</p>' + quotes + '</div>' +
       '</div>' +
-      '<a class="prlink" href="' + p.url + '" target="_blank" rel="noopener">view on GitHub ↗</a>' +
     '</div>';
   }).join('');
 }
