@@ -1,0 +1,505 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedicRecall2 · Main Kanban — spe-uob/projects/159</title>
+<!--
+  A replay of the kanban board from the Software Engineering Project
+  (2024-MedicRecall2, spe-uob/projects/159) — six people, one client, one
+  academic year. The live board now reads all-Done, so this rebuilds it from
+  the board's own data: every card's creation date, its Start / Target dates,
+  its sprint, and the date it was actually closed, pulled from the GitHub
+  Projects v2 API.
+
+  The strip along the top is work-in-progress over time — for each day, the
+  number of cards that had been started but not finished. Drag it, or use the
+  arrow keys, to move the board to any day in the project. It opens on the
+  busiest day the data contains: 2025-02-09, the last day of Sprint 2, with
+  25 cards in flight at once.
+
+  A card counts as In Progress from its Start Date (or its creation date, if
+  it never got one) until it closes — capped at 28 days, after which an
+  un-closed card is shown as "parked" rather than as active WIP, so the ~40
+  long-tail issues that were swept closed on 2025-03-31 don't read as five
+  months of work. Median card life was 3 days; three-quarters closed within 9.
+
+  Toggle to Gantt for the other view: one row per card, ordered by start,
+  each bar running Start → close, with the same draggable day-line.
+-->
+<style>
+  :root{
+    --bg:#060504; --panel:#0f0e0c; --panel2:#16140f; --line:#241f18;
+    --line2:#332c22;
+    --text:#f4ede0; --dim:#b8ad9a; --muted:#76695b;
+    --accent:#c5c2bb;
+    --todo:#7f8ea3; --prog:#d8a24a; --done:#5fa46b; --parked:#5b5145;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);
+    font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;overflow:hidden;}
+  button{font-family:inherit;color:inherit;}
+
+  /* ---- titlebar ---------------------------------------------------------- */
+  #bar{flex:0 0 auto;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--line);}
+  #bar b{font-weight:600;letter-spacing:.01em;}
+  #bar .sub{color:var(--muted);font-family:var(--mono);font-size:11px;}
+  #bar .sp{margin-left:auto;}
+  .seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden;}
+  .seg button{background:transparent;border:0;padding:4px 11px;font-size:11px;
+    letter-spacing:.04em;cursor:pointer;color:var(--dim);}
+  .seg button[aria-pressed=true]{background:var(--panel2);color:var(--text);}
+  .seg button+button{border-left:1px solid var(--line2);}
+
+  /* ---- scrubber -------------------------------------------------------- */
+  #scrub{flex:0 0 auto;background:var(--panel);border-bottom:1px solid var(--line);
+    padding:8px 14px 10px;}
+  #scrubhead{display:flex;align-items:baseline;gap:12px;margin-bottom:5px;
+    font-family:var(--mono);font-size:11px;color:var(--dim);flex-wrap:wrap;}
+  #scrubhead .day{color:var(--text);font-size:13px;letter-spacing:.02em;}
+  #scrubhead .peak{color:var(--prog);}
+  #scrubhead .counts{margin-left:auto;display:flex;gap:12px;}
+  #scrubhead .counts i{font-style:normal;}
+  #scrubhead .k{color:var(--muted);}
+  #jump{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;
+    padding:3px 9px;font-size:10.5px;letter-spacing:.05em;cursor:pointer;color:var(--dim);
+    text-transform:uppercase;}
+  #jump:hover{color:var(--text);border-color:var(--muted);}
+  #chartwrap{position:relative;user-select:none;touch-action:none;cursor:ew-resize;}
+  #chart{display:block;width:100%;height:76px;}
+  #chart .band{fill:var(--panel2);}
+  #chart .bandlbl{fill:var(--muted);font-family:var(--mono);font-size:8px;letter-spacing:.08em;}
+  #chart .area-done{fill:rgba(95,164,107,.14);}
+  #chart .area-prog{fill:rgba(216,162,74,.30);}
+  #chart .line-prog{fill:none;stroke:var(--prog);stroke-width:1.4;}
+  #chart .axis{stroke:var(--line2);stroke-width:1;}
+  #chart .tick{fill:var(--muted);font-family:var(--mono);font-size:8.5px;}
+  #playhead{position:absolute;top:0;bottom:0;width:1px;background:var(--text);
+    pointer-events:none;}
+  #playhead::before{content:"";position:absolute;top:-1px;left:-3px;border:3.5px solid transparent;
+    border-top-color:var(--text);}
+
+  /* ---- board ---------------------------------------------------------- */
+  #stage{flex:1;min-height:0;display:flex;}
+  #board{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+    background:var(--line);min-height:0;}
+  .col{background:var(--bg);display:flex;flex-direction:column;min-height:0;min-width:0;}
+  .col > h3{margin:0;padding:8px 12px 7px;font-size:10px;font-weight:600;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+    background:var(--panel);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;}
+  .col > h3 .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;}
+  .col > h3 .n{margin-left:auto;font-family:var(--mono);color:var(--muted);letter-spacing:.02em;}
+  .col.prog > h3{color:var(--text);}
+  .col.prog{box-shadow:inset 0 2px 0 var(--prog);}
+  .cards{flex:1;overflow-y:auto;padding:9px;display:flex;flex-direction:column;gap:7px;}
+  .cards::-webkit-scrollbar{width:8px;}
+  .cards::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px;}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-left-width:2px;
+    border-radius:5px;padding:7px 9px 8px;font-size:12px;animation:pop .18s ease;}
+  @keyframes pop{from{opacity:0;transform:translateY(3px);}}
+  @media (prefers-reduced-motion:reduce){.card{animation:none;}}
+  .card .t{display:block;color:var(--text);line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .card .t .num{color:var(--muted);font-family:var(--mono);font-size:10.5px;}
+  .card .meta{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .card .chip{font-size:9px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:1px 6px;}
+  .card .spr{font-family:var(--mono);font-size:9.5px;color:var(--muted);}
+  .card .who{margin-left:auto;display:flex;}
+  .card .av{width:16px;height:16px;border-radius:50%;font-size:8px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;color:var(--bg);
+    border:1.5px solid var(--panel);margin-left:-5px;font-family:var(--mono);}
+  .card .av:first-child{margin-left:0;}
+  .card .prio{width:6px;height:6px;border-radius:50%;flex:0 0 auto;}
+  .prio.high{background:#d8734a;} .prio.med{background:#d8a24a;} .prio.low{background:#5fa46b;}
+  .prio.none{background:var(--line2);}
+
+  .parkhead{font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);
+    padding:4px 2px 2px;border-top:1px dashed var(--line2);margin-top:3px;}
+  .card.park{opacity:.45;}
+  .empty{color:var(--muted);font-size:11px;font-style:italic;padding:10px 2px;}
+
+  /* ---- gantt --------------------------------------------------------- */
+  #gantt{flex:1;min-height:0;display:none;flex-direction:column;background:var(--bg);}
+  #gantt.on{display:flex;}
+  #board.off{display:none;}
+  #gscroll{flex:1;overflow:auto;position:relative;}
+  #gsvg{display:block;}
+  #gsvg .grid{stroke:var(--line);stroke-width:1;}
+  #gsvg .mlbl{fill:var(--muted);font-family:var(--mono);font-size:9px;letter-spacing:.06em;}
+  #gsvg .bar{rx:1.5;}
+  #gsvg .bar.done{fill:var(--done);}
+  #gsvg .bar.prog{fill:var(--prog);}
+  #gsvg .bar.todo{fill:var(--todo);}
+  #gsvg .tail{stroke:var(--line2);stroke-width:1;stroke-dasharray:2 2;}
+  #gsvg .now{stroke:var(--text);stroke-width:1;}
+  #gsvg .nowlbl{fill:var(--text);font-family:var(--mono);font-size:9px;}
+  #glegend{flex:0 0 auto;display:flex;gap:14px;padding:6px 14px;background:var(--panel);
+    border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--dim);}
+  #glegend span{display:flex;align-items:center;gap:5px;}
+  #glegend i{width:10px;height:10px;border-radius:2px;display:inline-block;}
+
+  /* ---- footer ------------------------------------------------------- */
+  #foot{flex:0 0 auto;display:flex;gap:16px;flex-wrap:wrap;padding:6px 14px;
+    background:var(--panel);border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:10px;color:var(--muted);}
+  #foot b{color:var(--dim);font-weight:600;}
+  #foot a{color:var(--dim);}
+
+  @media (max-width:640px){
+    #board{grid-template-columns:1fr;overflow-y:auto;}
+    .col{min-height:180px;}
+    .cards{overflow:visible;}
+    #scrubhead .counts{width:100%;margin-left:0;}
+  }
+</style>
+
+<div id="bar">
+  <b>MedicRecall2</b><span class="sub">Main Kanban · spe-uob/projects/159</span>
+  <span class="sp"></span>
+  <span class="seg" role="group" aria-label="view">
+    <button id="vb" aria-pressed="true">Board</button>
+    <button id="vg" aria-pressed="false">Gantt</button>
+  </span>
+</div>
+
+<div id="scrub">
+  <div id="scrubhead">
+    <span class="day" id="dayout">—</span>
+    <span id="sprintout"></span>
+    <button id="jump" title="Jump to the busiest day">↩ busiest day</button>
+    <span class="counts">
+      <i><span class="k">todo</span> <span id="c-todo">0</span></i>
+      <i><span class="k">wip</span> <span id="c-prog">0</span></i>
+      <i><span class="k">done</span> <span id="c-done">0</span></i>
+    </span>
+  </div>
+  <div id="chartwrap">
+    <svg id="chart" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="playhead"></div>
+  </div>
+</div>
+
+<div id="stage">
+  <div id="board">
+    <div class="col todo"><h3><span class="dot" style="background:var(--todo)"></span>Backlog / To&nbsp;do<span class="n" id="n-todo">0</span></h3><div class="cards" id="col-todo"></div></div>
+    <div class="col prog"><h3><span class="dot" style="background:var(--prog)"></span>In&nbsp;progress<span class="n" id="n-prog">0</span></h3><div class="cards" id="col-prog"></div></div>
+    <div class="col done"><h3><span class="dot" style="background:var(--done)"></span>Done<span class="n" id="n-done">0</span></h3><div class="cards" id="col-done"></div></div>
+  </div>
+  <div id="gantt">
+    <div id="gscroll"><svg id="gsvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="glegend">
+      <span><i style="background:var(--done)"></i>closed by this day</span>
+      <span><i style="background:var(--prog)"></i>in progress</span>
+      <span><i style="background:var(--todo)"></i>not started</span>
+      <span>— each row is one of <b id="gcount">0</b> cards, ordered by start date</span>
+    </div>
+  </div>
+</div>
+
+<div id="foot">
+  <span><b id="f-cards">0</b> cards</span>
+  <span><b id="f-people">0</b> contributors</span>
+  <span><b id="f-range">—</b></span>
+  <span><b id="f-sprints">0</b> sprints</span>
+  <span>source: <a href="https://github.com/orgs/spe-uob/projects/159" target="_blank" rel="noopener">GitHub Projects v2 API</a></span>
+</div>
+
+<script>
+const DAY = 864e5;
+const ed  = s => Math.floor(Date.parse(s + 'T00:00:00Z') / DAY);
+const de  = e => new Date(e * DAY).toISOString().slice(0, 10);
+const addD = (s, k) => de(ed(s) + k);
+const fmt = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB',
+  { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const short = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB',
+  { month: 'short', year: '2-digit', timeZone: 'UTC' });
+
+const AV = {
+  RowanWatcham:['RW','#b3785f'], clarissachng:['CC','#6b8fb3'], elsawakfi:['EW','#8a6bb3'],
+  s3od40:['SB','#5fa46b'], kaungzhan:['KZ','#c98f4c'], TinayeSC:['TC','#b35f7a'],
+};
+const av = login => AV[login] || [login.slice(0,2).toUpperCase(), '#76695b'];
+
+let DATA, DAYS, curDay, view = 'board';
+
+fetch('board.json').then(r => r.json()).then(d => { DATA = d; init(); });
+
+function init(){
+  const [lo, hi] = DATA.meta.range;
+  DAYS = []; for (let e = ed(lo); e <= ed(hi); e++) DAYS.push(de(e));
+  DATA.byDay = Object.fromEntries(DATA.series.map(s => [s.d, s]));
+
+  document.getElementById('f-cards').textContent   = DATA.meta.cards;
+  document.getElementById('f-people').textContent  = DATA.meta.contributors.length;
+  document.getElementById('f-range').textContent   = short(lo) + ' – ' + short(hi);
+  document.getElementById('f-sprints').textContent = DATA.meta.sprints.length;
+  document.getElementById('gcount').textContent    = DATA.items.length;
+
+  drawChart();
+  drawGantt();
+
+  document.getElementById('vb').onclick = () => setView('board');
+  document.getElementById('vg').onclick = () => setView('gantt');
+  document.getElementById('jump').onclick = () => go(DATA.meta.busiest);
+
+  const cw = document.getElementById('chartwrap');
+  const pick = clientX => {
+    const r = cw.getBoundingClientRect();
+    const f = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    go(DAYS[Math.round(f * (DAYS.length - 1))]);
+  };
+  let drag = false;
+  cw.addEventListener('pointerdown', e => { drag = true; cw.setPointerCapture(e.pointerId); pick(e.clientX); });
+  cw.addEventListener('pointermove', e => { if (drag) pick(e.clientX); });
+  cw.addEventListener('pointerup',   () => drag = false);
+  cw.tabIndex = 0;
+  cw.addEventListener('keydown', e => {
+    const i = DAYS.indexOf(curDay);
+    if (e.key === 'ArrowRight') { go(DAYS[Math.min(DAYS.length - 1, i + 1)]); e.preventDefault(); }
+    if (e.key === 'ArrowLeft')  { go(DAYS[Math.max(0, i - 1)]); e.preventDefault(); }
+    if (e.key === 'Home') go(DAYS[0]);
+    if (e.key === 'End')  go(DAYS[DAYS.length - 1]);
+  });
+  window.addEventListener('resize', () => { drawChart(); positionPlayhead(); drawGantt(); });
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('view') === 'gantt') setView('gantt');
+  const qd = qs.get('day');
+  go(qd && DATA.byDay[qd] ? qd : DATA.meta.busiest);
+}
+
+function setView(v){
+  view = v;
+  document.getElementById('vb').setAttribute('aria-pressed', v === 'board');
+  document.getElementById('vg').setAttribute('aria-pressed', v === 'gantt');
+  document.getElementById('board').classList.toggle('off', v !== 'board');
+  document.getElementById('gantt').classList.toggle('on', v === 'gantt');
+  if (v === 'gantt') updateGanttNow();
+}
+
+function go(day){
+  curDay = day;
+  const s = DATA.byDay[day] || { todo:0, prog:0, done:0, parked:0 };
+  const peak = day === DATA.meta.busiest;
+  const de_ = document.getElementById('dayout');
+  de_.textContent = fmt(day);
+  de_.className = 'day' + (peak ? ' peak' : '');
+  document.getElementById('sprintout').textContent = sprintOn(day);
+  document.getElementById('jump').style.visibility = peak ? 'hidden' : 'visible';
+  document.getElementById('c-todo').textContent = s.todo;
+  document.getElementById('c-prog').textContent = s.prog;
+  document.getElementById('c-done').textContent = s.done;
+  positionPlayhead();
+  if (view === 'gantt') updateGanttNow(); else renderBoard(day);
+}
+
+function sprintOn(day){
+  // sprint windows are encoded in the card labels; derive rough bounds from data
+  const S = SPRINT_WIN;
+  for (const [name, [a, b]] of Object.entries(S))
+    if (day >= a && day <= b) return '· ' + name;
+  return '';
+}
+
+// classify one card for a given day — mirrors the Python-side build exactly
+const CAP = 28;
+function classify(x, D){
+  if (x.added > D) return 'future';
+  if (x.closed && x.closed <= D) return 'done';
+  const s = x.start || x.added;
+  if (s > D) return 'todo';
+  const activeEnd = x.closed ? (addD(s, CAP) < x.closed ? addD(s, CAP) : x.closed) : addD(s, CAP);
+  return D < activeEnd ? 'prog' : 'park';
+}
+
+function renderBoard(day){
+  const buckets = { todo:[], prog:[], done:[], park:[] };
+  for (const x of DATA.items){ const k = classify(x, day); if (buckets[k]) buckets[k].push(x); }
+  // done: most-recently-closed first, cap the DOM at a sane number
+  buckets.done.sort((a,b) => (b.closed||'').localeCompare(a.closed||''));
+
+  fill('col-todo', buckets.todo, []);
+  fill('col-prog', buckets.prog, buckets.park);
+  fill('col-done', buckets.done.slice(0, 60), [], buckets.done.length);
+
+  document.getElementById('n-todo').textContent = buckets.todo.length;
+  document.getElementById('n-prog').textContent = buckets.prog.length + (buckets.park.length ? ' +' + buckets.park.length : '');
+  document.getElementById('n-done').textContent = buckets.done.length;
+}
+
+function fill(id, list, parked, totalOverride){
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  if (!list.length && !parked.length){
+    el.innerHTML = '<div class="empty">nothing here on this day</div>';
+    return;
+  }
+  for (const x of list) el.appendChild(cardEl(x));
+  if (totalOverride && totalOverride > list.length){
+    const m = document.createElement('div');
+    m.className = 'parkhead';
+    m.textContent = '+ ' + (totalOverride - list.length) + ' more done';
+    el.appendChild(m);
+  }
+  if (parked && parked.length){
+    const h = document.createElement('div');
+    h.className = 'parkhead';
+    h.textContent = 'parked · open but idle > ' + CAP + 'd';
+    el.appendChild(h);
+    for (const x of parked){ const c = cardEl(x); c.classList.add('park'); el.appendChild(c); }
+  }
+}
+
+function cardEl(x){
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.style.borderLeftColor = mileColor(x.milestone);
+  const label = x.labels.find(l => /front end|back end|bug|documentation|new-feature/.test(l));
+  c.innerHTML =
+    '<span class="t"><span class="num">#' + (x.n ?? '—') + (x.type === 'pr' ? ' PR' : '') + '</span> ' +
+      esc(x.title) + '</span>' +
+    '<span class="meta">' +
+      '<span class="prio ' + (x.prio || 'none') + '" title="priority ' + (x.prio || 'unset') + '"></span>' +
+      (label ? '<span class="chip">' + esc(label) + '</span>' : '') +
+      (x.sprint ? '<span class="spr">' + x.sprint + '</span>' : '') +
+      '<span class="who">' + x.who.slice(0, 3).map(w => {
+        const [ini, col] = av(w);
+        return '<span class="av" style="background:' + col + '" title="' + w + '">' + ini + '</span>';
+      }).join('') + '</span>' +
+    '</span>';
+  return c;
+}
+
+function mileColor(m){
+  return m === 'MVP Release' ? '#6b8fb3'
+       : m === 'Beta Release' ? '#c98f4c'
+       : m === 'Final Release' ? '#66a06b'
+       : 'var(--line2)';
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+/* ---- WIP chart -------------------------------------------------------- */
+let CHART_W = 0;
+function drawChart(){
+  const svg = document.getElementById('chart');
+  const W = svg.clientWidth || 900, H = 76;
+  CHART_W = W;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  const S = DATA.series;
+  const maxProg = Math.max(...S.map(s => s.prog));
+  const maxDone = Math.max(...S.map(s => s.done));
+  const x = i => i / (S.length - 1) * W;
+  const yP = v => H - 12 - v / maxProg * (H - 20);
+  const yD = v => H - 12 - v / maxDone * (H - 20);
+
+  let bands = '';
+  for (const [name, [a, b]] of Object.entries(SPRINT_WIN)){
+    const x0 = x(idx(a)), x1 = x(idx(b));
+    bands += '<rect class="band" x="' + x0.toFixed(1) + '" y="0" width="' + (x1 - x0).toFixed(1) + '" height="' + (H - 11) + '"/>' +
+             '<text class="bandlbl" x="' + (x0 + 3).toFixed(1) + '" y="9">' + name.split(' ')[0].toUpperCase() + name.match(/\d+/) + '</text>';
+  }
+  const areaP = 'M0,' + (H - 12) + ' ' + S.map((s, i) => x(i).toFixed(1) + ',' + yP(s.prog).toFixed(1)).join(' ') + ' L' + W + ',' + (H - 12) + ' Z';
+  const areaD = 'M0,' + (H - 12) + ' ' + S.map((s, i) => x(i).toFixed(1) + ',' + yD(s.done).toFixed(1)).join(' ') + ' L' + W + ',' + (H - 12) + ' Z';
+  const lineP = 'M' + S.map((s, i) => x(i).toFixed(1) + ',' + yP(s.prog).toFixed(1)).join(' L');
+
+  let ticks = '';
+  for (let m = 0; m < DAYS.length; m += 30){
+    const xx = x(m);
+    ticks += '<line class="axis" x1="' + xx.toFixed(1) + '" y1="' + (H - 12) + '" x2="' + xx.toFixed(1) + '" y2="' + (H - 9) + '"/>' +
+             '<text class="tick" x="' + Math.min(xx + 2, W - 22).toFixed(1) + '" y="' + (H - 2) + '">' + short(DAYS[m]) + '</text>';
+  }
+  svg.innerHTML = bands +
+    '<path class="area-done" d="' + areaD + '"/>' +
+    '<path class="area-prog" d="' + areaP + '"/>' +
+    '<path class="line-prog" d="' + lineP + '"/>' +
+    '<line class="axis" x1="0" y1="' + (H - 12) + '" x2="' + W + '" y2="' + (H - 12) + '"/>' +
+    ticks +
+    '<text class="tick" x="2" y="10">WIP peak ' + maxProg + '</text>';
+}
+const idx = d => Math.max(0, Math.min(DAYS.length - 1, DAYS.indexOf(d)));
+function positionPlayhead(){
+  const ph = document.getElementById('playhead');
+  ph.style.left = (idx(curDay) / (DAYS.length - 1) * 100) + '%';
+}
+
+/* ---- Gantt ---------------------------------------------------------- */
+let G_LAYOUT = null;
+function drawGantt(){
+  const svg = document.getElementById('gsvg');
+  const items = DATA.items;
+  const rowH = 4, padT = 22, padL = 4;
+  const wrap = document.getElementById('gscroll');
+  const W = Math.max(wrap.clientWidth, 320);
+  const H = padT + items.length * rowH + 10;
+  const [lo, hi] = DATA.meta.range;
+  const span = ed(hi) - ed(lo);
+  const X = d => padL + (ed(d) - ed(lo)) / span * (W - padL - 4);
+
+  svg.setAttribute('width', W);
+  svg.setAttribute('height', H);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+  let months = '';
+  let d = new Date(lo + 'T00:00:00Z'); d.setUTCDate(1);
+  while (de(ed(d.toISOString().slice(0,10))) <= hi){
+    const ds = d.toISOString().slice(0, 10);
+    const xx = X(ds);
+    months += '<line class="grid" x1="' + xx.toFixed(1) + '" y1="14" x2="' + xx.toFixed(1) + '" y2="' + H + '"/>' +
+              '<text class="mlbl" x="' + (xx + 3).toFixed(1) + '" y="10">' + short(ds).toUpperCase() + '</text>';
+    d.setUTCMonth(d.getUTCMonth() + 1);
+  }
+
+  let bars = '';
+  items.forEach((x, i) => {
+    const y = padT + i * rowH;
+    const s = x.start || x.added;
+    const end = x.closed || hi;
+    const x0 = X(s), x1 = Math.max(X(end), x0 + 1);
+    // faint tail from creation to start, if it was sitting in backlog first
+    if (x.added < s) bars += '<line class="tail" x1="' + X(x.added).toFixed(1) + '" y1="' + (y + 1.5) + '" x2="' + x0.toFixed(1) + '" y2="' + (y + 1.5) + '"/>';
+    bars += '<rect class="bar" data-s="' + s + '" data-e="' + (x.closed || '') + '" x="' + x0.toFixed(1) + '" y="' + y + '" width="' + (x1 - x0).toFixed(1) + '" height="' + (rowH - 1.4) + '"><title>#' + (x.n ?? '') + '  ' + esc(x.title).replace(/"/g,'') + '\n' + s + ' → ' + (x.closed || 'open') + '</title></rect>';
+  });
+
+  svg.innerHTML = months + bars +
+    '<line id="gnow" class="now" x1="0" y1="14" x2="0" y2="' + H + '"/>' +
+    '<rect id="gnowbg" fill="var(--panel2)" x="0" y="12" width="66" height="11"/>' +
+    '<text id="gnowlbl" class="nowlbl" x="0" y="21"></text>';
+  G_LAYOUT = { X, H };
+  updateGanttNow();
+}
+function updateGanttNow(){
+  if (!G_LAYOUT || !curDay) return;
+  const D = curDay;
+  document.querySelectorAll('#gsvg .bar').forEach(b => {
+    const s = b.dataset.s, e = b.dataset.e;
+    let cls = 'bar ';
+    if (s > D) cls += 'todo';
+    else if (e && e <= D) cls += 'done';
+    else cls += 'prog';
+    b.setAttribute('class', cls);
+  });
+  const xx = G_LAYOUT.X(D);
+  const now = document.getElementById('gnow'), lbl = document.getElementById('gnowlbl'), bg = document.getElementById('gnowbg');
+  if (now){ now.setAttribute('x1', xx); now.setAttribute('x2', xx); }
+  const lx = Math.min(xx + 3, G_LAYOUT.X(DATA.meta.range[1]) - 64);
+  if (lbl){ lbl.setAttribute('x', lx); lbl.textContent = fmt(D); }
+  if (bg){ bg.setAttribute('x', lx - 2); }
+}
+
+/* sprint windows — from the board's own sprint field labels */
+const SPRINT_WIN = {
+  'Sprint 1': ['2025-01-13', '2025-01-26'],
+  'Sprint 2': ['2025-01-27', '2025-02-09'],
+  'Sprint 3': ['2025-02-10', '2025-02-23'],
+  'Sprint 4': ['2025-02-24', '2025-03-09'],
+  'Sprint 6': ['2025-03-10', '2025-03-21'],
+  'Sprint 7': ['2025-03-24', '2025-04-03'],
+};
+</script>
