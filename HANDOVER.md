@@ -228,7 +228,7 @@ card's mechanism and the hero/contact copy (§6).
 
 Demo asset folders in the repo: `dissertation-demo/`, `ipcv-demo/` (cw1/cw2), `lec-agent-demo/`,
 `multi-agent-maze-demo/`, `wikipedia-identity-demo/`, `videobook-demo/`, `gol-demo/`,
-`sketch-demo/`, `linkedlist-demo/`, `capstone-demo/`, `oracle-run-demo/`
+`sketch-demo/`, `linkedlist-demo/`, `capstone-demo/`, `scotland-yard-demo/`, `oracle-run-demo/`
 (oracle currently unused/commented).
 
 - **Capstone demo (`capstone-demo/`):** the Django site from the `my_django-projects` repo,
@@ -245,6 +245,27 @@ Demo asset folders in the repo: `dissertation-demo/`, `ipcv-demo/` (cw1/cw2), `l
   `#/merch` etc. deep-links a route; it uses `replaceState`, not `location.hash`, so it can't
   hijack the visitor's Back button from inside the CV. Assets are recompressed (16s muted video
   loop, webp product shots, the 29-page PDF lookbook rasterised to webp) — ~1.3 MB in total.
+
+
+- **Scotland Yard demo (`scotland-yard-demo/`):** one self-contained file, no assets. Covers
+  **both** repos: `~/Github/Scotland-Yard` (cw-model, the pair-programmed rules engine, plus
+  the finished cw-ai) and `~/Github/ScotlandYard-AI` (the standalone repo the AI was built in,
+  2–24 Apr 2024; same `artifactId`). `MyGameStateFactory` (makeSingle/DoubleMoves, the
+  constructor, `advance`) and `MyAi` (dijkstra, scoreGame, pickMove) are transcribed statement
+  by statement, quirks and dead code kept. The board is the unit's own `graph.txt` + `pos.txt`
+  (199 nodes, 467 edge records over 436 pairs), inlined at build time. `java.util.Random` and
+  `Collections.shuffle` are reimplemented exactly, so a seed deals the same board as the JavaFX app.
+  - **Two departures, both stated in the file's header comment:** `advance` copies instead of
+    mutating (so Back works), and `HashSet<Move>` iteration order is not reproduced.
+  - **The detectives' auto-play is not coursework code** — a greedy chaser written for the demo,
+    labelled as such. `MyAi` only ever played Mr X.
+  - **It can legitimately end in an exception.** With every detective stranded, the model hands
+    the turn back to Mr X without checking the log, so `setup.moves.get(24)` runs off the end.
+    The demo stops and names it. Measured on Auto, seeds 1–40: 30 detectives win, 10 throw,
+    0 escapes — the 10 are exactly the 10 that reach move 24. Don't "fix" this; it's the finding.
+  - Rebuilt from three scratchpad parts concatenated (`part-a.html` + generated data/Java
+    excerpts + `part-c.js`). To regenerate the data or the source excerpts, re-run the Python in
+    the session notes against the two repos; otherwise just edit `index.html` directly.
 
 ---
 

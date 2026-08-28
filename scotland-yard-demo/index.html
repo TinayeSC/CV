@@ -1,0 +1,1423 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scotland Yard · cw-model + cw-ai</title>
+<!--
+  A browser port of the Scotland Yard coursework I wrote for COMS10009
+  (Object-Oriented Programming), in Java. Two repos are represented here,
+  because the work lived in two:
+
+    Scotland-Yard/cw-model   the rules engine, pair-programmed. MyGameStateFactory
+                             decides what is legal, whose turn it is, what the
+                             travel log records and when somebody has won.
+                             83 tests in src/test/.../model; the commit that
+                             closed it reads "Passes All 83".
+
+    Scotland-Yard/cw-ai      Moriarty, the extension, written solo. Dijkstra over
+    ScotlandYard-AI          a weighted copy of the board, scoring every move Mr X
+                             could make by how far it puts him from the detectives.
+                             ScotlandYard-AI is the standalone repo the algorithm
+                             was built in (2 Apr – 24 Apr 2024, ending at the commit
+                             "Working Dijkstra"); it landed in cw-ai the next day.
+                             Both poms declare the same artifactId, cw-ai.
+
+  What is ported, and how faithfully:
+
+  - makeSingleMoves / makeDoubleMoves / the MyGameState constructor / advance()
+    are transcribed statement by statement from MyGameStateFactory.java, including
+    the parts that are strictly dead (see "Quirks kept" in the Source tab). Nothing
+    is tidied.
+  - dijkstra / scoreGame / pickMove are transcribed from cw-ai's MyAi.java —
+    the final int[] version, not the List version that ScotlandYard-AI ends on.
+    Both are shown side by side in the Source tab.
+  - The board is the unit's own: cw-model/src/main/resources/graph.txt (199 nodes,
+    467 edge records over 436 node pairs) and pos.txt (the node coordinates on the
+    printed map). Nothing about it is redrawn or approximated.
+  - Starting positions come from ScotlandYard.generateDetectiveLocations /
+    generateMrXLocation, which use java.util.Random and Collections.shuffle. Both
+    are specified algorithms, so they are reimplemented exactly: a given seed here
+    deals the same board as the same seed in the JavaFX app.
+
+  Two deliberate departures, both flagged in the UI where they matter:
+
+  - Java's advance() mutates the state it is called on. This port copies instead,
+    so the demo can step backwards.
+  - HashSet<Move> iteration order is not reproduced (it depends on Move.hashCode
+    and JDK table internals). This matters in one place: pickMove drops the first
+    move in iteration order before taking the maximum, so exactly one candidate is
+    never considered. The port drops one too — just not necessarily the same one.
+    The Moriarty tab shows which, struck through.
+
+  - The detectives' auto-play is NOT coursework code. It is a plain greedy chaser
+    written for this demo, walking each detective toward Mr X's last revealed
+    location. MyAi only ever played Mr X. It is labelled as such in the UI.
+-->
+<style>
+  :root{
+    --bg:#0a0b0d; --panel:#101216; --panel2:#15181e; --line:#212632; --line2:#2c3342;
+    --text:#d9dee6; --dim:#7b8595; --dim2:#565f6d;
+    --tx:#e0b13c;  /* taxi */
+    --bs:#4f93cf;  /* bus */
+    --ug:#d1495b;  /* underground */
+    --fy:#7d8fa3;  /* ferry */
+    --x:#e8e3d9;   /* Mr X */
+    --good:#57b26a; --warn:#e0b13c; --bad:#e05a4f;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:var(--mono);-webkit-font-smoothing:antialiased;}
+  body{display:flex;flex-direction:column;overflow:hidden;font-size:12px;}
+  button{font:inherit;}
+
+  /* ---------- titlebar ---------- */
+  #titlebar{flex:0 0 auto;display:flex;align-items:baseline;gap:10px;padding:8px 13px;
+    background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  #titlebar b{font-weight:600;letter-spacing:.01em;}
+  #titlebar .sub{color:var(--dim);font-size:11px;}
+  #titlebar .badge{margin-left:auto;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:3px 9px;white-space:nowrap;}
+
+  #main{flex:1;display:flex;min-height:0;}
+
+  /* ---------- board ---------- */
+  #boardwrap{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0;
+    border-right:1px solid var(--line);background:#07080a;}
+  #boardbox{flex:1 1 auto;position:relative;min-height:0;overflow:hidden;}
+  #board{position:absolute;inset:0;width:100%;height:100%;display:block;}
+
+  .edge{stroke-linecap:round;}
+  .e-tx{stroke:var(--tx);opacity:.72;}  .e-bs{stroke:var(--bs);}
+  .e-ug{stroke:var(--ug);}  .e-fy{stroke:var(--fy);stroke-dasharray:26 20;}
+
+  .node{cursor:default;}
+  .node circle.hit{fill:transparent;}
+  .nd{fill:#12151b;stroke:#3a4453;stroke-width:3;}
+  .nlab{fill:#98a2b2;font-size:25px;text-anchor:middle;dominant-baseline:central;
+    font-family:var(--mono);pointer-events:none;user-select:none;}
+
+  /* states layered on top of .nd */
+  .node.cand .nd{fill:#1d2a22;stroke:var(--good);stroke-width:6;}
+  .node.cand{cursor:pointer;}
+  .node.cand:hover .nd{fill:#294636;}
+  .node.cand .nlab{fill:#a9d7b6;}
+  .node.aicand .nd{stroke-width:5;}
+  .node.aipick .nd{stroke:var(--tx);stroke-width:9;}
+  .node.dim{opacity:.22;}
+  .node.hl .nd{stroke:#fff;stroke-width:6;}
+  .node.hl .nlab{fill:#fff;}
+
+  .piece{pointer-events:none;}
+  .piece .pd{stroke:#07080a;stroke-width:4;}
+  .piece .pl{font-size:30px;text-anchor:middle;dominant-baseline:central;font-weight:700;
+    font-family:var(--mono);fill:#07080a;}
+  .ghost .pd{fill:none;stroke-dasharray:8 8;stroke-width:5;}
+
+  #heat text{font-size:22px;text-anchor:middle;dominant-baseline:central;font-family:var(--mono);}
+
+  /* ---------- status + controls under the board ---------- */
+  #status{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:7px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:11px;}
+  #status .turn{display:flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto;}
+  #status .rnd{color:var(--dim);}
+  #status .msg{color:var(--dim);margin-left:auto;text-align:right;}
+  #status .msg.win{color:var(--tx);}
+  #status .msg.crash{color:var(--bad);}
+  #status .msg{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+
+  #controls{flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    padding:7px 12px;background:var(--panel);border-top:1px solid var(--line);}
+  .btn{color:var(--text);background:rgba(255,255,255,.03);border:1px solid var(--line2);
+    border-radius:20px;padding:4px 11px;cursor:pointer;transition:.14s;font-size:11px;white-space:nowrap;}
+  .btn:hover:not(:disabled){background:rgba(255,255,255,.08);border-color:#3d4657;}
+  .btn:disabled{opacity:.35;cursor:default;}
+  .btn.on{background:rgba(224,177,60,.12);border-color:var(--tx);color:var(--tx);}
+  .btn.pri{border-color:#3d4657;background:rgba(255,255,255,.06);}
+  #controls .sp{width:1px;height:17px;background:var(--line2);margin:0 3px;}
+  #controls label{color:var(--dim);font-size:10.5px;display:flex;align-items:center;gap:5px;}
+  #seed{width:52px;font:inherit;font-size:11px;color:var(--text);background:var(--panel2);
+    border:1px solid var(--line2);border-radius:4px;padding:3px 5px;}
+
+  /* ---------- side ---------- */
+  #side{flex:0 0 380px;min-width:0;display:flex;flex-direction:column;min-height:0;background:var(--bg);}
+  #tabs{flex:0 0 auto;display:flex;background:var(--panel);border-bottom:1px solid var(--line);}
+  .tab{flex:1;padding:8px 4px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--dim2);background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;transition:.14s;}
+  .tab:hover{color:var(--dim);}
+  .tab.on{color:var(--text);border-bottom-color:var(--tx);}
+  .tabbody{flex:1;min-width:0;overflow-y:auto;display:none;}
+  .tabbody.on{display:block;}
+
+  h4.ph{margin:0;padding:7px 12px 6px;font-size:9.5px;font-weight:500;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--dim);background:var(--panel);
+    border-bottom:1px solid var(--line);border-top:1px solid var(--line);
+    display:flex;align-items:baseline;gap:8px;position:sticky;top:0;z-index:2;}
+  h4.ph:first-child{border-top:0;}
+  h4.ph .r{margin-left:auto;text-transform:none;letter-spacing:.02em;color:var(--dim2);}
+  .pbody{padding:8px 12px 11px;}
+  .note{color:var(--dim2);font-size:10px;line-height:1.55;}
+  .note b{color:var(--dim);font-weight:400;}
+  code{color:#b9c4d3;background:rgba(255,255,255,.045);border-radius:3px;padding:0 3px;font-size:10.5px;}
+
+  /* remaining set */
+  #remaining{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .pchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);
+    border-radius:20px;padding:2px 8px 2px 5px;font-size:10px;color:var(--dim);
+    background:none;font-family:var(--mono);cursor:default;transition:.14s;}
+  #remaining .pchip:not(.done):not(.now):hover{border-color:#3d4657;color:var(--text);cursor:pointer;}
+  .pchip.now{border-color:var(--tx);color:var(--text);background:rgba(224,177,60,.09);}
+  .pchip.done{opacity:.32;}
+
+  /* tickets table */
+  table.tk{width:100%;border-collapse:collapse;font-size:10.5px;}
+  table.tk th{color:var(--dim2);font-weight:400;text-align:right;padding:2px 0 4px;font-size:9.5px;
+    letter-spacing:.06em;text-transform:uppercase;}
+  table.tk th:first-child{text-align:left;}
+  table.tk td{padding:2px 0;text-align:right;color:var(--text);}
+  table.tk td:first-child{text-align:left;color:var(--dim);display:flex;align-items:center;gap:6px;}
+  table.tk td.z{color:var(--dim2);opacity:.45;}
+  table.tk tr.moving td{color:#fff;}
+
+  /* travel log */
+  #log{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;}
+  .lg{border:1px solid var(--line);border-radius:3px;padding:3px 2px;text-align:center;
+    font-size:9.5px;color:var(--dim2);line-height:1.35;background:var(--panel);}
+  .lg .n{font-size:8px;color:var(--dim2);display:block;}
+  .lg.rev{border-color:var(--line2);}
+  .lg.rev .n{color:var(--tx);}
+  .lg.full{background:var(--panel2);color:var(--text);}
+  .lg .t{display:block;font-size:8.5px;}
+  .lg.tk-TAXI .t{color:var(--tx);} .lg.tk-BUS .t{color:var(--bs);}
+  .lg.tk-UNDERGROUND .t{color:var(--ug);} .lg.tk-SECRET .t{color:var(--fy);}
+  .lg .loc{display:block;font-size:11px;color:#fff;}
+  .lg.now{outline:1px solid var(--tx);outline-offset:1px;}
+
+  /* move list */
+  #moves{display:flex;flex-direction:column;gap:2px;}
+  .mv{display:flex;align-items:center;gap:7px;padding:3px 6px;border-radius:3px;
+    border:1px solid transparent;cursor:pointer;text-align:left;background:none;color:var(--text);
+    font-size:10.5px;width:100%;transition:.1s;}
+  .mv:hover{background:rgba(255,255,255,.05);border-color:var(--line2);}
+  .mv .tt{width:74px;flex:0 0 auto;font-size:9.5px;}
+  .mv .ar{color:var(--dim2);}
+  .mv .ds{color:#fff;}
+  .t-TAXI{color:var(--tx);} .t-BUS{color:var(--bs);}
+  .t-UNDERGROUND{color:var(--ug);} .t-SECRET{color:var(--fy);} .t-DOUBLE{color:#b07fd1;}
+  #movesmore{color:var(--dim2);font-size:10px;padding:4px 6px;}
+
+  /* AI score table */
+  #aitable{width:100%;border-collapse:collapse;font-size:10px;}
+  #aitable th{position:sticky;top:0;background:var(--panel);color:var(--dim2);font-weight:400;
+    text-align:right;padding:4px 5px;font-size:9px;letter-spacing:.06em;text-transform:uppercase;
+    border-bottom:1px solid var(--line);}
+  #aitable th:first-child,#aitable th:nth-child(2){text-align:left;}
+  #aitable td{padding:2.5px 5px;text-align:right;border-bottom:1px solid rgba(33,38,50,.5);color:var(--dim);}
+  #aitable td:first-child,#aitable td:nth-child(2){text-align:left;}
+  #aitable td.sc{color:var(--text);}
+  #aitable tr{cursor:default;}
+  #aitable tr:hover td{background:rgba(255,255,255,.04);}
+  #aitable tr.pick td{background:rgba(224,177,60,.11);color:var(--text);}
+  #aitable tr.pick td.sc{color:var(--tx);font-weight:600;}
+  #aitable tr.dropped td{opacity:.42;text-decoration:line-through;text-decoration-color:var(--bad);}
+  #aitable .pen{color:var(--bad);}
+  #aitable .pen.up{color:var(--good);}
+  #aiscroll{max-height:none;}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:10.5px;align-items:baseline;}
+  .kv .k{color:var(--dim2);} .kv .v{color:var(--text);}
+  .empty{color:var(--dim2);font-size:10.5px;padding:2px 0;line-height:1.6;}
+
+  /* source tab */
+  pre.src{margin:0;padding:9px 12px;font-size:10px;line-height:1.5;color:#aab6c6;
+    background:#0c0e12;overflow-x:auto;white-space:pre;}
+  pre.src .cm{color:#525b6b;}
+  pre.src .kw{color:#8fa8cc;}
+  pre.src .st{color:var(--tx);}
+  pre.src .hi{background:rgba(224,177,60,.1);display:block;}
+  .repo{display:flex;align-items:baseline;gap:8px;padding:5px 12px;font-size:10px;color:var(--dim);
+    border-bottom:1px solid var(--line);}
+  .repo .nm{color:var(--text);}
+  .repo .rr{margin-left:auto;color:var(--dim2);}
+  ul.q{margin:5px 0 0;padding-left:15px;color:var(--dim2);font-size:10px;line-height:1.6;}
+  ul.q li{margin-bottom:5px;}
+  ul.q b{color:var(--dim);font-weight:400;}
+
+  /* legend */
+  #legend{display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:9.5px;color:var(--dim2);}
+  #legend span{display:inline-flex;align-items:center;gap:4px;}
+  #legend i{width:13px;height:2px;display:inline-block;border-radius:2px;}
+
+  @media (max-width:900px){
+    #main{flex-direction:column;overflow-y:auto;}
+    #boardwrap{flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line);}
+    #boardbox{height:auto;aspect-ratio:2583/1956;max-height:56vh;}
+    #side{flex:1 1 auto;min-height:340px;}
+    .tabbody{overflow-y:visible;}
+  }
+</style>
+
+<div id="titlebar">
+  <b>Scotland Yard</b>
+  <span class="sub">cw-model — the rules · cw-ai — Moriarty</span>
+  <span class="badge" id="badge">the unit's own board · 199 nodes</span>
+</div>
+
+<div id="main">
+  <div id="boardwrap">
+    <div id="boardbox"><svg id="board" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div id="status">
+      <span class="turn"><span class="dot" id="tdot"></span><span id="tname">—</span></span>
+      <span class="rnd" id="rnd"></span>
+      <span class="msg" id="msg"></span>
+    </div>
+    <div id="controls">
+      <button class="btn pri" id="step">Step ▸</button>
+      <button class="btn" id="auto">Auto ▸▸</button>
+      <span class="sp"></span>
+      <button class="btn" id="back">◂ Back</button>
+      <button class="btn" id="reset">Restart</button>
+      <span class="sp"></span>
+      <label>seed <input id="seed" type="number" min="0" max="99999" value="1"></label>
+      <button class="btn" id="deal">Deal</button>
+      <span class="sp"></span>
+      <button class="btn on" id="xray" title="Show Mr X's true position, not just his last reveal">X-ray</button>
+      <button class="btn" id="heatbtn" title="Shade every node by its Dijkstra distance from Mr X">Distance field</button>
+    </div>
+  </div>
+
+  <div id="side">
+    <div id="tabs">
+      <button class="tab on" data-tab="rules">Rules</button>
+      <button class="tab" data-tab="ai">Moriarty</button>
+      <button class="tab" data-tab="src">Source</button>
+    </div>
+
+    <div class="tabbody on" id="tab-rules">
+      <h4 class="ph">Remaining <span class="r">MyGameState.remaining</span></h4>
+      <div class="pbody"><div id="remaining"></div>
+        <div class="note" style="margin-top:7px">Mr X moves, then every detective in turn. A detective
+          with no legal move is skipped; if none of them can move at all the set is reset to Mr X.</div></div>
+
+      <h4 class="ph">Available moves <span class="r" id="movecount"></span></h4>
+      <div class="pbody"><div id="moves"></div><div id="movesmore"></div></div>
+
+      <h4 class="ph">Travel log <span class="r">reveal on 3 · 8 · 13 · 18 · 24</span></h4>
+      <div class="pbody"><div id="log"></div></div>
+
+      <h4 class="ph">Tickets</h4>
+      <div class="pbody"><table class="tk" id="tickets"></table></div>
+
+      <h4 class="ph">The board</h4>
+      <div class="pbody">
+        <div id="legend">
+          <span><i style="background:var(--tx)"></i>Taxi 345</span>
+          <span><i style="background:var(--bs)"></i>Bus 99</span>
+          <span><i style="background:var(--ug)"></i>Underground 20</span>
+          <span><i style="background:var(--fy)"></i>Ferry 3</span>
+        </div>
+        <div class="note" style="margin-top:7px">Read straight from <code>graph.txt</code> and
+          <code>pos.txt</code> in <code>cw-model/src/main/resources</code> — 467 edge records over 436
+          node pairs, because one pair can carry several transports. A ferry needs a secret ticket.</div>
+      </div>
+    </div>
+
+    <div class="tabbody" id="tab-ai">
+      <h4 class="ph">Moriarty <span class="r">cw-ai · MyAi.pickMove</span></h4>
+      <div class="pbody"><div class="kv" id="aikv"></div>
+        <div class="note" id="ainote" style="margin-top:7px"></div></div>
+      <h4 class="ph">Every candidate, scored <span class="r" id="aicount"></span></h4>
+      <div id="aiscroll"><table id="aitable"></table></div>
+      <div class="pbody"><div class="note" id="aifoot"></div></div>
+    </div>
+
+    <div class="tabbody" id="tab-src"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ==========================================================================
+   0.  The board — generated from cw-model/src/main/resources/{graph.txt,pos.txt}
+   199 nodes; 467 edge records collapsed to 436 node pairs, because one pair can
+   carry several transports — which is exactly what Guava's ValueGraph holds.
+   POS: node coordinates on the printed map, x,y interleaved, node 1 first.
+   EDGES: a, b, mask   where mask = 1 Taxi | 2 Bus | 4 Underground | 8 Ferry
+   ========================================================================== */
+const POS=[
+317,78,781,42,1083,49,1267,37,1995,58,2224,58,2443,73,213,185,402,189,932,176,
+1071,201,1184,177,1397,169,1613,124,1831,104,2039,182,2427,250,110,270,288,288,500,235,
+725,325,1081,361,1252,271,1522,281,1641,311,1815,178,1845,282,1923,243,2221,305,2505,290,
+188,350,441,410,626,377,948,412,1135,457,1212,469,1326,368,1577,376,1693,357,1892,442,
+1977,404,2434,406,67,444,319,496,505,525,659,479,782,444,981,536,1277,542,1400,465,
+1649,488,1775,456,1912,534,2008,502,2227,500,2517,526,152,541,395,570,440,628,539,614,
+706,638,791,609,1003,714,1132,692,1265,667,1345,647,1493,621,1666,586,1826,575,2015,607,
+2198,609,2384,630,149,642,233,740,356,706,509,703,611,790,741,766,831,750,1038,793,
+1224,820,1294,777,1461,745,1578,698,1676,664,1849,728,2029,776,2114,792,2186,731,2308,734,
+2489,740,85,834,95,900,248,869,328,852,708,900,772,881,879,843,987,855,1159,914,
+1332,849,1558,762,1702,740,1850,812,2257,846,2410,869,2526,873,2217,1016,813,1034,939,918,
+1014,1002,1059,974,1232,985,1354,942,1555,882,1852,983,2056,1060,1855,1104,2473,1141,78,1216,
+168,1221,291,1214,609,1207,787,1164,1118,1058,1439,1004,1675,1059,1973,1406,2041,1129,1062,1178,
+1160,1111,1362,1107,1582,1215,1744,1160,2118,1198,2412,1311,497,1310,844,1240,1050,1254,1358,1228,
+1643,1253,1852,1294,2042,1268,111,1437,198,1429,320,1420,410,1399,538,1380,645,1365,765,1317,
+825,1381,910,1321,958,1392,1172,1345,1244,1438,1385,1440,1511,1449,1711,1365,1719,1643,2128,1440,
+2294,1420,2530,1426,308,1488,436,1487,675,1525,925,1470,1121,1508,1192,1559,1381,1537,1492,1552,
+2245,1820,1910,1541,2170,1620,2387,1555,2503,1647,71,1611,176,1588,362,1574,582,1595,719,1624,
+863,1584,931,1604,1061,1547,1307,1647,1450,1747,1609,1713,1843,1658,2074,1662,179,1759,289,1824,
+437,1705,471,1857,818,1718,859,1767,965,1760,1116,1681,1137,1785,1714,1873,2101,1858
+];
+const EDGES=[
+1,8,1,1,9,1,1,46,6,1,58,2,2,10,1,2,20,1,3,4,1,
+3,11,1,3,12,1,3,22,2,3,23,2,4,13,1,5,15,1,5,16,1,
+6,7,1,6,29,1,7,17,1,7,42,2,8,18,1,8,19,1,9,19,1,
+9,20,1,10,11,1,10,21,1,10,34,1,11,22,1,12,23,1,13,14,2,
+13,23,3,13,24,1,13,46,4,13,52,2,13,67,4,13,89,4,14,15,3,
+14,25,1,15,16,1,15,26,1,15,28,1,15,29,2,15,41,2,16,28,1,
+16,29,1,17,29,1,17,30,1,18,31,1,18,43,1,19,32,1,20,33,1,
+21,33,1,22,23,3,22,34,3,22,35,1,22,65,2,23,37,1,23,67,2,
+24,37,1,24,38,1,25,38,1,25,39,1,26,27,1,26,39,1,27,28,1,
+27,40,1,28,41,1,29,41,3,29,42,3,29,55,2,30,42,1,31,43,1,
+31,44,1,32,33,1,32,44,1,32,45,1,33,46,1,34,46,2,34,47,1,
+34,48,1,34,63,2,35,36,1,35,48,1,35,65,1,36,37,1,36,49,1,
+37,50,1,38,50,1,38,51,1,39,51,1,39,52,1,40,41,1,40,52,1,
+40,53,1,41,52,2,41,54,1,41,87,2,42,56,1,42,72,3,43,57,1,
+44,58,1,45,46,1,45,58,1,45,59,1,45,60,1,46,47,1,46,58,2,
+46,61,1,46,74,4,46,78,2,46,79,4,47,62,1,48,62,1,48,63,1,
+49,50,1,49,66,1,51,52,1,51,67,1,51,68,1,52,67,2,52,69,1,
+52,86,2,53,54,1,53,69,1,54,55,1,54,70,1,55,71,1,55,89,2,
+56,91,1,57,58,1,57,73,1,58,59,1,58,74,3,58,75,1,58,77,2,
+59,75,1,59,76,1,60,61,1,60,76,1,61,62,1,61,76,1,61,78,1,
+62,79,1,63,64,1,63,65,2,63,79,3,63,80,1,63,100,2,64,65,1,
+64,81,1,65,66,1,65,67,2,65,82,3,66,67,1,66,82,1,67,68,1,
+67,79,4,67,82,2,67,84,1,67,89,4,67,102,2,67,111,4,68,69,1,
+68,85,1,69,86,1,70,71,1,70,87,1,71,72,1,71,89,1,72,90,1,
+72,91,1,72,105,2,72,107,2,73,74,1,73,92,1,74,75,1,74,92,1,
+74,94,2,75,94,1,76,77,1,77,78,3,77,94,2,77,95,1,77,96,1,
+77,124,2,78,79,3,78,97,1,79,93,4,79,98,1,79,111,4,80,99,1,
+80,100,1,81,82,1,81,100,1,82,100,2,82,101,1,82,140,2,83,101,1,
+83,102,1,84,85,1,85,103,1,86,87,2,86,102,2,86,103,1,86,104,1,
+86,116,2,87,88,1,87,105,2,88,89,1,88,117,1,89,105,3,89,128,4,
+89,140,4,90,91,1,90,105,1,91,105,1,91,107,1,92,93,1,93,94,3,
+94,95,1,95,122,1,96,97,1,96,109,1,97,98,1,97,109,1,98,99,1,
+98,110,1,99,110,1,99,112,1,100,101,1,100,111,2,100,112,1,100,113,1,
+101,114,1,102,103,1,102,115,1,102,127,2,104,116,1,105,106,1,105,107,2,
+105,108,3,106,107,1,107,119,1,107,161,2,108,116,2,108,117,1,108,119,1,
+108,135,2,109,110,1,109,124,1,110,111,1,111,112,1,111,124,3,111,153,4,
+111,163,4,112,125,1,113,114,1,113,125,1,114,115,1,114,126,1,114,131,1,
+114,132,1,115,126,1,115,127,1,116,117,1,116,118,1,116,127,3,116,142,2,
+117,129,1,118,129,1,118,134,1,118,142,1,119,136,1,120,121,1,120,144,1,
+121,122,1,121,145,1,122,123,3,122,144,2,122,146,1,123,124,3,123,137,1,
+123,144,2,123,148,1,123,149,1,123,165,2,124,130,1,124,138,1,124,153,2,
+125,131,1,126,127,1,126,140,1,127,133,3,127,134,1,128,185,4,128,187,2,
+128,188,1,128,199,2,129,135,1,129,142,1,129,143,1,130,131,1,130,139,1,
+132,140,1,133,140,3,133,141,1,133,157,2,134,141,1,134,142,1,128,135,2,
+135,136,1,135,143,1,135,161,3,136,162,1,137,147,1,138,150,1,138,152,1,
+139,140,1,139,153,1,139,154,1,128,140,4,140,153,4,140,154,3,140,156,3,
+141,142,1,141,158,1,128,142,3,142,143,1,142,157,2,142,158,1,128,143,1,
+143,160,1,144,145,1,144,163,2,144,177,1,145,146,1,146,147,1,146,163,1,
+147,164,1,148,149,1,148,164,1,149,150,1,149,165,1,150,151,1,151,152,1,
+151,165,1,151,166,1,152,153,1,153,154,3,153,163,4,153,166,1,153,167,1,
+153,180,2,153,184,2,153,185,4,154,155,1,154,156,2,155,156,1,155,167,1,
+155,168,1,156,157,3,156,169,1,156,184,2,157,158,1,157,170,1,157,185,2,
+158,159,1,159,170,1,159,172,1,159,186,1,159,198,1,128,160,1,160,161,1,
+160,173,1,128,161,2,161,174,1,161,199,2,162,175,1,163,176,2,163,177,1,
+163,191,2,164,178,1,164,179,1,165,179,1,165,180,3,165,191,2,166,181,1,
+166,183,1,167,168,1,167,183,1,168,184,1,169,184,1,170,185,1,171,173,1,
+171,175,1,171,199,1,128,172,1,172,187,1,173,174,1,173,188,1,174,175,1,
+176,177,1,176,189,1,176,190,2,178,189,1,178,191,1,179,191,1,180,181,1,
+180,184,2,180,190,2,180,193,1,181,182,1,181,193,1,182,183,1,182,195,1,
+183,196,1,184,185,3,184,196,1,184,197,1,185,186,1,185,187,2,186,198,1,
+187,188,1,187,198,1,188,199,1,189,190,1,190,191,3,190,192,1,191,192,1,
+192,194,1,193,194,1,194,195,1,195,197,1,196,197,1,198,199,1,157,194,8,
+115,157,8,108,115,8
+];
+
+/* Java excerpts below are read verbatim out of the two repos at build time. */
+const SRC={"cwai_dijkstra": "@Nonnull\nint[] dijkstra(ValueGraph<Integer, Integer> graph, int source,int size) {\n  int l = 0;\n  int[] dist = new int[size];\n  while (l < dist.length) {\n    if (l == source) dist[l] = 0;\n    else dist[l] = Integer.MAX_VALUE;\n    l++;\n  }\n\n  //If a node is not directly accessible (i.e an adjacent node) then its distance is set to maxVal\n  //This distance is only updated in the code  below (dist[v] = temp)\n\n  //This will continue to iterate until there are no more nodes to visit\n  Set<Integer> W = new HashSet<>();\n  //W is visited nodes\n  int Q = source;\n  while (Q != -1) {\n    //u is the current node (the closest node to the one we were just at in a previous loop)\n    W.add(Q);\n    for (int v : graph.adjacentNodes(Q)) {\n      Optional<Integer> edgeVal = graph.edgeValue(Q, v);\n      if (edgeVal.isPresent()) {\n        int temp = edgeVal.get() + dist[Q];\n        if (temp < dist[v]) {\n          dist[v] = temp;\n        }\n      }\n    }\n\n    int min = Integer.MAX_VALUE;\n\n    int nextNode = -1;\n    //This for loop determines the closest node to the current node and puts that through\n    //the next iteration of the loop\n    for (int i = 0; i < dist.length; i++) {\n      if (!W.contains(i) && dist[i] < min) {\n        min = dist[i];\n        nextNode = i;\n      }\n    }\n    //if the if condition fails for all of i, then Q will be set\n    // to the terminating condition (-1)\n    Q = nextNode;\n  }\n  return dist;\n  //returns the distances from a source to each node. indexed by the node's value","sya_dijkstra": "@Nonnull public Integer minFunction (List<Integer>dist){\n  int min = dist.getFirst();\n  for (Integer m : dist){\n    if (m < min) min = m;\n  }\n  return min;\n}\nList<Integer> dijkstra (ValueGraph<Integer,Integer> graph,int source) {\n  List<Integer> Q = new ArrayList<>();\n  for (int v : graph.nodes()){\n    Q.add(v);\n  }\n\n  List<Integer> dist = new ArrayList<>(Q.size());\n  List<Integer> prev = new ArrayList<>(Q.size());\n  for (int v : Q) {\n    if (v == source) dist.add(v-1, 0);\n    else dist.add(v-1, Integer.MAX_VALUE);\n    prev.add(v-1, null);\n  }\n  //If a node is not directly accessible (i.e an adjacent node) then its distance is set to maxVal\n  //This distance is only updated in the code snippet below\n\n  //This will continue to iterate until there are no more nodes to visit\n\n  List <Integer> tempList;\n  while (!Q.isEmpty()){\n    //u is the current node (the closest node to the one we were just at in a previous loop)\n      tempList = new ArrayList<>();\n      for (int n : Q){\n        tempList.add(dist.get(n-1));\n      }\n      Integer u = minFunction(tempList);\n\n      int node = dist.indexOf(u);\n\n      //remove the current node we are at\n      if (Q.indexOf(node) == -1){\n        Q.removeLast();\n      }\n      else if (Q.indexOf(node) == 0){\n        Q.removeFirst();\n      }\n      else {Q.remove(Q.indexOf(node));}\n\n      for(int v : graph.adjacentNodes(node+1)){\n        if (Q.contains(v)){\n          Optional<Integer> edgeVal = graph.edgeValue(node+1,v);\n          if (edgeVal.isPresent()){\n            int temp = edgeVal.get() + dist.get(node);\n            if (temp < dist.get(v-1)){\n              dist.set(v-1,temp);\n              prev.set(v-1,node);\n          }}\n        }\n      }\n  }\n  System.out.println(dist);\n  return dist;\n  //returns the distances from a source to each node. indexed by the node's value","cwai_score": "public Integer scoreGame (int xLocation, ValueGraph valGraph,\n              List<Piece.Detective> detectives, Board board, boolean x2, Iterable<ScotlandYard.Ticket> tickets, Move move){\n  ImmutableValueGraph<Integer, Integer> valBoard = ImmutableValueGraph.copyOf(valGraph);\n  int[] initial = dijkstra(valBoard,xLocation,200);\n  int score = 0;\n  for (Piece.Detective d: detectives){\n    if (board.getDetectiveLocation(d).isPresent()){\n      int dist = board.getDetectiveLocation(d).get();\n      score += initial[dist];\n    }\n    else score += 0;\n\n  }\n  for(ScotlandYard.Ticket t: tickets){\n    if (t == ScotlandYard.Ticket.SECRET && !x2) score -=50;\n  }\n  if(x2){\n    if(xLocation == move.source()) score -= 500;\n    int turn = board.getMrXTravelLog().size();\n    if (turn == 2 || turn == 7 || turn == 12 || turn == 17 || turn ==  20){\n      score = score + 20;\n      int numsec = 0;\n      ScotlandYard.Ticket[] j = new ScotlandYard.Ticket[3];\n      int i = 0;\n      for(ScotlandYard.Ticket t: tickets){\n        if (t == ScotlandYard.Ticket.SECRET){\n          numsec ++;\n        }\n        j[i] = t;\n        i++;\n      }\n      if (numsec == 1){\n         if(j[0] == ScotlandYard.Ticket.SECRET) score -=10;\n         else if(j[1] ==ScotlandYard.Ticket.SECRET)  score +=50;\n\n      }\n      else if(numsec == 2) score -= 25;\n    }\n    else score = score - 10;","cwai_pick": "//The 0th index is always max integer because it made setting up the dijkstra algorthim easier\nif (scores.size() > 1) scores.remove(0);\nint k = Collections.max(scores);\nint j = scores.indexOf(k) + 1;\nreturnThis = moves.get(j);\nreturn returnThis;","model_single": "private static Set<Move.SingleMove> makeSingleMoves (GameSetup setup, List < Player > detectives, Player\n    player,int source){\n  HashSet<Move.SingleMove> someMoves = new HashSet<>();\n  //iterates on all the nodes next to the current player\n  for (int destination : setup.graph.adjacentNodes(source)) {\n    boolean inLocation = false;\n    for (Player det : detectives) {\n      if (destination == det.location()) {\n        inLocation = true;\n        //for the nodes around the player if there is already a detective at the destination - do nothing\n      }\n    }\n    if (!inLocation) {\n      //otherwise, iterate over the types of possible transport to that location\n      for (ScotlandYard.Transport t : setup.graph.edgeValueOrDefault(source, destination, ImmutableSet.of())) {\n        Ticket needThis = t.requiredTicket();\n        if (player.has(needThis)) {\n          //if the player has the required transport add that move to the set of moves.\n          Move.SingleMove singMove = new Move.SingleMove(player.piece(), source, needThis, destination);\n          someMoves.add(singMove);\n\n        }\n        if (player.isMrX()) {\n          if (player.has(SECRET)) {\n            someMoves.add(new Move.SingleMove(player.piece(), source, SECRET, destination));\n          }\n        }\n      }\n    }"};
+
+/* ==========================================================================
+   1.  ScotlandYard.java — the constants the whole coursework hangs off
+   ========================================================================== */
+const REVEAL_MOVES = [3, 8, 13, 18, 24];
+// STANDARD24MOVES = IntStream.rangeClosed(1,24).mapToObj(REVEAL_MOVES::contains)
+const STANDARD24MOVES = Array.from({length: 24}, (_, i) => REVEAL_MOVES.includes(i + 1));
+const DETECTIVE_LOCATIONS = [26,29,50,53,91,94,103,112,117,123,138,141,155,174];
+const MRX_LOCATIONS = [35,45,51,71,78,104,106,127,132,166,170,172];
+const MRX_TICKETS = {TAXI:4, BUS:3, UNDERGROUND:3, DOUBLE:2, SECRET:5};
+const DET_TICKETS = {TAXI:11, BUS:8, UNDERGROUND:4, SECRET:0, DOUBLE:0};
+// Transport.requiredTicket() — a ferry is crossed on a SECRET ticket.
+// w is not from cw-model: it is the edge weight cw-ai's pickMove builds its ValueGraph with.
+const TRANSPORTS = [
+  {bit:1, name:'Taxi',        ticket:'TAXI',        cls:'e-tx', w:1},
+  {bit:2, name:'Bus',         ticket:'BUS',         cls:'e-bs', w:1},
+  {bit:4, name:'Underground', ticket:'UNDERGROUND', cls:'e-ug', w:2},
+  {bit:8, name:'Ferry',       ticket:'SECRET',      cls:'e-fy', w:3},
+];
+// Piece.Detective's declaration order — the order the game rotates through.
+const DETECTIVE_ORDER = ['RED','GREEN','BLUE','WHITE','YELLOW'];
+// The order MyAi.pickMove hardcodes when it builds its own detective list. Different,
+// but scoreGame only ever sums over it, so it cannot change a score.
+const AI_DETECTIVE_ORDER = ['BLUE','RED','GREEN','YELLOW','WHITE'];
+const COLOUR = {MRX:'#e8e3d9', RED:'#e05a4f', GREEN:'#57b26a', BLUE:'#4f8fe0',
+                WHITE:'#e6e9ee', YELLOW:'#e3c34a'};
+const LETTER = {MRX:'X', RED:'R', GREEN:'G', BLUE:'B', WHITE:'W', YELLOW:'Y'};
+const TICKET_SHORT = {TAXI:'taxi', BUS:'bus', UNDERGROUND:'tube', SECRET:'secret', DOUBLE:'x2'};
+
+/* ==========================================================================
+   2.  The graph, as Guava would hold it
+   ========================================================================== */
+const N = 199;
+const adj = Array.from({length: N + 1}, () => []);   // adj[node] = [{to, mask}]
+const maskOf = new Map();                            // a<b -> transport bitmask
+for (let i = 0; i < EDGES.length; i += 3) {
+  const a = EDGES[i], b = EDGES[i + 1], m = EDGES[i + 2];
+  adj[a].push({to: b, mask: m});
+  adj[b].push({to: a, mask: m});
+  maskOf.set(a * 256 + b, m);
+}
+const xy = n => [POS[(n - 1) * 2], POS[(n - 1) * 2 + 1]];
+const transportsIn = mask => TRANSPORTS.filter(t => mask & t.bit);
+
+/* ==========================================================================
+   3.  java.util.Random + Collections.shuffle
+   Both are specified algorithms, so the same seed deals the same board here as
+   it does in the JavaFX app the coursework was marked in.
+   ========================================================================== */
+const M48 = 0xFFFFFFFFFFFFn, MUL = 0x5DEECE66Dn;
+class JavaRandom {
+  constructor(seed) { this.s = (BigInt(seed | 0) ^ MUL) & M48; }
+  next(bits) {                                    // bits <= 31, so never negative
+    this.s = (this.s * MUL + 0xBn) & M48;
+    return Number(this.s >> BigInt(48 - bits));
+  }
+  nextInt(bound) {
+    if ((bound & -bound) === bound) return Number((BigInt(bound) * BigInt(this.next(31))) >> 31n);
+    let bits, val;
+    do { bits = this.next(31); val = bits % bound; } while (bits - val + (bound - 1) < 0);
+    return val;
+  }
+}
+function generateDetectiveLocations(seed, n) {
+  const idx = DETECTIVE_LOCATIONS.map((_, i) => i);
+  const rnd = new JavaRandom(seed);
+  for (let i = idx.length; i > 1; i--) {           // Collections.shuffle
+    const j = rnd.nextInt(i), t = idx[i - 1];
+    idx[i - 1] = idx[j]; idx[j] = t;
+  }
+  return idx.slice(0, n).map(i => DETECTIVE_LOCATIONS[i]);
+}
+const generateMrXLocation = seed =>
+  MRX_LOCATIONS[new JavaRandom(seed).nextInt(MRX_LOCATIONS.length)];
+
+/* ==========================================================================
+   4.  cw-model — MyGameStateFactory.java, transcribed
+   ========================================================================== */
+const mkPlayer = (piece, isMrX, location, tickets) => ({piece, isMrX, location, tickets: {...tickets}});
+const has        = (p, t)    => (p.tickets[t] | 0) > 0;
+const hasAtLeast = (p, t, n) => (p.tickets[t] | 0) >= n;
+const useT  = (p, t)   => ({...p, tickets: {...p.tickets, [t]: (p.tickets[t] | 0) - 1}});
+const giveT = (p, t)   => ({...p, tickets: {...p.tickets, [t]: (p.tickets[t] | 0) + 1}});
+const atNode = (p, loc) => ({...p, location: loc});
+
+const single = (piece, source, ticket, destination) =>
+  ({kind:'s', piece, source, ticket, destination,
+    key: `s|${piece}|${source}|${ticket}|${destination}`});
+const dbl = (piece, source, ticket1, destination1, ticket2, destination2) =>
+  ({kind:'d', piece, source, ticket1, destination1, ticket2, destination2,
+    key: `d|${piece}|${source}|${ticket1}|${destination1}|${ticket2}|${destination2}`});
+const moveDest    = m => m.kind === 's' ? m.destination : m.destination2;
+// Move.tickets(): SingleMove gives [ticket]; DoubleMove gives [ticket1, ticket2, DOUBLE].
+const moveTickets = m => m.kind === 's' ? [m.ticket] : [m.ticket1, m.ticket2, 'DOUBLE'];
+
+// A stand-in for HashSet<Move>. Java's iteration order depends on Move.hashCode and
+// the JDK's table layout and is not reproduced; this keeps insertion order instead.
+// The one place it is observable is pickMove — see §5.
+const addAll = (into, from) => { for (const m of from.values()) into.set(m.key, m); return into; };
+
+function makeSingleMoves(setup, detectives, player, source) {
+  const someMoves = new Map();
+  for (const {to: destination, mask} of adj[source]) {
+    let inLocation = false;
+    for (const det of detectives) if (destination === det.location) inLocation = true;
+    if (!inLocation) {
+      for (const t of transportsIn(mask)) {
+        const needThis = t.ticket;
+        if (has(player, needThis)) {
+          const m = single(player.piece, source, needThis, destination);
+          someMoves.set(m.key, m);
+        }
+        if (player.isMrX && has(player, 'SECRET')) {
+          const m = single(player.piece, source, 'SECRET', destination);
+          someMoves.set(m.key, m);
+        }
+      }
+    }
+  }
+  return someMoves;
+}
+
+function makeDoubleMoves(setup, detectives, player, source) {
+  const doubleMoves = new Map();
+  const singies = makeSingleMoves(setup, detectives, player, source);
+  if (singies.size === 0) { /* do nothing */ }
+  else if (has(player, 'DOUBLE') && setup.moves.length >= 2) {
+    for (const m of singies.values()) {
+      for (const {to: destination, mask} of adj[m.destination]) {
+        let inLocation = false;
+        for (const det of detectives) if (destination === det.location) inLocation = true;
+        if (!inLocation) {
+          for (const t of transportsIn(mask)) {
+            const needThis = t.ticket;
+            let hasEnuff = true;
+            if (m.ticket === needThis && !hasAtLeast(player, needThis, 2)) hasEnuff = false;
+            if (hasEnuff && has(player, needThis)) {
+              const d1 = dbl(player.piece, source, m.ticket, m.destination, needThis, destination);
+              doubleMoves.set(d1.key, d1);
+              if (hasAtLeast(player, 'SECRET', 2)) {
+                const d2 = dbl(player.piece, source, m.ticket, m.destination, 'SECRET', destination);
+                doubleMoves.set(d2.key, d2);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return doubleMoves;
+}
+
+/**
+ * The MyGameState constructor. Everything below happens there in the Java too:
+ * the winner and the legal-move set are decided at construction, not in the getters.
+ */
+function MyGameState(setup, remaining, log, mrX, detectives) {
+  // ---- winning conditions ----
+  const taWinna = detectives.map(d => d.piece);
+  let detWin = false, mrW = false;
+  for (const detective of detectives) {
+    if (detective.location === mrX.location || Object.keys(mrX.tickets).length === 0) detWin = true;
+  }
+  const emptyTicks = detectives.filter(d => Object.values(d.tickets).filter(v => v === 0).length === 5);
+  if (detectives.every(d => emptyTicks.includes(d))) mrW = true;
+
+  // Java: log.size() == setup.moves.size() && remaining.isEmpty() || remaining.contains(mrX)
+  // && binds tighter than ||, and the trailing term asks a Set<Piece> whether it holds a
+  // Player, which it never can. So only the first clause is live. Transcribed as written.
+  if ((log.length === setup.moves.length && remaining.length === 0) || false) mrW = true;
+
+  if (remaining.includes(mrX.piece)
+      && makeSingleMoves(setup, detectives, mrX, mrX.location).size === 0
+      && makeDoubleMoves(setup, detectives, mrX, mrX.location).size === 0) detWin = true;
+
+  let winner;
+  if (detWin) winner = taWinna.slice();
+  else if (mrW) winner = ['MRX'];
+  else winner = [];
+
+  let rem = winner.length > 0 ? [] : remaining.slice();
+
+  // ---- the legal moves ----
+  let moves;
+  if (rem.length === 0) moves = [];
+  else {
+    const xMoves = new Map(), dMoves = new Map();
+    for (const p of detectives) {
+      if (remaining.includes(p.piece) && Object.keys(p.tickets).length > 0)
+        addAll(dMoves, makeSingleMoves(setup, detectives, p, p.location));
+    }
+    addAll(xMoves, makeSingleMoves(setup, detectives, mrX, mrX.location));
+    addAll(xMoves, makeDoubleMoves(setup, detectives, mrX, mrX.location));
+    moves = remaining.includes(mrX.piece) ? [...xMoves.values()] : [...dMoves.values()];
+  }
+  // no detective can move -> hand the turn back to Mr X
+  if (moves.length === 0 && rem.length > 0 && !rem.includes(mrX.piece)) {
+    rem = [mrX.piece];
+    const xMoves = new Map();
+    addAll(xMoves, makeSingleMoves(setup, detectives, mrX, mrX.location));
+    addAll(xMoves, makeDoubleMoves(setup, detectives, mrX, mrX.location));
+    moves = [...xMoves.values()];
+  }
+  // Mr X is cornered
+  if (moves.length === 0 && rem.includes(mrX.piece) && winner.length === 0) winner = taWinna.slice();
+
+  return {setup, remaining: rem, log: log.slice(), mrX, detectives: detectives.slice(), moves, winner};
+}
+
+/**
+ * setup.moves.get(i) — the reveal schedule lookup, in both visitors.
+ *
+ * Past the end of the 24-entry list this throws, and the model can genuinely get
+ * there. When no detective can move, the constructor above hands the turn straight
+ * back to Mr X without looking at the log, so once every detective is stranded he
+ * can be asked for a 25th move. Reproduced rather than papered over: the demo stops
+ * on it and says so.
+ */
+function logEntry(setup, log, idx, ticket, location) {
+  if (idx >= setup.moves.length) {
+    const e = new Error(`Index ${idx} out of bounds for length ${setup.moves.length}`);
+    e.java = `setup.moves.get(${idx})`;
+    throw e;
+  }
+  return setup.moves[idx] ? {ticket, location} : {ticket, location: null};
+}
+
+/**
+ * advance(move). The Java mutates the state it is called on (mrX, log, remaining and
+ * detectives are fields of the enclosing MyGameState, and the visitor assigns straight
+ * to them) before handing the fields to a new MyGameState. This copies instead, so the
+ * demo can step backwards — the state it returns is the same either way.
+ */
+function advance(st, move) {
+  if (!st.moves.some(m => m.key === move.key)) throw new Error('Illegal move: ' + move.key);
+  const movedPiece = move.piece;
+  let {mrX, detectives, log, remaining, setup} = st;
+
+  if (move.kind === 's') {
+    if (movedPiece === 'MRX') {
+      mrX = useT(atNode(mrX, move.destination), move.ticket);
+      const entry = logEntry(setup, log, log.length, move.ticket, mrX.location);
+      log = log.concat([entry]);
+      remaining = detectives.map(p => p.piece);
+    } else {
+      detectives = detectives.map(d =>
+        movedPiece === d.piece ? atNode(useT(d, move.ticket), move.destination) : d);
+      mrX = giveT(mrX, move.ticket);
+      if (remaining.length === 1) {
+        remaining = ['MRX'];
+        if (log.length === setup.moves.length) remaining = [];
+      }
+      remaining = remaining.filter(p => p !== movedPiece);
+    }
+  } else {
+    if (movedPiece === 'MRX') {
+      const needToMove = detectives.map(p => p.piece);
+      const e1 = logEntry(setup, log, log.length,     move.ticket1, move.destination1);
+      const e2 = logEntry(setup, log, log.length + 1, move.ticket2, move.destination2);
+      log = log.concat([e1, e2]);
+      mrX = useT(useT(useT(atNode(mrX, move.destination2), move.ticket1), move.ticket2), 'DOUBLE');
+      remaining = needToMove;
+    }
+  }
+  return MyGameState(setup, remaining, log, mrX, detectives);
+}
+
+/* ==========================================================================
+   5.  cw-ai — MyAi.java, transcribed
+   ========================================================================== */
+const INT_MAX = 2147483647;
+
+// pickMove builds its own ValueGraph<Integer,Integer>, summing a weight over every
+// transport on a link. A pair carrying both a taxi and a bus therefore costs 2, not 1 —
+// the AI's map is not quite the map you can see. Kept as written.
+const VALW = (() => {
+  const w = new Map();
+  for (let i = 0; i < EDGES.length; i += 3) {
+    const a = EDGES[i], b = EDGES[i + 1], m = EDGES[i + 2];
+    let distance = 0;
+    for (const t of transportsIn(m)) distance += t.w;
+    w.set(a * 256 + b, distance);
+  }
+  return w;
+})();
+const edgeValue = (a, b) => VALW.get(a < b ? a * 256 + b : b * 256 + a);
+
+let dijkstraCalls = 0;
+function dijkstra(source, size) {
+  dijkstraCalls++;
+  const dist = new Array(size);
+  for (let l = 0; l < size; l++) dist[l] = (l === source) ? 0 : INT_MAX;
+  const W = new Set();               // visited
+  let Q = source;
+  while (Q !== -1) {
+    W.add(Q);
+    for (const {to: v} of (adj[Q] || [])) {
+      const ev = edgeValue(Q, v);
+      if (ev !== undefined) {
+        const temp = ev + dist[Q];
+        if (temp < dist[v]) dist[v] = temp;
+      }
+    }
+    let min = INT_MAX, nextNode = -1;
+    for (let i = 0; i < dist.length; i++) {
+      if (!W.has(i) && dist[i] < min) { min = dist[i]; nextNode = i; }
+    }
+    Q = nextNode;                    // -1 terminates
+  }
+  return dist;
+}
+// The Java re-runs the O(V²) scan for every candidate. Hundreds of candidates share a
+// handful of destinations, so this memoises on the source; the numbers are identical.
+let memo = new Map(), memoHits = 0;
+function dijkstraMemo(source) {
+  if (memo.has(source)) { memoHits++; return memo.get(source); }
+  const d = dijkstra(source, 200);
+  memo.set(source, d);
+  return d;
+}
+
+function scoreGame(xLocation, detLocs, x2, tickets, move, logSize, out) {
+  const initial = dijkstraMemo(xLocation);
+  let score = 0;
+  const per = [];
+  for (const d of AI_DETECTIVE_ORDER) {
+    const loc = detLocs.get(d);
+    if (loc !== undefined) { score += initial[loc]; per.push({d, loc, v: initial[loc]}); }
+    else score += 0;
+  }
+  const sum = score;
+  const pens = [];
+  for (const t of tickets) if (t === 'SECRET' && !x2) { score -= 50; pens.push(['secret on a single move', -50]); }
+  if (x2) {
+    if (xLocation === move.source) { score -= 500; pens.push(['ends where it started', -500]); }
+    const turn = logSize;
+    if (turn === 2 || turn === 7 || turn === 12 || turn === 17 || turn === 20) {
+      score += 20; pens.push(['turn ' + turn, 20]);
+      let numsec = 0; const j = [];
+      for (const t of tickets) { if (t === 'SECRET') numsec++; j.push(t); }
+      if (numsec === 1) {
+        if (j[0] === 'SECRET') { score -= 10; pens.push(['secret leg first', -10]); }
+        else if (j[1] === 'SECRET') { score += 50; pens.push(['secret leg second', 50]); }
+      } else if (numsec === 2) { score -= 25; pens.push(['both legs secret', -25]); }
+    } else { score -= 10; pens.push(['double move', -10]); }
+  }
+  if (out) { out.per = per; out.sum = sum; out.pens = pens; }
+  return score;
+}
+
+function pickMove(st) {
+  dijkstraCalls = 0; memoHits = 0; memo = new Map();
+  const t0 = performance.now();
+  const moves = st.moves;
+  const detLocs = new Map();
+  for (const d of st.detectives) detLocs.set(d.piece, d.location);
+
+  const rows = [], scores = [];
+  for (const m of moves) {
+    const out = {};
+    const s = m.kind === 's'
+      ? scoreGame(m.destination,  detLocs, false, moveTickets(m), m, st.log.length, out)
+      : scoreGame(m.destination2, detLocs, true,  moveTickets(m), m, st.log.length, out);
+    scores.push(s);
+    rows.push({move: m, score: s, per: out.per, sum: out.sum, pens: out.pens, i: rows.length});
+  }
+
+  //   if (scores.size() > 1) scores.remove(0);
+  //   int k = Collections.max(scores);
+  //   int j = scores.indexOf(k) + 1;
+  //   returnThis = moves.get(j);
+  // The first score is dropped and the index shifted back, so the first move in
+  // iteration order is never a candidate. With exactly one legal move nothing is
+  // dropped, j becomes 1, and moves.get(1) is out of bounds.
+  let dropped = null, trimmed = scores;
+  if (scores.length > 1) { trimmed = scores.slice(1); dropped = 0; }
+  let k = -Infinity;
+  for (const s of trimmed) if (s > k) k = s;
+  let j = trimmed.indexOf(k) + 1;
+  let threw = false;
+  if (j >= moves.length) { threw = true; j = moves.length - 1; }   // the Java throws here
+
+  return {move: moves[j], rows, chosen: j, dropped, best: k, threw,
+          ms: performance.now() - t0, calls: dijkstraCalls, hits: memoHits};
+}
+
+/* ==========================================================================
+   6.  The detectives' driver — NOT coursework code
+   MyAi only ever played Mr X. This is a plain greedy chaser written for the demo:
+   walk toward Mr X's last revealed location by hop count, and before the first
+   reveal spread out onto the best-connected nodes. Deterministic either way.
+   ========================================================================== */
+function bfsFrom(src) {
+  const d = new Array(N + 1).fill(-1);
+  d[src] = 0;
+  const q = [src];
+  for (let i = 0; i < q.length; i++) {
+    const u = q[i];
+    for (const {to} of adj[u]) if (d[to] < 0) { d[to] = d[u] + 1; q.push(to); }
+  }
+  return d;
+}
+const TICKET_PREF = {TAXI: 0, BUS: 1, UNDERGROUND: 2, SECRET: 3};
+function lastRevealed(st) {
+  for (let i = st.log.length - 1; i >= 0; i--) if (st.log[i].location != null) return st.log[i].location;
+  return null;
+}
+function greedyDetectiveMove(st, only) {
+  const pool = only ? st.moves.filter(m => m.piece === only) : st.moves;
+  if (!pool.length) return null;
+  const target = lastRevealed(st);
+  const d = target == null ? null : bfsFrom(target);
+  const stock = {};
+  for (const p of st.detectives) stock[p.piece] = p.tickets;
+  let best = null, bk = null;
+  for (const m of pool) {
+    // closest to the last reveal wins; before the first reveal, spread onto the
+    // best-connected nodes. Ties go to whichever ticket that detective holds most of,
+    // so it does not spend all its taxis and strand itself on a taxi-only node.
+    const k = [d ? d[m.destination] : -adj[m.destination].length,
+               -(stock[m.piece][m.ticket] | 0),
+               m.destination];
+    if (!bk || k[0] < bk[0]
+            || (k[0] === bk[0] && k[1] < bk[1])
+            || (k[0] === bk[0] && k[1] === bk[1] && k[2] < bk[2])) { best = m; bk = k; }
+  }
+  return best;
+}
+
+/* ==========================================================================
+   7.  Game shell
+   ========================================================================== */
+const SETUP = {moves: STANDARD24MOVES};
+let hist = [], cur = 0, aiResult = null, autoTimer = null, crash = null;
+let xrayOn = true, heatOn = false, hoverNode = null, curSeed = 1, selDet = null;
+
+function newGame(s) {
+  curSeed = s;
+  const dets = generateDetectiveLocations(s, 5).map((loc, i) =>
+    mkPlayer(DETECTIVE_ORDER[i], false, loc, DET_TICKETS));
+  const mrX = mkPlayer('MRX', true, generateMrXLocation(s), MRX_TICKETS);
+  hist = [MyGameState(SETUP, ['MRX'], [], mrX, dets)];
+  cur = 0; aiResult = null; crash = null; selDet = null;
+  stopAuto();
+  render();
+}
+const state = () => hist[cur];
+const isOver = st => st.winner.length > 0;
+// remaining is a SET, not a queue: within a round the player may move any detective
+// that has not gone yet, and getAvailableMoves() returns every one of their moves at once.
+const mrXTurn = st => st.remaining.includes('MRX');
+function syncSel() {
+  const st = state();
+  if (mrXTurn(st) || isOver(st)) { selDet = null; return; }
+  if (!selDet || !st.remaining.includes(selDet)) selDet = st.remaining[0] || null;
+}
+const selMoves = st => mrXTurn(st) ? st.moves : st.moves.filter(m => m.piece === selDet);
+
+function tryCommit(move) {
+  let next;
+  try { next = advance(state(), move); }
+  catch (e) {
+    if (!e.java) throw e;
+    crash = e; stopAuto(); render(); return false;
+  }
+  hist = hist.slice(0, cur + 1);
+  hist.push(next);
+  cur++;
+  return true;
+}
+
+function step() {
+  const st = state();
+  if (isOver(st) || crash) { stopAuto(); return; }
+  if (mrXTurn(st)) {
+    aiResult = pickMove(st);
+    if (!tryCommit(aiResult.move)) return;
+  } else {
+    const m = greedyDetectiveMove(st, selDet) || greedyDetectiveMove(st);
+    if (!m) { stopAuto(); return; }
+    if (!tryCommit(m)) return;
+  }
+  render();
+  if (isOver(state())) stopAuto();
+}
+function startAuto() { if (autoTimer) return; autoTimer = setInterval(step, 750); render(); }
+function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+
+/* ==========================================================================
+   8.  Board rendering
+   ========================================================================== */
+const board = document.getElementById('board');
+board.setAttribute('viewBox', '7 -23 2583 1956');
+const gEdges  = mk('g'), gNodes = mk('g'), gHeat = mk('g'), gPieces = mk('g');
+board.append(gEdges, gNodes, gHeat, gPieces);
+function mk(t) { return document.createElementNS('http://www.w3.org/2000/svg', t); }
+
+(function drawEdges() {
+  // one pass per transport, so the 20 underground links and 3 ferries are not buried
+  // under 345 taxi links
+  let s = '';
+  for (const t of TRANSPORTS) {
+    for (let i = 0; i < EDGES.length; i += 3) {
+      const a = EDGES[i], b = EDGES[i + 1], m = EDGES[i + 2];
+      if (!(m & t.bit)) continue;
+      const ts = transportsIn(m), k = ts.indexOf(t), o = k - (ts.length - 1) / 2;
+      const [x1, y1] = xy(a), [x2, y2] = xy(b);
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+      const nx = -dy / L * 8 * o, ny = dx / L * 8 * o;
+      s += `<line class="edge ${t.cls}" x1="${(x1+nx).toFixed(1)}" y1="${(y1+ny).toFixed(1)}" `
+         + `x2="${(x2+nx).toFixed(1)}" y2="${(y2+ny).toFixed(1)}" stroke-width="${t.bit===8?5:3.5}"/>`;
+    }
+  }
+  gEdges.innerHTML = s;
+})();
+
+const nodeEls = [];
+(function drawNodes() {
+  let s = '';
+  for (let n = 1; n <= N; n++) {
+    const [x, y] = xy(n);
+    s += `<g class="node" data-n="${n}">`
+       + `<circle class="nd" cx="${x}" cy="${y}" r="22"/>`
+       + `<text class="nlab" x="${x}" y="${y}">${n}</text>`
+       + `<circle class="hit" cx="${x}" cy="${y}" r="32"/></g>`;
+  }
+  gNodes.innerHTML = s;
+  for (const g of gNodes.children) nodeEls[+g.dataset.n] = g;
+})();
+
+function heatColour(v, max) {
+  if (v >= INT_MAX) return '#14171d';
+  const p = max ? Math.min(1, v / max) : 0;
+  return `hsl(${45 + p * 180} ${62 - p * 30}% ${52 - p * 34}%)`;
+}
+const heatInk = (v, max) => (v >= INT_MAX ? '#7b8595'
+  : (52 - (max ? Math.min(1, v / max) : 0) * 34) > 37 ? '#0b0d11' : '#cfd9e6');
+
+function renderBoard() {
+  const st = state();
+  // While the Moriarty tab is up, the board belongs to the AI's last decision — every
+  // move it weighed, shaded by score, with the one it took ringed. Mr X is standing on
+  // that node now, so the two read together.
+  const aiShown = !!aiResult && aiTabOn();
+  const humanTurn = !aiShown && !mrXTurn(st) && !isOver(st) && !crash && !autoTimer && selDet;
+
+  // where the selected detective may go
+  const cand = new Map();
+  if (humanTurn) for (const m of selMoves(st)) if (!cand.has(m.destination)) cand.set(m.destination, m);
+
+  const aiDest = new Map();
+  if (aiShown) for (const r of aiResult.rows) {
+    const d = moveDest(r.move);
+    if (!aiDest.has(d) || r.score > aiDest.get(d)) aiDest.set(d, r.score);
+  }
+  let lo = Infinity, hi = -Infinity;
+  for (const v of aiDest.values()) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const aiPickDest = aiShown ? moveDest(aiResult.move) : null;
+
+  const heat = heatOn ? dijkstraMemo(st.mrX.location) : null;
+  let heatMax = 0;
+  if (heat) for (let n = 1; n <= N; n++) if (heat[n] < INT_MAX && heat[n] > heatMax) heatMax = heat[n];
+
+  for (let n = 1; n <= N; n++) {
+    const g = nodeEls[n], nd = g.firstChild, lab = nd.nextSibling;
+    g.className.baseVal = 'node'
+      + (cand.has(n) ? ' cand' : '')
+      + (aiShown && aiDest.has(n) ? ' aicand' : '')
+      + (n === aiPickDest ? ' aipick' : '')
+      + (n === hoverNode ? ' hl' : '')
+      + ((aiShown && aiDest.size && !aiDest.has(n)) ? ' dim' : '');
+    if (heat) {
+      nd.style.fill = heatColour(heat[n], heatMax);
+      nd.style.stroke = '';
+      lab.textContent = heat[n] >= INT_MAX ? '∞' : heat[n];
+      lab.style.fill = heatInk(heat[n], heatMax);
+    } else {
+      nd.style.fill = '';
+      lab.textContent = n;
+      lab.style.fill = '';
+      if (aiShown && aiDest.has(n) && n !== aiPickDest) {
+        const p = hi > lo ? (aiDest.get(n) - lo) / (hi - lo) : 1;
+        nd.style.stroke = `hsl(${20 + p * 130} 55% ${28 + p * 26}%)`;
+      } else nd.style.stroke = '';
+    }
+  }
+
+  // pieces
+  let s = '';
+  const seen = lastRevealed(st);
+  if (seen != null && (!xrayOn || seen !== st.mrX.location)) {
+    const [x, y] = xy(seen);
+    s += `<g class="piece ghost"><circle class="pd" cx="${x}" cy="${y}" r="27" stroke="${COLOUR.MRX}"/></g>`;
+  }
+  if (xrayOn || isOver(st)) {
+    const [x, y] = xy(st.mrX.location);
+    s += `<g class="piece"><circle class="pd" cx="${x}" cy="${y}" r="25" fill="${COLOUR.MRX}"/>`
+       + `<text class="pl" x="${x}" y="${y}">X</text></g>`;
+  }
+  for (const d of st.detectives) {
+    const [x, y] = xy(d.location);
+    const sel = d.piece === selDet && !isOver(st);
+    const waiting = st.remaining.includes(d.piece) && !isOver(st);
+    s += `<g class="piece"><circle class="pd" cx="${x}" cy="${y}" r="${sel ? 25 : 22}" `
+       + `fill="${COLOUR[d.piece]}" ${sel ? 'stroke="#fff" stroke-width="3"'
+          : (waiting ? 'stroke="#8b97a8" stroke-width="2"' : '')}/>`
+       + `<text class="pl" x="${x}" y="${y}">${LETTER[d.piece]}</text></g>`;
+  }
+  gPieces.innerHTML = s;
+}
+
+gNodes.addEventListener('click', e => {
+  const g = e.target.closest('.node');
+  if (!g) return;
+  const n = +g.dataset.n, st = state();
+  if (isOver(st) || crash) return;
+  // a detective standing here and still to move -> pick it up instead
+  const d = st.detectives.find(p => p.location === n && st.remaining.includes(p.piece));
+  if (d) { stopAuto(); selDet = d.piece; render(); return; }
+  if (!g.classList.contains('cand')) return;
+  const opts = selMoves(st).filter(m => m.destination === n);
+  if (!opts.length) return;
+  opts.sort((a, b) => TICKET_PREF[a.ticket] - TICKET_PREF[b.ticket]);
+  if (tryCommit(opts[0])) render();
+});
+gNodes.addEventListener('pointerover', e => {
+  const g = e.target.closest('.node');
+  const n = g ? +g.dataset.n : null;
+  if (n !== hoverNode) { hoverNode = n; renderBoard(); }
+});
+gNodes.addEventListener('pointerleave', () => { hoverNode = null; renderBoard(); });
+
+/* ==========================================================================
+   9.  Panels
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const aiTabOn = () => $('tab-ai').classList.contains('on');
+
+function ticketSpan(t) { return `<span class="t-${t}">${TICKET_SHORT[t]}</span>`; }
+
+const nice = p => p === 'MRX' ? 'Mr X' : p[0] + p.slice(1).toLowerCase();
+
+function renderStatus() {
+  const st = state();
+  const round = Math.min(st.log.length + 1, 24);
+  if (crash) {
+    $('tdot').style.background = COLOUR.RED;
+    $('tname').textContent = 'IndexOutOfBoundsException';
+    $('msg').className = 'msg crash';
+    $('msg').textContent = `${crash.java} — ${crash.message}`;
+  } else if (isOver(st)) {
+    const mrXWon = st.winner.includes('MRX');
+    $('tdot').style.background = mrXWon ? COLOUR.MRX : COLOUR.RED;
+    $('tname').textContent = mrXWon ? 'Mr X escapes' : 'Detectives win';
+    $('msg').className = 'msg win';
+    $('msg').textContent = mrXWon
+      ? `survived all ${st.log.length} moves`
+      : `caught at ${st.mrX.location} on move ${st.log.length}`;
+  } else if (mrXTurn(st)) {
+    $('tdot').style.background = COLOUR.MRX;
+    $('tname').textContent = 'Mr X — Moriarty';
+    $('msg').className = 'msg';
+    $('msg').textContent = aiResult
+      ? `scored ${aiResult.rows.length} moves in ${aiResult.ms.toFixed(0)} ms`
+      : 'press Step and watch him score every move';
+  } else {
+    $('tdot').style.background = COLOUR[selDet] || '#555';
+    $('tname').textContent = `Detectives — ${st.remaining.length} still to move`;
+    $('msg').className = 'msg';
+    $('msg').textContent = `moving ${nice(selDet)} · click a green node, or another detective to switch`;
+  }
+  $('rnd').textContent = `move ${round}/24` + (STANDARD24MOVES[round - 1] ? ' · reveal' : '');
+  $('back').disabled = cur === 0;
+  $('step').disabled = isOver(st) || !!crash;
+  $('auto').disabled = isOver(st) || !!crash;
+  $('auto').classList.toggle('on', !!autoTimer);
+  $('auto').textContent = autoTimer ? 'Pause ❙❙' : 'Auto ▸▸';
+}
+
+function renderRules() {
+  const st = state();
+
+  // remaining
+  const order = ['MRX', ...st.detectives.map(d => d.piece)];
+  $('remaining').innerHTML = order.map(p => {
+    const inSet = st.remaining.includes(p);
+    const cls = p === selDet || (p === 'MRX' && mrXTurn(st)) ? 'pchip now'
+              : (inSet ? 'pchip' : 'pchip done');
+    return `<button class="${cls}" data-p="${p}"><span class="dot" `
+         + `style="background:${COLOUR[p]}"></span>${nice(p)}</button>`;
+  }).join('') + (st.remaining.length === 0 ? ' <span class="note">— empty, the game is over</span>' : '');
+
+  // moves — for the selected detective, or all of Mr X's
+  const mine = selMoves(st);
+  $('movecount').textContent =
+      isOver(st) ? '—'
+    : mrXTurn(st)         ? (st.moves.length ? `${st.moves.length} legal` : 'none')
+    : selDet              ? `${mine.length} for ${nice(selDet)} · ${st.moves.length} in the set`
+    :                       'none';
+  const CAP = 30;
+  const list = mine.slice(0, CAP);
+  $('moves').innerHTML = list.map(m => {
+    const t = m.kind === 's'
+      ? ticketSpan(m.ticket)
+      : `${ticketSpan(m.ticket1)}<span class="ar">+</span>${ticketSpan(m.ticket2)}`;
+    const path = m.kind === 's'
+      ? `${m.source} <span class="ar">→</span> <span class="ds">${m.destination}</span>`
+      : `${m.source} <span class="ar">→</span> ${m.destination1} <span class="ar">→</span> <span class="ds">${m.destination2}</span>`;
+    return `<button class="mv" data-k="${m.key}"><span class="tt">${t}</span>${path}</button>`;
+  }).join('') || `<div class="empty">${
+      crash      ? 'Stopped on the exception — step back, or deal a new board.'
+    : isOver(st) ? 'The game is over; getAvailableMoves() is empty.'
+    :              'No legal move — the turn passes.'}</div>`;
+  $('movesmore').textContent = mine.length > CAP
+    ? `+ ${mine.length - CAP} more${mrXTurn(st) ? " (mostly Mr X's double moves)" : ''}` : '';
+
+  // travel log
+  let lg = '';
+  for (let i = 0; i < 24; i++) {
+    const e = st.log[i], rev = STANDARD24MOVES[i];
+    lg += `<div class="lg${rev ? ' rev' : ''}${e ? ' full' : ''}${e ? ' tk-' + e.ticket : ''}`
+        + `${i === st.log.length ? ' now' : ''}">`
+        + `<span class="n">${i + 1}</span>`
+        + (e ? `<span class="t">${TICKET_SHORT[e.ticket]}</span>`
+             + `<span class="loc">${e.location != null ? e.location : '▮'}</span>`
+             : '<span class="t">·</span><span class="loc">&nbsp;</span>')
+        + '</div>';
+  }
+  $('log').innerHTML = lg;
+
+  // tickets
+  const cols = ['TAXI', 'BUS', 'UNDERGROUND', 'SECRET', 'DOUBLE'];
+  let tk = '<tr><th></th>' + cols.map(c => `<th>${TICKET_SHORT[c]}</th>`).join('') + '</tr>';
+  for (const p of [st.mrX, ...st.detectives]) {
+    const now = p.piece === selDet || (p.piece === 'MRX' && mrXTurn(st));
+    tk += `<tr class="${now ? 'moving' : ''}"><td>`
+        + `<span class="dot" style="background:${COLOUR[p.piece]}"></span>${nice(p.piece)}</td>`
+        + cols.map(c => `<td class="${p.tickets[c] ? '' : 'z'}">${p.tickets[c] | 0}</td>`).join('') + '</tr>';
+  }
+  $('tickets').innerHTML = tk;
+}
+
+$('remaining').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]');
+  const st = state();
+  if (!b || isOver(st) || crash) return;
+  const p = b.dataset.p;
+  if (p === 'MRX' || !st.remaining.includes(p)) return;
+  stopAuto(); selDet = p; render();
+});
+
+$('moves').addEventListener('click', e => {
+  const b = e.target.closest('.mv');
+  if (!b) return;
+  const st = state();
+  const m = st.moves.find(x => x.key === b.dataset.k);
+  if (!m) return;
+  stopAuto();
+  if (m.piece === 'MRX') aiResult = null;   // moved by hand, not scored
+  if (tryCommit(m)) render();
+});
+
+function renderAI() {
+  const st = state();
+  if (!aiResult) {
+    $('aikv').innerHTML = '';
+    $('ainote').innerHTML = 'Moriarty has not moved yet. Press <b>Step</b> on Mr X\'s turn and every '
+      + 'candidate he scored appears here.';
+    $('aicount').textContent = '';
+    $('aitable').innerHTML = '';
+    $('aifoot').innerHTML = '';
+    return;
+  }
+  const r = aiResult;
+  const chosen = r.rows[r.chosen];
+  const dest = moveDest(chosen.move);
+  $('aikv').innerHTML = [
+    ['picked', chosen.move.kind === 's'
+      ? `${chosen.move.source} → <b style="color:var(--tx)">${dest}</b> by ${TICKET_SHORT[chosen.move.ticket]}`
+      : `${chosen.move.source} → ${chosen.move.destination1} → <b style="color:var(--tx)">${dest}</b> `
+        + `by ${TICKET_SHORT[chosen.move.ticket1]} + ${TICKET_SHORT[chosen.move.ticket2]} (double)`],
+    ['score', `${chosen.score}`],
+    ['candidates', `${r.rows.length}`],
+    ['dijkstra', `${r.calls} run${r.calls === 1 ? '' : 's'} over ${r.rows.length} candidates `
+      + `(${r.hits} memoised) · ${r.ms.toFixed(1)} ms`],
+  ].map(([k, v]) => `<span class="k">${k}</span><span class="v">${v}</span>`).join('');
+
+  const perTxt = chosen.per.map(p =>
+    `<span style="color:${COLOUR[p.d]}">${LETTER[p.d]}</span>@${p.loc} ${p.v}`).join(' + ');
+  $('ainote').innerHTML =
+    `<b>Σ Dijkstra from ${dest}:</b> ${perTxt} = <b>${chosen.sum}</b>`
+    + (chosen.pens.length ? ', then ' + chosen.pens.map(([n, v]) =>
+        `${n} <b>${v > 0 ? '+' : ''}${v}</b>`).join(', ') : '')
+    + `. The sum is what is maximised, not the nearest detective — a move can be scored well `
+    + `for being far from four of them while sitting next to the fifth.`;
+
+  const sorted = r.rows.slice().sort((a, b) => b.score - a.score || a.i - b.i);
+  const CAP = 45;
+  const keep = new Set(sorted.slice(0, CAP).map(x => x.i));
+  keep.add(r.chosen); if (r.dropped !== null) keep.add(r.dropped);
+  const shown = sorted.filter(x => keep.has(x.i));
+  $('aicount').textContent = `${r.rows.length} scored`;
+  $('aitable').innerHTML =
+    '<tr><th>move</th><th>via</th><th>Σ dist</th><th>adj</th><th>score</th></tr>'
+    + shown.map(x => {
+      const d = moveDest(x.move);
+      const via = x.move.kind === 's' ? TICKET_SHORT[x.move.ticket]
+        : `${TICKET_SHORT[x.move.ticket1]}+${TICKET_SHORT[x.move.ticket2]}`;
+      const adj = x.pens.reduce((a, [, v]) => a + v, 0);
+      const cls = x.i === r.chosen ? 'pick' : (x.i === r.dropped ? 'dropped' : '');
+      const path = x.move.kind === 's' ? `${x.move.source}→${d}`
+        : `${x.move.source}→${x.move.destination1}→${d}`;
+      return `<tr class="${cls}" data-n="${d}"><td>${path}</td>`
+           + `<td class="t-${x.move.kind === 's' ? x.move.ticket : 'DOUBLE'}">${via}</td>`
+           + `<td>${x.sum}</td>`
+           + `<td class="pen${adj > 0 ? ' up' : ''}">${adj === 0 ? '·' : (adj > 0 ? '+' : '') + adj}</td>`
+           + `<td class="sc">${x.score}</td></tr>`;
+    }).join('');
+
+  const droppedRow = r.dropped !== null ? r.rows[r.dropped] : null;
+  $('aifoot').innerHTML =
+    (r.rows.length > shown.length ? `${r.rows.length - shown.length} lower-scoring candidates not listed. ` : '')
+    + (droppedRow
+        ? `The struck-through row is the one <code>scores.remove(0)</code> throws away before the maximum `
+        + `is taken, so it can never be picked — here ${moveDest(droppedRow.move)} at ${droppedRow.score}`
+        + (droppedRow.score > r.best
+            ? `, <b style="color:var(--bad)">and it outscored everything left, so the drop cost `
+              + `${droppedRow.score - r.best} point${droppedRow.score - r.best === 1 ? '' : 's'}</b>`
+            : droppedRow.score === r.best
+              ? ', which tied the best of the survivors — this time the drop cost nothing'
+              : '')
+        + '. In the Java that is whichever move <code>HashSet</code> happens to yield first; this port '
+        + 'drops one too, just not necessarily the same one.'
+        : 'Only one legal move, so nothing was dropped — and <code>moves.get(1)</code> is out of bounds. '
+        + 'The Java throws <code>IndexOutOfBoundsException</code> at exactly this point.')
+    + (r.threw ? ' <b style="color:var(--bad)">That happened on this turn;</b> the demo takes the only '
+        + 'move instead of throwing, so you can keep playing.' : '');
+}
+
+$('aitable').addEventListener('pointerover', e => {
+  const tr = e.target.closest('tr');
+  const n = tr && tr.dataset.n ? +tr.dataset.n : null;
+  if (n !== hoverNode) { hoverNode = n; renderBoard(); }
+});
+$('aitable').addEventListener('pointerleave', () => { hoverNode = null; renderBoard(); });
+
+function render() { syncSel(); renderStatus(); renderRules(); renderAI(); renderBoard(); }
+
+/* ==========================================================================
+   10.  Source tab
+   ========================================================================== */
+const KW = /\b(public|private|static|final|int|void|for|if|else|while|return|new|boolean|true|false|null|import|package|extends|implements|this|throw|Integer|List|Set|Map|Move|Board|String)\b/g;
+function hl(code) {
+  return code.split('\n').map(line => {
+    const i = line.indexOf('//');
+    const codePart = i < 0 ? line : line.slice(0, i);
+    const cmt = i < 0 ? '' : line.slice(i);
+    let c = esc(codePart)
+      .replace(/(&quot;|")[^"\n]*\1/g, m => `<span class="st">${m}</span>`)
+      .replace(KW, '<span class="kw">$1</span>');
+    return c + (cmt ? `<span class="cm">${esc(cmt)}</span>` : '');
+  }).join('\n');
+}
+function buildSource() {
+  const parts = [];
+  const repo = (nm, path, right) =>
+    `<div class="repo"><span class="nm">${nm}</span><span>${path}</span><span class="rr">${right}</span></div>`;
+  const head = (t, r) => `<h4 class="ph">${t}${r ? `<span class="r">${r}</span>` : ''}</h4>`;
+
+  parts.push(head('The two repos'));
+  parts.push('<div class="pbody"><div class="note">'
+    + 'The coursework was two submissions and the work lived in two repositories. '
+    + 'Both <code>pom.xml</code> files declare the same <code>artifactId</code>, <code>cw-ai</code>.'
+    + '</div></div>');
+  parts.push(repo('Scotland-Yard', 'cw-model + cw-ai', '8 Mar – 25 Apr 2024'));
+  parts.push('<div class="pbody"><div class="note">The rules engine, pair-programmed, and the finished '
+    + 'AI. <b>83 tests</b> under <code>src/test/.../model</code> — the commit that closed the model reads '
+    + '"Passes All 83". The AI arrived the following month as "AI COMPLETE DRAFT 1".</div></div>');
+  parts.push(repo('ScotlandYard-AI', 'cw-ai only', '2 Apr – 24 Apr 2024'));
+  parts.push('<div class="pbody"><div class="note">Where the extension was actually built, on its own, '
+    + 'ending at the commit "Working Dijkstra" the day before it landed in the repo above. Its '
+    + '<code>MyAi</code> is a different, earlier animal — both are below.</div></div>');
+
+  parts.push(head('Dijkstra, finished', 'Scotland-Yard/cw-ai/MyAi.java'));
+  parts.push(`<pre class="src">${hl(SRC.cwai_dijkstra)}</pre>`);
+  parts.push('<div class="pbody"><div class="note">An <code>int[]</code> of the whole node range and a '
+    + '<code>Set</code> of visited nodes, rescanning all 200 entries to find the next closest. '
+    + 'O(V²), no priority queue — on a 199-node board that is roughly 40,000 comparisons a call, '
+    + 'and <code>pickMove</code> calls it once per candidate move.</div></div>');
+
+  parts.push(head('Dijkstra, the version before it', 'ScotlandYard-AI/MyAi.java'));
+  parts.push(`<pre class="src">${hl(SRC.sya_dijkstra)}</pre>`);
+  parts.push('<div class="pbody"><div class="note">The same idea over <code>List&lt;Integer&gt;</code>, '
+    + 'with the node id and its index in the list one apart, which is why <code>v-1</code> and '
+    + '<code>node+1</code> are threaded through it. <code>minFunction</code> returns the smallest '
+    + '<i>distance</i> and then <code>dist.indexOf(u)</code> looks that value back up to get a node — '
+    + 'so two nodes at the same distance collapse onto whichever comes first. Replacing the lists '
+    + 'with an array is what removed that.</div></div>');
+
+  parts.push(head('The scoring function', 'Scotland-Yard/cw-ai/MyAi.java'));
+  parts.push(`<pre class="src">${hl(SRC.cwai_score)}</pre>`);
+
+  parts.push(head('Choosing', 'MyAi.pickMove — the last six lines'));
+  parts.push(`<pre class="src">${hl(SRC.cwai_pick)}</pre>`);
+
+  parts.push(head('Generating the legal moves', 'cw-model/MyGameStateFactory.java'));
+  parts.push(`<pre class="src">${hl(SRC.model_single)}</pre>`);
+
+  parts.push(head('Quirks kept'));
+  parts.push('<div class="pbody"><ul class="q">'
+    + '<li><b>One candidate is never considered.</b> <code>scores.remove(0)</code> then '
+    + '<code>indexOf(max) + 1</code>: correct arithmetic over a list with its head removed, but the '
+    + 'head was a real move. With exactly one legal move nothing is removed, <code>j</code> is 1, and '
+    + '<code>moves.get(1)</code> throws.</li>'
+    + '<li><b>The AI\'s map is not the printed map.</b> Its edge weight is summed over every transport '
+    + 'on a link — taxi 1, bus 1, underground 2, ferry 3 — so a link carrying both a taxi and a bus '
+    + 'costs 2, and is treated as further away than a taxi-only link.</li>'
+    + '<li><b>The sum, not the minimum.</b> <code>scoreGame</code> adds the distances to all five '
+    + 'detectives, so being adjacent to one is cheap if the other four are far.</li>'
+    + '<li><b>The 25th move.</b> When no detective can move, the constructor hands the turn back '
+    + 'to Mr X — but unlike the hand-back in <code>advance</code> it does not check the log first. '
+    + 'Strand every detective and Mr X is asked to move again with a full log, where '
+    + '<code>setup.moves.get(24)</code> runs off a 24-entry list. Reachable: detectives gain no '
+    + 'tickets, so late in a long game they sit on taxi-only nodes with no taxis left. The demo '
+    + 'stops there and names it rather than quietly carrying on.</li>'
+    + '<li><b>A dead clause in the win check.</b> <code>remaining.contains(mrX)</code> asks a '
+    + '<code>Set&lt;Piece&gt;</code> whether it holds a <code>Player</code>. <code>Set.contains</code> '
+    + 'takes <code>Object</code>, so it compiles and is always false. The game still ends correctly, '
+    + 'through the clause beside it.</li>'
+    + '<li><b>Secret tickets are priced by hand.</b> −50 for spending one on an ordinary move; on a '
+    + 'double move played at log length 2, 7, 12, 17 or 20, +50 if the secret leg is the second one '
+    + 'and −10 if it is the first.</li>'
+    + '</ul></div>');
+
+  parts.push(head('How it actually plays out', 'measured, seeds 1–40'));
+  parts.push('<div class="pbody"><div class="note">'
+    + 'Every seed from 1 to 40 run to a conclusion on Auto: <b>30 the detectives win</b>, '
+    + '<b>10 end on the 25th-move throw</b>, <b>0 Mr X escapes</b>. The 10 are exactly the 10 that '
+    + 'reach move 24 — so in this implementation Mr X cannot win by outlasting the log at all. '
+    + 'Each detective is dealt 23 tickets for a 24-move game and is given none back, so they '
+    + 'strand before the log fills, and the model hands the turn back to Mr X instead of ending it.'
+    + '<br><br>'
+    + 'Where he is caught, he is out-designed rather than outplayed. Maximising a <i>sum</i> of '
+    + 'distances walks him toward the edges of the map, where there is less board left to run into, '
+    + 'and every score is measured against where the detectives are standing <i>now</i> — the '
+    + 'search never considers that they are about to move. One ply, no minimax. It is the honest '
+    + 'ceiling of a greedy heuristic written as a three-week extension.'
+    + '</div></div>');
+
+  $('tab-src').innerHTML = parts.join('');
+}
+
+/* ==========================================================================
+   11.  Wiring
+   ========================================================================== */
+for (const t of document.querySelectorAll('.tab')) {
+  t.addEventListener('click', () => {
+    for (const o of document.querySelectorAll('.tab')) o.classList.toggle('on', o === t);
+    for (const b of document.querySelectorAll('.tabbody'))
+      b.classList.toggle('on', b.id === 'tab-' + t.dataset.tab);
+    renderBoard();
+  });
+}
+$('step').addEventListener('click', () => { stopAuto(); step(); });
+$('auto').addEventListener('click', () => { autoTimer ? (stopAuto(), render()) : startAuto(); });
+$('back').addEventListener('click', () => {
+  stopAuto();
+  if (cur > 0) { cur--; aiResult = null; crash = null; render(); }
+});
+$('reset').addEventListener('click', () => newGame(curSeed));
+$('deal').addEventListener('click', () => newGame(Math.max(0, +$('seed').value | 0)));
+$('seed').addEventListener('keydown', e => { if (e.key === 'Enter') $('deal').click(); });
+$('xray').addEventListener('click', () => {
+  xrayOn = !xrayOn;
+  $('xray').classList.toggle('on', xrayOn);
+  renderBoard();
+});
+$('heatbtn').addEventListener('click', () => {
+  heatOn = !heatOn;
+  $('heatbtn').classList.toggle('on', heatOn);
+  renderBoard();
+});
+
+buildSource();
+newGame(1);
+</script>

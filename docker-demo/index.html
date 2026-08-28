@@ -1,0 +1,637 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docker · spaCy images</title>
+<style>
+  :root{
+    --bg:#080b10; --panel:#0c1119; --line:#1b2432; --blue:#5aa9e6; --blue-dim:#3d6d94;
+    --text:#d6e0ea; --dim:#7b8a99; --warn:#e0a24b; --good:#7ddc9e; --key:#c9a0e8;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--mono);}
+  body{display:flex;flex-direction:column;overflow:hidden;}
+
+  #titlebar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:9px 14px;
+    background:var(--panel);border-bottom:1px solid var(--line);}
+  .dot{width:10px;height:10px;border-radius:50%;background:#333;}
+  #titlebar .label{margin-left:4px;font-size:12px;color:var(--dim);}
+  #titlebar .badge{margin-left:auto;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--blue-dim);border:1px solid var(--blue-dim);border-radius:20px;padding:3px 9px;
+    white-space:nowrap;}
+
+  #tabs{flex:0 0 auto;display:flex;gap:0;background:var(--panel);border-bottom:1px solid var(--line);}
+  .tab{flex:0 0 auto;font-family:var(--mono);font-size:11.5px;color:var(--dim);background:none;
+    border:0;border-bottom:2px solid transparent;padding:9px 16px;cursor:pointer;transition:.15s;}
+  .tab:hover{color:var(--text);}
+  .tab.on{color:var(--blue);border-bottom-color:var(--blue);}
+  .tab .base{color:var(--dim);font-size:10px;}
+  .tab.on .base{color:var(--blue-dim);}
+
+  #screen{flex:1;overflow-y:auto;padding:14px 16px 10px;font-size:12.5px;line-height:1.6;}
+  .line{white-space:pre-wrap;word-break:break-word;}
+  .cmd{color:var(--blue);margin-top:14px;}
+  .cmd .p{color:var(--blue-dim);}
+  .out{color:var(--text);}
+  .dim{color:var(--dim);}
+  .warn{color:var(--warn);}
+  .good{color:var(--good);}
+  .head{color:var(--key);}
+  .tok{color:var(--dim);font-size:11.5px;}
+  .note{color:var(--blue-dim);font-style:italic;}
+
+  /* the Dockerfile, printed as itself */
+  .dk{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:2px 22px;
+    margin:6px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;
+    background:rgba(90,169,230,.04);}
+  .dk .i{color:var(--text);white-space:pre-wrap;word-break:break-word;}
+  .dk .i b{color:var(--blue);font-weight:400;}
+  .dk .n{color:var(--dim);font-size:11px;font-style:italic;align-self:center;}
+  @media (max-width:640px){ .dk{grid-template-columns:1fr;gap:0 0;} .dk .n{margin:0 0 8px;} }
+
+  .step{color:var(--text);}
+  .step .arrow{color:var(--blue-dim);}
+  .step .kw{color:var(--blue);}
+  .step .n{color:var(--dim);font-style:italic;}
+
+  .cursor{display:inline-block;width:7px;height:13px;background:var(--blue);vertical-align:-2px;
+    animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  #bar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+    padding:9px 14px;border-top:1px solid var(--line);background:var(--panel);}
+  .chip{font-family:var(--mono);font-size:10.5px;color:var(--text);
+    background:rgba(90,169,230,.06);border:1px solid var(--line);border-radius:20px;
+    padding:5px 11px;cursor:pointer;transition:.15s;white-space:nowrap;}
+  .chip:hover{border-color:var(--blue-dim);color:var(--blue);background:rgba(90,169,230,.11);}
+  .chip[disabled]{opacity:.35;cursor:default;}
+  .chip[disabled]:hover{border-color:var(--line);color:var(--text);background:rgba(90,169,230,.06);}
+  #bar .src{margin-left:auto;font-size:10.5px;color:var(--dim);text-decoration:none;
+    border-bottom:1px solid var(--line);}
+  #bar .src:hover{color:var(--blue);border-color:var(--blue-dim);}
+
+  #screen::-webkit-scrollbar{width:8px;}
+  #screen::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+</style>
+
+<div id="titlebar">
+  <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  <span class="label" id="tbLabel">docker — spaCy images</span>
+  <span class="badge">real Dockerfiles · real container output</span>
+</div>
+
+<div id="tabs"></div>
+<div id="screen"></div>
+<div id="bar">
+  <button class="chip" id="btnBuild" type="button">docker build</button>
+  <button class="chip" id="btnRun" type="button">docker run</button>
+  <button class="chip" id="btnReset" type="button">reset</button>
+  <a class="src" id="srcLink" href="#" target="_blank" rel="noopener">view repo &#8599;</a>
+</div>
+
+<script>
+/* ---------------------------------------------------------------------------
+   Two of my repos, both packaged as Docker images so they run the same
+   anywhere. What is on this page:
+
+     · the Dockerfiles are VERBATIM — copied out of the repos, comments and
+       all, including the redundant COPY I never cleaned up;
+     · the `docker run` output is REAL — captured by running each image's
+       entrypoint script (watch_next.py, garden.py) against the same pinned
+       spaCy models the Dockerfile installs, including the W008 warning the
+       trailing blank line in movies.txt actually produces. The one edit: the
+       warning's file path is written as /app/watch_next.py, which is where
+       WORKDIR /app + COPY . /app actually put it in the image, rather than
+       the host path it was captured under;
+     · the `docker build` step is a walk of the layers each Dockerfile
+       defines. It invents no digests, no sizes and no timings, because those
+       would be made up — the instructions are the real ones.
+   --------------------------------------------------------------------------- */
+const PROJECTS = {
+ "semantic-similarity": {
+  "tag": "watch-next",
+  "entry": "watch_next.py",
+  "repo": "https://github.com/TinayeSC/semantic-similarity",
+  "base": "python:3.7-slim",
+  "what": "Recommends what to watch next: it scores ten movie synopses against one you just watched, using spaCy's word vectors, and prints the closest.",
+  "dockerfile": [
+   [
+    "FROM python:3.7-slim",
+    "pinned base \u2014 slim is the interpreter and libc, nothing else"
+   ],
+   [
+    "WORKDIR /app",
+    "every instruction below runs here, and it is the container's cwd at run time"
+   ],
+   [
+    "COPY . /app",
+    "source, movies.txt and requirements all go in"
+   ],
+   [
+    "COPY requirements.txt requirements.txt",
+    "redundant \u2014 the COPY above already brought it. Left in: it is what I actually wrote"
+   ],
+   [
+    "RUN pip install -r requirements.txt",
+    "spaCy 3.5.0 AND both model wheels are pinned by URL, so en_core_web_md is baked into the image \u2014 no `spacy download` at run time"
+   ],
+   [
+    "CMD python watch_next.py",
+    "the container's whole job: one command, no arguments"
+   ]
+  ],
+  "output": [
+   [
+    "warn",
+    "/app/watch_next.py:48: UserWarning: [W008] Evaluating Doc.similarity based on empty vectors."
+   ],
+   [
+    "warn",
+    "  similarity = nlp(movie).similarity(watched_movie)"
+   ],
+   [
+    "out",
+    "Spacy's similarity module thinks that you should watch Movie F. "
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    "Here is the description"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    "{\"Movie F :In the last moments of World War II, a young German soldier fighting for survival finds a Nazi captain's uniform. Impersonating an officer, the man quickly takes on the monstrous identity of the perpetrators he is trying to escape from.\"}"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    " "
+   ],
+   [
+    "out",
+    " "
+   ],
+   [
+    "out",
+    " "
+   ],
+   [
+    "out",
+    " "
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    "Movie F is 0.9463902711868286 similar to the movie you watched. "
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    " "
+   ],
+   [
+    "out",
+    " "
+   ],
+   [
+    "out",
+    " "
+   ],
+   [
+    "out",
+    " "
+   ]
+  ]
+ },
+ "garden-path-nlp": {
+  "tag": "garden-path",
+  "entry": "garden.py",
+  "repo": "https://github.com/TinayeSC/garden-path-nlp",
+  "base": "pypy:latest",
+  "what": "Runs six garden-path sentences \u2014 the ones that make you re-read them \u2014 through spaCy, printing the tokens and the entities it finds.",
+  "dockerfile": [
+   [
+    "FROM pypy:latest",
+    "PyPy, not CPython \u2014 the one thing that makes this image different from the other"
+   ],
+   [
+    "WORKDIR /app",
+    "same shape as the other image; the two are deliberately siblings"
+   ],
+   [
+    "COPY . /app",
+    "garden.py and requirements"
+   ],
+   [
+    "COPY requirements.txt requirements.txt",
+    "redundant here too \u2014 same habit, same honest leftover"
+   ],
+   [
+    "RUN pip install -r requirements.txt",
+    "en_core_web_sm is pinned by URL alongside spaCy, so the model ships inside the image"
+   ],
+   [
+    "CMD python garden.py",
+    "one command, no arguments"
+   ]
+  ],
+  "output": [
+   [
+    "head",
+    "These are garden path sentences"
+   ],
+   [
+    "tok",
+    "['When Fred Douglas eats food gets thrown.', 'Mary gave the child the dog bit a Band-Aid.', 'The cotton clothing is made of grows in Mississippi.', 'Until the L.A police arrest the drug dealers control the street.', 'The Inuit can fish in their new factory in town.', 'British left waffles on Falklands.']"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "Tokenisation"
+   ],
+   [
+    "tok",
+    "[(When, 'When', 10109588199364727116), (Fred, 'Fred', 9019830820092895125), (Douglas, 'Douglas', 18056015618427166463), (eats, 'eats', 12912699194130420726), (food, 'food', 18057327756930201825), (gets, 'gets', 15696715460206213879), (thrown, 'thrown', 8893083121554436667), (., '.', 12646065887601541794)]"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "This is entity recognition"
+   ],
+   [
+    "out",
+    "Fred Douglas 5 17 PERSON"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "Tokenisation"
+   ],
+   [
+    "tok",
+    "[(Mary, 'Mary', 10580883238578074496), (gave, 'gave', 4776877220522498379), (the, 'the', 7425985699627899538), (child, 'child', 737253710922290542), (the, 'the', 7425985699627899538), (dog, 'dog', 7562983679033046312), (bit, 'bit', 1794436035373472204), (a, 'a', 11901859001352538922), (Band, 'Band', 3274553646799644611), (-, '-', 9153284864653046197), (Aid, 'Aid', 4475664174047812614), (., '.', 12646065887601541794)]"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "This is entity recognition"
+   ],
+   [
+    "out",
+    "Mary 0 4 PERSON"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "Tokenisation"
+   ],
+   [
+    "tok",
+    "[(The, 'The', 5059648917813135842), (cotton, 'cotton', 13158503143813622304), (clothing, 'clothing', 11978358972660538478), (is, 'is', 3411606890003347522), (made, 'made', 7136294487848412980), (of, 'of', 886050111519832510), (grows, 'grows', 6115445568100627063), (in, 'in', 3002984154512732771), (Mississippi, 'Mississippi', 1946980641541756374), (., '.', 12646065887601541794)]"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "This is entity recognition"
+   ],
+   [
+    "out",
+    "Mississippi 40 51 GPE"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "Tokenisation"
+   ],
+   [
+    "tok",
+    "[(Until, 'Until', 1963987655119814469), (the, 'the', 7425985699627899538), (L.A, 'L.A', 16964498419316153425), (police, 'police', 8189922240613463624), (arrest, 'arrest', 8979964187049484838), (the, 'the', 7425985699627899538), (drug, 'drug', 475376273668575235), (dealers, 'dealers', 3163443848227153546), (control, 'control', 572204754761179701), (the, 'the', 7425985699627899538), (street, 'street', 5533951393554975546), (., '.', 12646065887601541794)]"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "This is entity recognition"
+   ],
+   [
+    "out",
+    "L.A 10 13 GPE"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "Tokenisation"
+   ],
+   [
+    "tok",
+    "[(The, 'The', 5059648917813135842), (Inuit, 'Inuit', 8332061163204580554), (can, 'can', 6635067063807956629), (fish, 'fish', 7982703119309609807), (in, 'in', 3002984154512732771), (their, 'their', 4244585616942201722), (new, 'new', 4753564829687343602), (factory, 'factory', 3867587030844307195), (in, 'in', 3002984154512732771), (town, 'town', 1298872901568251561), (., '.', 12646065887601541794)]"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "This is entity recognition"
+   ],
+   [
+    "out",
+    "Inuit 4 9 NORP"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "Tokenisation"
+   ],
+   [
+    "tok",
+    "[(British, 'British', 15998110809398059887), (left, 'left', 4003250512168697582), (waffles, 'waffles', 3814294205335948837), (on, 'on', 5640369432778651323), (Falklands, 'Falklands', 14914173226413857421), (., '.', 12646065887601541794)]"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "head",
+    "This is entity recognition"
+   ],
+   [
+    "out",
+    "British 0 7 NORP"
+   ],
+   [
+    "out",
+    "Falklands 24 33 ORG"
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "out",
+    ""
+   ],
+   [
+    "dim",
+    " NORP: Nationalities or religious or political groups"
+   ],
+   [
+    "dim",
+    " GPE: Countries, cities, states"
+   ]
+  ]
+ }
+};
+
+const screenEl = document.getElementById("screen");
+const tabsEl   = document.getElementById("tabs");
+const tbLabel  = document.getElementById("tbLabel");
+const srcLink  = document.getElementById("srcLink");
+const btnBuild = document.getElementById("btnBuild");
+const btnRun   = document.getElementById("btnRun");
+const btnReset = document.getElementById("btnReset");
+
+let current = Object.keys(PROJECTS)[0];
+let timers  = [];
+let busy    = false;
+let built   = {};
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+function wait(ms){ return new Promise((r) => timers.push(setTimeout(r, reduce ? 0 : ms))); }
+function scroll(){ screenEl.scrollTop = screenEl.scrollHeight; }
+
+function add(cls, html){
+  const d = document.createElement("div");
+  d.className = "line " + cls;
+  d.innerHTML = html;
+  screenEl.appendChild(d);
+  scroll();
+  return d;
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function cmd(text){
+  return add("cmd", '<span class="p">$</span> ' + esc(text));
+}
+
+/* ---- the Dockerfile, printed as itself, each instruction annotated ---- */
+function printDockerfile(p){
+  const box = document.createElement("div");
+  box.className = "dk";
+  p.dockerfile.forEach(([ins, note]) => {
+    const kw = ins.split(" ")[0];
+    const i = document.createElement("div");
+    i.className = "i";
+    i.innerHTML = "<b>" + esc(kw) + "</b>" + esc(ins.slice(kw.length));
+    const n = document.createElement("div");
+    n.className = "n";
+    n.textContent = note;
+    box.appendChild(i); box.appendChild(n);
+  });
+  screenEl.appendChild(box);
+  scroll();
+}
+
+async function doBuild(){
+  if (busy) return;
+  busy = true;
+  const p = PROJECTS[current];
+
+  cmd("cat Dockerfile");
+  await wait(320);
+  printDockerfile(p);
+  await wait(520);
+
+  cmd("docker build -t " + p.tag + " ./");
+  await wait(300);
+  add("dim", "[+] Building — the " + p.dockerfile.length +
+      " layers this Dockerfile defines");
+  for (let i = 0; i < p.dockerfile.length; i++){
+    const [ins] = p.dockerfile[i];
+    const kw = ins.split(" ")[0];
+    await wait(190);
+    add("step",
+      '<span class="arrow"> =&gt; </span>[' + (i + 1) + "/" + p.dockerfile.length + "] " +
+      '<span class="kw">' + esc(kw) + "</span>" + esc(ins.slice(kw.length)));
+  }
+  await wait(260);
+  add("good", " => => naming to docker.io/library/" + p.tag);
+  add("dim",  "    the model weights are inside the image at this point — " +
+              "nothing is downloaded when it runs");
+  built[current] = true;
+  busy = false;
+  sync();
+}
+
+async function doRun(){
+  if (busy) return;
+  if (!built[current]) { await doBuild(); }
+  busy = true;
+  const p = PROJECTS[current];
+
+  cmd("docker run " + p.tag);
+  await wait(340);
+  const cur = add("dim", '<span class="cursor"></span>');
+  await wait(420);
+  cur.remove();
+
+  for (const [cls, text] of p.output){
+    await wait(text.trim() === "" ? 40 : 90);
+    add(cls, esc(text) || "&nbsp;");
+  }
+  await wait(200);
+  add("dim", "$ ");
+  busy = false;
+  sync();
+}
+
+function reset(){
+  clearTimers();
+  busy = false;
+  built[current] = false;
+  screenEl.innerHTML = "";
+  const p = PROJECTS[current];
+  add("dim", "# " + current + " — " + p.what);
+  add("dim", "# base image: " + p.base + " · entrypoint: " + p.entry);
+  add("note", "# Dockerfile verbatim from the repo; docker run output captured " +
+              "from a real run of " + p.entry + ".");
+  sync();
+}
+
+function sync(){
+  const p = PROJECTS[current];
+  tbLabel.textContent = "docker — " + current;
+  srcLink.href = p.repo;
+  btnBuild.disabled = busy;
+  btnRun.disabled = busy;
+  btnBuild.textContent = "docker build -t " + p.tag;
+  btnRun.textContent = "docker run " + p.tag;
+}
+
+/* ---- tabs ---- */
+Object.keys(PROJECTS).forEach((k) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "tab" + (k === current ? " on" : "");
+  b.innerHTML = esc(k) + ' <span class="base">' + esc(PROJECTS[k].base) + "</span>";
+  b.addEventListener("click", () => {
+    if (k === current) return;
+    current = k;
+    [...tabsEl.children].forEach((c, i) =>
+      c.classList.toggle("on", Object.keys(PROJECTS)[i] === current));
+    reset();
+  });
+  tabsEl.appendChild(b);
+});
+
+btnBuild.addEventListener("click", doBuild);
+btnRun.addEventListener("click", doRun);
+btnReset.addEventListener("click", reset);
+
+reset();
+</script>

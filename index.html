@@ -75,6 +75,11 @@
               stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3.8 4.4h16.4L12 20.6Z"/><path d="M6.9 9.2h10.2"/>
       </symbol>
+      <!-- salt: completes the tria prima with sulphur (03) and mercury (05) -->
+      <symbol id="glyph-salt" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/>
+      </symbol>
       <symbol id="glyph-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M16.2 3.6a9 9 0 1 0 0 16.8 7.6 7.6 0 0 1 0-16.8Z"/>
@@ -90,6 +95,7 @@
     <a href="#Education">Education</a>
     <a href="#Events">Events</a>
     <a href="#work">Work</a>
+    <a href="#tools">Toolbox</a>
     <a href="#Blog">Blog</a>
     <a href="#version">Version</a>
   </nav>
@@ -417,13 +423,13 @@
         <div class="grid grid-2">
           <article class="card reveal span-full">
             <h3>Medic Recall (NHS)</h3>
-            <p>This project was a part of the <b>Software Engineering Project (SEP)</b> in 2nd Year of the Computer Science course. Along with 5 team memebers, we sought to meet the expectations of our client - <b>Dr. William Harris</b>. Dr. Harris is a resident <b>NHS</b> doctor and wishes to make an app that aides medical students studying for the <b>MSRA exam</b>. It is the largest team I have built with — <b>six people</b> over an academic year, <b>353 cards</b> across seven sprints on one <b>GitHub Projects</b> kanban board. The work then carried on as a paid <b>summer internship</b> on a second board — another 61 cards, <b>half of them mine</b> (30 I opened, 32 assigned to me).</p>
-            <p>Both boards now read all-Done, so the demo below rebuilds them from their own history — every card's creation date, its <b>Start / Target</b> dates, its sprint, its author and assignees, and the day it actually closed, taken directly from the <b>SEP GitHub</b> and the <b>MedicRecall Summer Intern repo</b>. One continuous timeline runs across both phases; the strip up top is work-in-progress over time, with my share picked out in gold. It opens on the <b>busiest day</b> in the data — <b>9 February 2025</b>, the last day of Sprint 2, with 25 cards in flight at once. Cards I opened carry a gold edge; a <b>Gantt</b> view lays every card out as a bar from added to closed, and <b>My PRs</b> shows my two most detailed and most-discussed pull requests.</p>
+            <p>My <b>Software Engineering Project (SEP)</b> in second year of the Computer Science course: a team of <b>six people</b> over an academic year, building a study app to help medical students prepare for the <b>MSRA exam</b> for our client <b>Dr. William Harris</b>, a resident <b>NHS</b> doctor. The work carried on afterwards as paid <b>summer and winter internships</b>, where I inherited two-year-old code, wrote a new scheduling algorithm, overhauled the flashcard tutor with Firebase migration scripts and integration tests, and built a full <b>Stripe payments integration</b> from scratch.</p>
+            <p>The demo below rebuilds both <b>GitHub Projects</b> boards from their own history — every card's dates, its sprint, its author and assignees, and the day it closed, taken straight from the SEP and internship repos. One timeline runs across both phases, with the work I opened or was assigned picked out in gold; a <b>Gantt</b> view lays every card out as a bar, and <b>My PRs</b> shows my two most detailed pull requests.</p>
             <div class="demo demo-tall" data-demo="kanban-demo/index.html">
               <button class="demo-play" type="button" aria-label="Load the MedicRecall kanban board replay">
                 <span class="demo-ico">▶</span>
                 <span>Scrub the board through the project</span>
-                <span class="demo-note">414 real cards taken from SEP GitHub &amp; the MedicRecall Summer Intern repo · drag the timeline · Board / Gantt / My PRs</span>
+                <span class="demo-note">real cards from the SEP &amp; internship repos · drag the timeline · Board / Gantt / My PRs</span>
               </button>
             </div>
             <div class="actions">
@@ -446,9 +452,19 @@
             </div>
           </article>
 
-          <article class="card reveal">
+          <article class="card reveal span-full">
             <h3>Scotland Yard</h3>
-            <p>This was a pair programming assignment for our <b>Object Oriented Programming</b> unit. After playing a few rounds and given skeleton code for an implementation of the Scotland Yard game, we used our new knowledge of <b>OOP</b> to get the basic features of the game working. As an extension, I implemented an <b>AI Mr.X</b> that used a rudimentary <b>Dijkstra's algorithm</b> to try and escape from the nearest player to him.</p>
+            <p>This was a pair programming assignment for our <b>Object Oriented Programming</b> unit. After playing a few rounds and given skeleton code for an implementation of the Scotland Yard game, we used our new knowledge of <b>OOP</b> to get the basic features of the game working. As an extension, I implemented an <b>AI Mr.X</b> that used a rudimentary <b>Dijkstra's algorithm</b> to try and escape from the nearest player to him. The work lived in two repos: <b>cw-model</b>, the rules engine, where the whole game — legal moves, ticket accounting, the travel log, who has won — is decided in one <b>constructor</b>; and <b>cw-ai</b>, where Moriarty scores every move Mr X could make by the <b>summed distance</b> to all five detectives and takes the largest.</p>
+            <div class="demo demo-tall" data-demo="scotland-yard-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the Scotland Yard demo">
+                <span class="demo-ico">▶</span>
+                <span>Play the detectives, and watch Moriarty think</span>
+                <span class="demo-note">the unit’s own 199-node board · every candidate move scored, live · both repos’ source</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="scotland-yard-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
           </article>
 
           <article class="card reveal span-full">
@@ -478,6 +494,23 @@
             </div>
             <div class="actions">
               <a class="btn btn-warning" href="linkedlist-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
+          </article>
+
+          <article class="card reveal span-full">
+            <h3>Dockerised spaCy Tools</h3>
+            <p>Two small <b>NLP</b> projects from when I was first learning <b>spaCy</b> — one recommends what to watch next by scoring movie synopses against a film you just saw; the other pushes six <b>garden-path sentences</b> through tokenisation and entity recognition. What matters about them is that neither is a script you have to set up: both are <b>packaged as Docker images</b>, so the whole thing is <code>docker build</code> then <code>docker run</code> and nothing else. The <b>model weights are pinned by URL in <code>requirements.txt</code></b> and installed during the build, so <b>en_core_web_md</b> and <b>en_core_web_sm</b> ship <b>inside the image</b> — there is no download step at run time and no version to get wrong. One image is built on <b>python:3.7-slim</b>, the other on <b>PyPy</b>.</p>
+            <div class="demo demo-tall" data-demo="docker-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the Docker build and run demo">
+                <span class="demo-ico">▶</span>
+                <span>Build the image, then run the container</span>
+                <span class="demo-note">both Dockerfiles verbatim, annotated layer by layer · real output from both containers</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="docker-demo/index.html" target="_blank">Open demo ↗</a>
+              <a class="btn" href="https://github.com/TinayeSC/semantic-similarity" target="_blank">semantic-similarity ↗</a>
+              <a class="btn" href="https://github.com/TinayeSC/garden-path-nlp" target="_blank">garden-path-nlp ↗</a>
             </div>
           </article>
 
@@ -648,6 +681,93 @@
     </div>
   </section>
 
+
+  <!-- TOOLBOX ------------------------------------------------------------
+       An orbiting cloud of everything I've actually built with. The markup
+       is a plain <ul> on purpose: with no JS (or on a narrow screen) it
+       stays a readable list of chips, sized by weight. JS lifts the same
+       <li>s onto a slowly turning sphere.
+
+       data-w  — 1…10, roughly how much I've written in it. Edit these
+                 freely; nothing else needs changing.
+       data-c  — category, for the colour + the legend filter.
+       data-n  — where it was used; shown in the readout on hover.
+       -------------------------------------------------------------------->
+  <section id="tools">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="sec-num">07 — Toolbox</span>
+        <h2>Languages, tools &amp; systems</h2>
+        <p>Everything here is something I have shipped, submitted or deployed with — nothing is on this list because I read about it. Size is roughly how much I have actually written in it. Hover or tap a term to see where it was used.</p>
+      </div>
+
+      <div class="orbit reveal" data-orbit>
+        <ul class="orbit-list">
+          <!-- languages -->
+          <li data-c="lang" data-w="10" data-n="The dissertation, both computer vision projects, the AI coursework and the warehouse agent.">Python</li>
+          <li data-c="lang" data-w="8"  data-n="A year on MedicRecall — the flashcard tutor, the scheduling algorithm, the Stripe flow.">Dart</li>
+          <li data-c="lang" data-w="6"  data-n="The sketch interpreter and a doubly linked list, both written from scratch.">C</li>
+          <li data-c="lang" data-w="6"  data-n="Scotland Yard for the OOP unit, including an AI Mr. X.">Java</li>
+          <li data-c="lang" data-w="6"  data-n="Quill's frontend, on Vite.">TypeScript</li>
+          <li data-c="lang" data-w="6"  data-n="FirstTouch's in-browser ML — and every demo on this page.">JavaScript</li>
+          <li data-c="lang" data-w="5"  data-n="Game of Life: goroutines and channels, then a distributed version on EC2.">Go</li>
+          <li data-c="lang" data-w="5"  data-n="SWI-Prolog — the Grid World agents, and the grammar component of my dissertation.">Prolog</li>
+          <li data-c="lang" data-w="3"  data-n="The functional programming unit.">Haskell</li>
+
+          <!-- ML &amp; data -->
+          <li data-c="ml"   data-w="8" data-n="Pretraining the neurosymbolic language models on Isambard 3 and Colab A100s.">PyTorch</li>
+          <li data-c="ml"   data-w="7" data-n="Hand-implemented convolution, gradients and Hough transforms sit on top of it.">NumPy</li>
+          <li data-c="ml"   data-w="6" data-n="The dartboard detector's cascade stage, and the stereo reconstruction.">OpenCV</li>
+          <li data-c="ml"   data-w="5" data-n="Inductive Logic Programming — it induced the grammar that constrains my model.">ALEPH</li>
+          <li data-c="ml"   data-w="5" data-n="The machine learning unit.">scikit-learn</li>
+          <li data-c="ml"   data-w="5" data-n="Corpus wrangling for the dissertation, and the ML unit.">pandas</li>
+          <li data-c="ml"   data-w="4" data-n="Running qwen3:8b locally for the warehouse agent, over its REST API.">Ollama</li>
+          <li data-c="ml"   data-w="4" data-n="Part-of-speech and dependency tags for my domain tokeniser.">spaCy</li>
+          <li data-c="ml"   data-w="4" data-n="Tokenisation experiments while building the Mayoniser.">NLTK</li>
+          <li data-c="ml"   data-w="3" data-n="Rendering the stereo pair the 3D reconstruction works from.">Open3D</li>
+
+          <!-- systems &amp; cloud -->
+          <li data-c="sys"  data-w="6" data-n="semantic-similarity and garden-path-nlp both ship as images — spaCy and its model weights baked in at build time, so they run with one command.">Docker</li>
+          <li data-c="sys"  data-w="5" data-n="MedicRecall's backend — I wrote the migration scripts that reshaped large parts of it.">Firebase</li>
+          <li data-c="sys"  data-w="5" data-n="Lattice Boltzmann optimisations on Isambard 3, for the HPC unit.">MPI</li>
+          <li data-c="sys"  data-w="5" data-n="Shared-memory parallelism in the same HPC coursework.">OpenMP</li>
+          <li data-c="sys"  data-w="4" data-n="Vectorising the inner loops of the LBM solver.">SIMD</li>
+          <li data-c="sys"  data-w="4" data-n="Bristol's supercomputer: HPC coursework and dissertation training runs.">Isambard 3</li>
+          <li data-c="sys"  data-w="4" data-n="A100 GPUs for the pretraining regimes.">Google Colab</li>
+          <li data-c="sys"  data-w="4" data-n="Hosting the distributed Game of Life.">AWS EC2</li>
+          <li data-c="sys"  data-w="4" data-n="Debugging Stripe's production webhooks from the console.">Google Cloud</li>
+          <li data-c="sys"  data-w="4" data-n="Quill's datastore.">MongoDB</li>
+          <li data-c="sys"  data-w="3" data-n="Where Quill is deployed.">Render</li>
+
+          <!-- frameworks &amp; tools -->
+          <li data-c="tool" data-w="8" data-n="Every project on this page, and two shared boards across a team of six.">Git</li>
+          <li data-c="tool" data-w="7" data-n="Quill was built with it, alongside an Obsidian LLM wiki.">Claude Code</li>
+          <li data-c="tool" data-w="5" data-n="Quill's backend.">FastAPI</li>
+          <li data-c="tool" data-w="7" data-n="MedicRecall's whole UI, across two internships.">Flutter</li>
+          <li data-c="tool" data-w="5" data-n="Quill's frontend.">React</li>
+          <li data-c="tool" data-w="5" data-n="A payments integration built from scratch, webhooks included.">Stripe</li>
+          <li data-c="tool" data-w="5" data-n="The SEP board and the internship board — replayed in the MedicRecall demo above.">GitHub Projects</li>
+          <li data-c="tool" data-w="4" data-n="The bootcamp capstone: three apps, no models, all URLconf.">Django</li>
+          <li data-c="tool" data-w="4" data-n="Quill's build tooling.">Vite</li>
+          <li data-c="tool" data-w="4" data-n="Day to day, alongside Claude Code.">Copilot</li>
+          <li data-c="tool" data-w="3" data-n="The window my sketch interpreter draws into.">SDL</li>
+          <li data-c="tool" data-w="3" data-n="An LLM wiki that kept Quill's development consistent.">Obsidian</li>
+          <li data-c="tool" data-w="2" data-n="Quill's email notifications.">Resend</li>
+        </ul>
+      </div>
+
+      <div class="orbit-foot reveal">
+        <div class="orbit-legend" role="group" aria-label="Filter by category">
+          <button type="button" class="orbit-chip is-on" data-filter="lang">Languages</button>
+          <button type="button" class="orbit-chip is-on" data-filter="ml">ML &amp; data</button>
+          <button type="button" class="orbit-chip is-on" data-filter="sys">Systems &amp; cloud</button>
+          <button type="button" class="orbit-chip is-on" data-filter="tool">Frameworks &amp; tools</button>
+        </div>
+        <p class="orbit-readout" aria-live="polite"><span class="orbit-hint">Drag to spin it. Hover a term for where it was used.</span></p>
+      </div>
+    </div>
+  </section>
+
   <!-- CURRENTLY READING -->
   <section id="cbooks" class="books-section">
     <div class="container blog-inner reveal">
@@ -727,7 +847,7 @@
   <!-- CONTACT FINALE -->
   <section id="contact" class="contact-final">
     <div class="container">
-      <span class="sec-num">07 — Contact</span>
+      <span class="sec-num">08 — Contact</span>
       <h2 class="word-reveal" data-reveal>Let's build something.</h2>
       <p class="lede">Open to graduate and early-career roles in AI, software and research engineering — and always happy to talk about neurosymbolic AI, a good chess game, or an idea worth building.</p>
       <div class="contact-links">
@@ -1458,7 +1578,8 @@
         { n: '04', name: 'Education', glyph: 'air',     href: '#Education' },
         { n: '05', name: 'Events',    glyph: 'mercury', href: '#Events' },
         { n: '06', name: 'Work',      glyph: 'earth',   href: '#work' },
-        { n: '07', name: 'Contact',   glyph: 'luna',    href: '#contact' }
+        { n: '07', name: 'Toolbox',   glyph: 'salt',    href: '#tools' },
+        { n: '08', name: 'Contact',   glyph: 'luna',    href: '#contact' }
       ];
       const glyphSVG = (id) => '<svg viewBox="0 0 24 24"><use href="#glyph-' + id + '"/></svg>';
       // A drafted ring, not an emblem: two hairline circles and a tick band.
@@ -1669,6 +1790,221 @@
 
       addEventListener('scroll', start, { passive: true });
       start();
+    })();
+
+    /* ------------------------------------------------------------------
+       THE TOOLBOX ORBIT
+       Lifts the plain <ul> of terms onto a slowly turning sphere. Points
+       come from a Fibonacci lattice (even spacing, no clustering at the
+       poles); each term's size is its data-w, then scaled again by how
+       near the front of the sphere it currently sits, so depth reads.
+
+       It stays the readable list it is in the markup when: there is no
+       JS, the viewport is too narrow for a sphere to mean anything, or
+       the reader has asked for reduced motion.
+       ------------------------------------------------------------------ */
+    (() => {
+      const stage = document.querySelector('[data-orbit]');
+      if (!stage) return;
+      const list = stage.querySelector('.orbit-list');
+      const items = Array.from(list.querySelectorAll('li'));
+      if (!items.length) return;
+
+      const readout = document.querySelector('.orbit-readout');
+      const chips   = Array.from(document.querySelectorAll('.orbit-chip'));
+      const hintHTML = readout ? readout.innerHTML : '';
+      const reduce  = matchMedia('(prefers-reduced-motion: reduce)');
+      const narrow  = matchMedia('(max-width: 700px)');
+
+      // --- one Fibonacci point per term, shuffled so the categories are
+      //     mixed through the sphere rather than banded by source order ---
+      const N = items.length;
+      const GOLDEN = Math.PI * (1 + Math.sqrt(5));
+      const order = items.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {          // deterministic-ish
+        const j = (i * 7 + 3) % (i + 1);                    // no Math.random:
+        [order[i], order[j]] = [order[j], order[i]];        // same every load
+      }
+      const pts = items.map((el, i) => {
+        const k   = order[i] + 0.5;
+        const phi = Math.acos(1 - 2 * k / N);
+        const th  = GOLDEN * k;
+        return {
+          el,
+          x: Math.sin(phi) * Math.cos(th),
+          y: Math.sin(phi) * Math.sin(th),
+          z: Math.cos(phi),
+          w: Math.max(1, Math.min(10, parseFloat(el.dataset.w) || 5))
+        };
+      });
+
+      // weight → base type size. The range is deliberately narrow: the
+      // depth scale multiplies it again by up to 1.5×, and past that the
+      // small terms stop being legible at the back of the sphere.
+      pts.forEach((p) => {
+        p.size = 0.82 + (p.w - 1) / 9 * 0.70;               // rem, 0.82…1.52
+        p.el.style.fontSize = p.size.toFixed(3) + 'rem';
+      });
+
+      let R = 0, cx = 0, cy = 0, raf = 0, on = false;
+      // Camera distance in sphere radii. Nearer than ~2.5 and the front
+      // terms balloon; further and the sphere flattens into a disc.
+      const PERSP = 3.0;
+
+      // rotation state, and the velocity the pointer steers
+      let ax = -0.22, ay = 0.4;
+      let vx = 0, vy = 0.0022;
+      const IDLE_Y = 0.0022, IDLE_X = 0.00035;
+      let tx = IDLE_X, ty = IDLE_Y;
+      let hovered = null, dragging = false, lastX = 0, lastY = 0, moved = false;
+
+      function measure() {
+        const w = stage.clientWidth;
+        R = Math.min(w * 0.40, 300);
+        // Terms reach ~1.06 R from centre (the silhouette sits at z≈0, where
+        // the perspective scale is ~1), so the box is sized off that, not R.
+        const h = Math.round(R * 2.2);
+        stage.style.setProperty('--orbit-h', h + 'px');
+        cx = w / 2;
+        cy = h / 2;
+      }
+
+      function draw() {
+        const cosY = Math.cos(ay), sinY = Math.sin(ay);
+        const cosX = Math.cos(ax), sinX = Math.sin(ax);
+        for (const p of pts) {
+          const x1 =  p.x * cosY + p.z * sinY;
+          const z1 = -p.x * sinY + p.z * cosY;
+          const y2 =  p.y * cosX + z1 * sinX;
+          const z2 = -p.y * sinX + z1 * cosX;
+
+          const k = PERSP / (PERSP - z2);                   // 0.75 … 1.50
+          const near = (z2 + 1) / 2;                        // 0 back → 1 front
+          const st = p.el.style;
+          st.transform =
+            'translate3d(' + (cx + x1 * R * k).toFixed(1) + 'px,' +
+                             (cy + y2 * R * k).toFixed(1) + 'px,0) ' +
+            'translate(-50%,-50%) scale(' + k.toFixed(3) + ')';
+          st.opacity = (0.32 + near * 0.68).toFixed(3);
+          st.zIndex  = (100 + Math.round(z2 * 100)).toString();
+        }
+      }
+
+      function tick() {
+        vx += (tx - vx) * 0.06;
+        vy += (ty - vy) * 0.06;
+        ax += vx;
+        ay += vy;
+        ax = Math.max(-0.62, Math.min(0.62, ax));           // never tips past
+        draw();                                             // a readable tilt
+        raf = requestAnimationFrame(tick);
+      }
+
+      function say(el) {
+        if (!readout) return;
+        if (!el) { readout.innerHTML = hintHTML; return; }
+        readout.innerHTML =
+          '<b>' + el.textContent + '</b> — ' +
+          (el.dataset.n || '').replace(/[<>]/g, '');
+      }
+
+      function enter(el) { hovered = el; el.classList.add('is-lit'); tx = ty = 0; say(el); }
+      function leave(el) {
+        if (hovered !== el) return;
+        hovered = null; el.classList.remove('is-lit');
+        tx = IDLE_X; ty = IDLE_Y; say(null);
+      }
+
+      items.forEach((el) => {
+        el.tabIndex = 0;
+        el.addEventListener('pointerenter', () => enter(el));
+        el.addEventListener('pointerleave', () => leave(el));
+        el.addEventListener('focus', () => enter(el));
+        el.addEventListener('blur',  () => leave(el));
+        // touch: a tap is the only way in, so make it read the term out —
+        // but a tap that was really the end of a spin is not a tap
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (!moved) enter(el);
+        });
+      });
+
+      // --- drag to spin ---------------------------------------------------
+      stage.addEventListener('pointerdown', (e) => {
+        if (!on) return;
+        dragging = true; moved = false;
+        lastX = e.clientX; lastY = e.clientY;
+        stage.setPointerCapture(e.pointerId);
+        stage.classList.add('is-dragging');
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!on || !dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+        lastX = e.clientX; lastY = e.clientY;
+        ay += dx * 0.006;
+        ax = Math.max(-0.62, Math.min(0.62, ax + dy * 0.004));
+        vy = dx * 0.006; vx = dy * 0.004;                   // carry the throw
+      });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        stage.classList.remove('is-dragging');
+        if (!hovered) { tx = IDLE_X; ty = IDLE_Y; }
+      };
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+
+      // --- category filter -------------------------------------------------
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          chip.classList.toggle('is-on');
+          const live = chips.filter((c) => c.classList.contains('is-on'))
+                            .map((c) => c.dataset.filter);
+          // all off reads as a broken widget, not a filter — put it back
+          if (!live.length) { chips.forEach((c) => c.classList.add('is-on')); }
+          const shown = chips.filter((c) => c.classList.contains('is-on'))
+                             .map((c) => c.dataset.filter);
+          items.forEach((el) => {
+            el.classList.toggle('is-dim', !shown.includes(el.dataset.c));
+          });
+        });
+      });
+
+      // --- turn the sphere on only where it earns its space ---------------
+      function apply(force) {
+        const want = !narrow.matches;
+        if (want === on && !force) { if (on) { measure(); draw(); } return; }
+        on = want;
+        stage.classList.toggle('is-orbiting', on);
+        cancelAnimationFrame(raf);
+        if (!on) {
+          items.forEach((el) => {
+            el.style.transform = el.style.opacity = el.style.zIndex = '';
+          });
+          stage.style.removeProperty('--orbit-h');
+          return;
+        }
+        measure();
+        if (reduce.matches) { draw(); return; }             // one still frame
+        raf = requestAnimationFrame(tick);
+      }
+
+      addEventListener('resize', () => apply(), { passive: true });
+      narrow.addEventListener('change', () => apply());
+      reduce.addEventListener('change', () => apply(true));
+
+      // pause off-screen — 42 transforms a frame is not worth paying for
+      // while the reader is three sections away
+      new IntersectionObserver((es) => {
+        es.forEach((en) => {
+          if (!on || reduce.matches) return;
+          cancelAnimationFrame(raf);
+          if (en.isIntersecting) raf = requestAnimationFrame(tick);
+        });
+      }, { rootMargin: '120px' }).observe(stage);
+
+      apply();
     })();
 
     // Auto-resize the Feather (Quill) booking iframe to its content

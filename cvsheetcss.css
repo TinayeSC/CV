@@ -2744,3 +2744,184 @@ form#subscribeForm button:hover {
   .spatial.is-ready,
   .spatial.is-ready .spatial-slot { transition: none; }
 }
+
+/* ============================================================
+   THE TOOLBOX ORBIT
+   A cloud of terms on a slowly turning sphere. The markup is a
+   plain <ul>; everything below is layered on top of that, so
+   without JS (or under 700px, or under reduced motion) it falls
+   back to the chip list styled at the bottom of this block.
+   ============================================================ */
+
+.orbit {
+  position: relative;
+  margin: 0 auto;
+  max-width: 1000px;
+}
+
+.orbit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.orbit-list li {
+  font-family: var(--mono);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--text-dim);
+  cursor: default;
+  transition: color 200ms var(--ease-spatial, ease),
+              text-shadow 200ms var(--ease-spatial, ease);
+}
+
+/* Category tints, drawn from the page's own metals — vitriol, aether and
+   copper. Gold is deliberately NOT one of them: it is reserved for the
+   term under the pointer, which is the only thing that should glow. */
+.orbit-list li[data-c="lang"] { color: #ded4c2; }   /* parchment  · languages */
+.orbit-list li[data-c="ml"]   { color: #7fc7b4; }   /* vitriol    · ML & data */
+.orbit-list li[data-c="sys"]  { color: #a99bea; }   /* aether     · systems   */
+.orbit-list li[data-c="tool"] { color: #dfa07e; }   /* copper     · tools     */
+
+/* ---- sphere mode (JS adds .is-orbiting) ---- */
+.orbit.is-orbiting {
+  height: var(--orbit-h, 560px);
+  touch-action: none;               /* drag spins, it does not scroll */
+  cursor: grab;
+  /* No edge mask: a term's label extends well past the point it is anchored
+     to, so any vignette tight enough to be visible clipped the ends off the
+     longest names ("Google Cloud", "scikit-learn"). The depth opacity below
+     already softens the back of the sphere, and a sphere is allowed a
+     silhouette. */
+}
+.orbit.is-orbiting.is-dragging { cursor: grabbing; }
+
+.orbit.is-orbiting .orbit-list li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  cursor: pointer;
+  padding: 2px 4px;                 /* a little slack for the pointer */
+}
+
+/* the term under the pointer: gold, lifted, and the only thing glowing */
+.orbit-list li.is-lit {
+  color: var(--au, #e2b76c) !important;
+  text-shadow: 0 0 22px rgba(226, 183, 108, 0.55);
+}
+.orbit-list li:focus-visible {
+  outline: 1px solid var(--au, #e2b76c);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* filtered out — still there, just no longer competing for attention */
+.orbit-list li.is-dim {
+  opacity: 0.12 !important;
+  pointer-events: none;
+  filter: grayscale(1);
+}
+
+/* ---- legend + readout ---- */
+.orbit-foot {
+  max-width: 1000px;
+  margin: 18px auto 0;   /* clearance under the lowest terms of the sphere */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 18px;
+}
+
+.orbit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.orbit-chip {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease, opacity 200ms ease;
+}
+.orbit-chip::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 7px;
+  vertical-align: 1px;
+  background: currentColor;
+}
+.orbit-chip[data-filter="lang"].is-on { color: #ddc79a; }
+.orbit-chip[data-filter="ml"].is-on   { color: #93bfb2; }
+.orbit-chip[data-filter="sys"].is-on  { color: #b3aede; }
+.orbit-chip[data-filter="tool"].is-on { color: #cbb0a0; }
+.orbit-chip.is-on { border-color: color-mix(in srgb, currentColor 34%, transparent); }
+.orbit-chip:not(.is-on) { opacity: 0.42; }
+.orbit-chip:hover { border-color: var(--border-strong); }
+
+.orbit-readout {
+  flex: 1 1 320px;
+  min-height: 2.6em;
+  margin: 0 0 0 auto;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+  text-align: right;
+}
+.orbit-readout b {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--au, #e2b76c);
+}
+.orbit-hint { color: var(--text-muted); font-style: italic; }
+
+/* ---- fallback: no JS, narrow screens, or reduced motion ----
+   the same <li>s as a drifting chip cloud. Weight still reads,
+   because the inline font-size JS sets survives — and when JS
+   never ran, the chips are simply all one size. */
+.orbit:not(.is-orbiting) .orbit-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  padding: 8px 0;
+}
+.orbit:not(.is-orbiting) .orbit-list li {
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.8rem !important;     /* chips read better evenly sized */
+  animation: orbitBob 7s ease-in-out infinite alternate;
+}
+/* four offset phases, so the cloud breathes instead of pulsing as one */
+.orbit:not(.is-orbiting) .orbit-list li:nth-child(4n+1) { animation-delay: -0.0s; }
+.orbit:not(.is-orbiting) .orbit-list li:nth-child(4n+2) { animation-delay: -1.7s; }
+.orbit:not(.is-orbiting) .orbit-list li:nth-child(4n+3) { animation-delay: -3.4s; }
+.orbit:not(.is-orbiting) .orbit-list li:nth-child(4n)   { animation-delay: -5.1s; }
+
+@keyframes orbitBob {
+  from { transform: translateY(-3px); }
+  to   { transform: translateY(3px); }
+}
+
+@media (max-width: 700px) {
+  .orbit-foot { flex-direction: column; }
+  .orbit-readout { text-align: left; margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-list li { animation: none !important; }
+}
