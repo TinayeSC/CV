@@ -119,7 +119,7 @@
         <div class="hero-links">
           <a href="https://github.com/TinayeSC" target="_blank">GitHub</a>
           <a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank">LinkedIn</a>
-          <a href="Files/publicCV_240826.pdf" target="_blank">CV (PDF)</a>
+          <a href="Files/cv.pdf" target="_blank">CV (PDF)</a>
         </div>
       </div>
       <figure class="hero-portrait reveal">
@@ -424,11 +424,15 @@
 
       </div><!-- /carousel -->
 
-      <!-- the smaller builds stay a plain list under the carousel: they are
-           a paragraph each, and a ring of one-paragraph cards is a fairground -->
+      <!-- the smaller builds stay a list under the carousel — they are a
+           paragraph each, and a ring of one-paragraph cards is a fairground —
+           but seven of them with a demo apiece is a long way down the page, so
+           data-stack holds them in the same scrolling panel the later sections
+           use. The value is the panel's own label, since the nearest <h2> here
+           says "Projects" and this is only part of that section. -->
       <div class="small-builds">
         <h4 class="sec-label">Earlier coursework &amp; smaller builds</h4>
-        <div class="grid grid-2">
+        <div class="grid grid-2" data-stack="Earlier coursework &amp; smaller builds">
           <article class="card reveal span-full">
             <h3>Medic Recall (NHS)</h3>
             <p>My <b>Software Engineering Project (SEP)</b> in second year of the Computer Science course: a team of <b>six people</b> over an academic year, building a study app to help medical students prepare for the <b>MSRA exam</b> for our client <b>Dr. William Harris</b>, a resident <b>NHS</b> doctor. The work carried on afterwards as paid <b>summer and winter internships</b>, where I inherited two-year-old code, wrote a new scheduling algorithm, overhauled the flashcard tutor with Firebase migration scripts and integration tests, and built a full <b>Stripe payments integration</b> from scratch.</p>
@@ -864,7 +868,7 @@
       <div class="contact-links">
         <a href="https://github.com/TinayeSC" target="_blank">GitHub ↗</a>
         <a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank">LinkedIn ↗</a>
-        <a href="Files/publicCV_240826.pdf" target="_blank">CV (PDF) ↗</a>
+        <a href="Files/cv.pdf" target="_blank">CV (PDF) ↗</a>
       </div>
     </div>
   </section>
@@ -1287,7 +1291,10 @@
 
       const section = grid.closest('section');
       const heading = section && section.querySelector('h2');
-      const label = heading ? heading.textContent.trim() : 'Entries';
+      //  data-stack may carry its own label, for a panel that is only part of
+      //  the section it sits in
+      const label = grid.dataset.stack ||
+        (heading ? heading.textContent.trim() : 'Entries');
 
       // -- structure -------------------------------------------------------
       const stack = document.createElement('div');
@@ -1446,13 +1453,19 @@
 
       const stage = el('div', 'phone-stage reveal');
 
-      const aside = el('div', 'phone-aside',
+      //  The aside has two faces: the index you see with the phone on its home
+      //  screen, and — once an app is open — that project's writing, its
+      //  progress and its links. The phone screen itself is then given over
+      //  entirely to the thing running inside it.
+      const aside = el('div', 'phone-aside');
+      const intro = el('div', 'aside-face aside-intro is-on',
         '<h3>Five apps, one of them nearly shipping.</h3>' +
         '<p>Everything I have open at the moment, laid out the way I actually ' +
         'think about it. Tap an app to open it — two of them run live inside ' +
         'the screen.</p>');
       const key = el('ul', 'phone-key');
-      aside.appendChild(key);
+      intro.appendChild(key);
+      aside.appendChild(intro);
 
       const phone = el('div', 'phone');
       phone.appendChild(el('span', 'phone-vol'));
@@ -1513,28 +1526,58 @@
           (stg ? stg.textContent.trim() + ', ' : '') + pct + '% complete');
         apps.appendChild(btn);
 
-        // the app itself
+        //  The card is split in two. What can *run* — a live embed, a
+        //  click-to-load demo — is given the whole phone screen; the writing,
+        //  the progress meter and the links go to the panel beside it. The
+        //  original child order is kept so the ≤900px fallback can put the
+        //  card back exactly as the document wrote it.
+        const order = Array.prototype.slice.call(card.children);
+        const media = order.filter((n) => n.matches('.embed-frame, .demo'));
+        const copy  = order.filter((n) => !n.matches('.embed-frame, .demo, .work-head'));
+
+        // the app itself — the screen, and nothing but what is running on it
         const view = el('div', 'phone-appview');
         view.setAttribute('role', 'region');
         view.setAttribute('aria-label', name);
         view.tabIndex = -1;
-        const bar = el('div', 'appview-bar');
-        bar.style.setProperty('--t1', tint[0]);
-        bar.style.setProperty('--t2', tint[1] || tint[0]);
-        const back = el('button', 'appview-back', chevron);
-        back.type = 'button';
-        back.setAttribute('aria-label', 'Back to home screen');
-        bar.appendChild(back);
-        const avIco = el('span', 'av-ico', glyph);
-        avIco.style.setProperty('--t1', tint[0]);
-        avIco.style.setProperty('--t2', tint[1] || tint[0]);
-        bar.appendChild(avIco);
-        bar.appendChild(el('span', 'av-name', name));
-        if (tag) bar.appendChild(el('span', 'av-tag', tag.textContent.trim()));
-        const scroll = el('div', 'appview-scroll');
-        view.appendChild(bar);
-        view.appendChild(scroll);
+        view.style.setProperty('--t1', tint[0]);
+        view.style.setProperty('--t2', tint[1] || tint[0]);
+        const screenStage = el('div', 'appview-stage');
+        view.appendChild(screenStage);
+        //  nothing to run yet: the phone shows the app's launch screen, which
+        //  is the honest answer rather than an empty pane
+        if (!media.length) {
+          const splash = el('div', 'appview-splash',
+            '<span class="sp-ico">' + glyph + '</span>' +
+            '<p class="sp-name">' + name + '</p>' +
+            '<p class="sp-stage">' + (stg ? stg.textContent.trim() : '') + '</p>' +
+            '<p class="sp-note">nothing to run yet</p>');
+          splash.querySelector('.sp-ico').style.setProperty('--t1', tint[0]);
+          splash.querySelector('.sp-ico').style.setProperty('--t2', tint[1] || tint[0]);
+          screenStage.appendChild(splash);
+        }
         screen.appendChild(view);
+
+        // the panel beside the phone: this project, in words
+        const panel = el('div', 'aside-face aside-panel');
+        const backLink = el('button', 'aside-back',
+          chevron + '<span>All apps</span>');
+        backLink.type = 'button';
+        backLink.addEventListener('click', () => close());
+        panel.appendChild(backLink);
+        const head = el('div', 'ap-head');
+        const apIco = el('span', 'ap-ico', glyph);
+        apIco.style.setProperty('--t1', tint[0]);
+        apIco.style.setProperty('--t2', tint[1] || tint[0]);
+        head.appendChild(apIco);
+        const headText = el('div', 'ap-head-text');
+        headText.appendChild(el('h3', 'ap-name', name));
+        if (tag) headText.appendChild(el('p', 'ap-tag', tag.textContent.trim()));
+        head.appendChild(headText);
+        panel.appendChild(head);
+        const body = el('div', 'ap-body');
+        panel.appendChild(body);
+        aside.appendChild(panel);
 
         // the index in the aside, a second way into the same app
         const row = el('li', null,
@@ -1542,9 +1585,9 @@
         row.addEventListener('click', () => open(i));
         key.appendChild(row);
 
-        back.addEventListener('click', () => close());
         btn.addEventListener('click', () => open(i));
-        return { card, view, scroll, btn, row, name, pct, stage: stg, tint };
+        return { card, view, screenStage, panel, body, order, media, copy,
+                 btn, row, name, pct, stage: stg, tint };
       });
 
       // widget: whatever is furthest along
@@ -1564,7 +1607,7 @@
         '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8z"/></svg></a>' +
         '<a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank" rel="noopener" aria-label="LinkedIn">' +
         '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM3 8.5h3v12H3zM9 8.5h2.9v1.6h.1c.4-.8 1.4-1.7 3-1.7 3.2 0 3.8 2 3.8 4.7v7.4h-3v-6.6c0-1.6 0-3.6-2.2-3.6s-2.5 1.7-2.5 3.5v6.7H9z"/></svg></a>' +
-        '<a href="Files/publicCV_240826.pdf" target="_blank" rel="noopener" aria-label="CV as a PDF">' +
+        '<a href="Files/cv.pdf" target="_blank" rel="noopener" aria-label="CV as a PDF">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></a>');
       home.appendChild(el('div', 'phone-pager', '<i></i><i></i>'));
       home.appendChild(dock);
@@ -1594,18 +1637,23 @@
         v.view.style.setProperty('--oy', ((r.top + r.height / 2 - s.top) / s.height * 100) + '%');
         v.view.classList.add('is-open');
         phone.classList.add('is-open');
+        stage.classList.add('is-running');
         islLabel.textContent = v.name + ' · ' + v.pct + '%';
         openIdx = i;
         views.forEach((o, j) => {
           o.row.classList.toggle('is-open', j === i);
           o.view.inert = j !== i;
+          o.panel.classList.toggle('is-on', j === i);
+          o.panel.inert = j !== i;
         });
+        intro.classList.remove('is-on');
+        intro.inert = true;
         home.inert = true;
-        // the meter observer keys off visibility, which a closed app never
-        // reaches — fill it here instead
-        const fill = v.card.querySelector('.meter > span');
+        // the meter observer keys off visibility, which a closed panel never
+        // reaches — fill it here instead (the meter lives in the panel now,
+        // not in the card shell, which is emptied when the phone is armed)
+        const fill = v.panel.querySelector('.meter > span');
         if (fill && !fill.style.width) fill.style.width = v.pct + '%';
-        v.scroll.scrollTop = 0;
         v.view.focus({ preventScroll: true });
       }
 
@@ -1615,7 +1663,12 @@
         v.view.classList.remove('is-open');
         v.view.inert = true;
         v.row.classList.remove('is-open');
+        v.panel.classList.remove('is-on');
+        v.panel.inert = true;
+        intro.classList.add('is-on');
+        intro.inert = false;
         phone.classList.remove('is-open');
+        stage.classList.remove('is-running');
         home.inert = false;
         const btn = v.btn;
         openIdx = -1;
@@ -1662,14 +1715,21 @@
             v.card.classList.remove('reveal');   // the stage reveals instead
             v.card.style.opacity = '';
             v.card.style.transform = '';
-            v.scroll.appendChild(v.card);
+            v.media.forEach((n) => v.screenStage.appendChild(n));
+            v.copy.forEach((n) => v.body.appendChild(n));
+            v.card.remove();                     // the shell has nothing left in it
             v.view.inert = true;
+            v.panel.inert = true;
           });
           grid.classList.add('is-parked');
           stage.classList.add('is-armed');
         } else {
           close();
-          views.forEach((v) => grid.appendChild(v.card));
+          views.forEach((v) => {
+            //  reassemble the card in the order the document wrote it
+            v.order.forEach((n) => v.card.appendChild(n));
+            grid.appendChild(v.card);
+          });
           grid.classList.remove('is-parked');
           stage.classList.remove('is-armed');
         }
