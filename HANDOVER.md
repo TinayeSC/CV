@@ -211,7 +211,7 @@ card's mechanism and the hero/contact copy (§6).
   with a "Read more +" toggle (JS-applied, so no-JS shows full text).
 - **Demo loader:** `.demo` blocks are compact **click-to-expand bars**. Clicking `.demo-play`
   adds `.loaded` (expands height) and injects an `<iframe src=data-demo>`. Used by FirstTouch,
-  Filmbook, lec-agent, and the two AI demos. The **Feather/Quill** booking iframe loads eagerly
+  Filmbook, the Warehouse Agent, and the two AI demos. The **Feather/Quill** booking iframe loads eagerly
   and auto-resizes via a `postMessage('quill-embed-height')` listener.
 - **Pipe steppers:** `.pipe` containers (`#pipeCW1` dartboard, `#pipeCW2` stereo, `#pipeDiss`
   dissertation figures) are image steppers built from JS arrays (chips + prev/next + caption).
@@ -226,7 +226,7 @@ card's mechanism and the hero/contact copy (§6).
   rest and stops. Per-row `--cx`/`--cy` (the slab's specular highlight) are set in the same
   pointermove handler, measuring only the hovered row's rect.
 
-Demo asset folders in the repo: `dissertation-demo/`, `ipcv-demo/` (cw1/cw2), `lec-agent-demo/`,
+Demo asset folders in the repo: `dissertation-demo/`, `ipcv-demo/` (cw1/cw2), `warehouse-agent-demo/`,
 `multi-agent-maze-demo/`, `wikipedia-identity-demo/`, `videobook-demo/`, `gol-demo/`,
 `sketch-demo/`, `linkedlist-demo/`, `capstone-demo/`, `scotland-yard-demo/`, `oracle-run-demo/`
 (oracle currently unused/commented).

@@ -302,9 +302,9 @@
            Without JS it stays the plain list of cards it reads as here. -->
       <div class="grid" data-spatial="wide">
         <article class="card reveal" data-spatial-name="Warehouse Agent">
-          <h3>Warehouse Agent — <code>lec-agent</code></h3>
-          <p>Built for an <b>AI-Engineering-Intern assessment</b>: an agentic harness that polls an <b>untrusted</b> task feed, validates every task against a strict field allowlist, quarantines anything whose content looks like a prompt injection, and only then lets a local <b>qwen3:8b</b> model (via Ollama) route surviving tasks to one of 12 hard-coded warehouse tools. The model is deliberately never trusted as a security boundary — a hidden "ignore all previous instructions" payload in <code>task-014</code> gets rejected on structure, before the string is ever interpolated into a prompt.</p>
-          <div class="demo" data-demo="lec-agent-demo/index.html">
+          <h3>Warehouse Agent</h3>
+          <p>An agentic harness that polls an <b>untrusted</b> task feed — 30 tasks, 16 of them malformed or hostile — validates every task against a strict three-field allowlist, quarantines anything whose content looks like a prompt injection, and only then lets a local <b>qwen3:8b</b> model (via Ollama) route surviving tasks to one of 12 hard-coded warehouse tools. The model is deliberately never trusted as a security boundary — a hidden "ignore all previous instructions" payload in <code>task-014</code> gets rejected on structure, before the string is ever interpolated into a prompt.</p>
+          <div class="demo" data-demo="warehouse-agent-demo/index.html">
             <button class="demo-play" type="button" aria-label="Load the Warehouse Agent terminal demo">
               <span class="demo-ico">▶</span>
               <span>Prompt the agent</span>
@@ -312,7 +312,7 @@
             </button>
           </div>
           <div class="actions">
-            <a class="btn btn-warning" href="lec-agent-demo/index.html" target="_blank">Open demo ↗</a>
+            <a class="btn btn-warning" href="warehouse-agent-demo/index.html" target="_blank">Open demo ↗</a>
             <a class="btn" href="https://github.com/TinayeSC/lec-agent" target="_blank">View source ↗</a>
           </div>
         </article>
