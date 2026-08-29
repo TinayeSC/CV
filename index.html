@@ -192,10 +192,14 @@
             </p>
       </div>
 
-      <!-- data-spatial: JS lifts these five rows into a 3D carousel (see the
-           spatial carousel block in the script). Without JS they stay a list. -->
-      <div class="grid grid-2" data-spatial>
-         <article class="card work-card reveal" data-progress="75">
+      <!-- data-phone: JS lifts these five rows onto the home screen of a phone,
+           one app each (see the phone block in the script). data-icon picks the
+           glyph, data-tint the icon gradient. Without JS — and below 900px,
+           where a phone inside a phone is a joke that only lands once — they
+           stay the plain list they read as here. -->
+      <div class="grid grid-2" data-phone>
+         <article class="card work-card reveal" data-progress="75"
+                  data-icon="quill" data-tint="#8d4f63,#3a1f2c">
           <div class="work-head">
             <h3>Quill</h3>
             <span class="lang-tag">TypeScript · React</span>
@@ -213,7 +217,8 @@
           </div>
         </article>
         
-        <article class="card work-card reveal" data-progress="80">
+        <article class="card work-card reveal" data-progress="80"
+                 data-icon="ball" data-tint="#3f6b4a,#16281d">
           <div class="work-head">
             <h3>FirstTouch</h3>
             <span class="lang-tag">JavaScript · In-browser ML</span>
@@ -235,7 +240,8 @@
           </div>
         </article>
 
-        <article class="card work-card reveal" data-progress="25">
+        <article class="card work-card reveal" data-progress="25"
+                 data-icon="filmbook" data-tint="#4a4d86,#1b1b33">
           <div class="work-head">
             <h3>Filmbook</h3>
             <span class="lang-tag">Python · WebGL</span>
@@ -259,7 +265,8 @@
 
        
 
-        <article class="card work-card reveal" data-progress="25">
+        <article class="card work-card reveal" data-progress="15"
+                 data-icon="needle" data-tint="#96593a,#331a10">
           <div class="work-head">
             <h3>Tailor-AI</h3>
             <span class="lang-tag">Python</span>
@@ -271,7 +278,8 @@
           </div>
         </article>
 
-        <article class="card work-card reveal" data-progress="10">
+        <article class="card work-card reveal" data-progress="10"
+                 data-icon="graph" data-tint="#3d6470,#132429">
           <div class="work-head">
             <h3>Make Me Wise</h3>
             <span class="lang-tag">In design</span>
@@ -542,7 +550,10 @@
         <h2>Education</h2>
       </div>
 
-      <div class="grid grid-2">
+      <!-- data-stack: JS holds this list in a fixed-height panel that scrolls
+           on its own (see the stacked-sections block in the script). Without
+           JS, and on touch, it stays the plain list it reads as here. -->
+      <div class="grid grid-2" data-stack>
         <article class="card reveal">
           <p class="meta">2016 — 2020</p>
           <h3>Harare International School</h3>
@@ -596,7 +607,7 @@
         <h2>Hackathons and Events</h2>
       </div>
 
-      <div class="grid grid-2">
+      <div class="grid grid-2" data-stack>
         <article class="card reveal">
           <h3>Oxford ETH Hackathon 2026</h3>
           <p>With the same amazing team as the previous years' ETH Oxford, we sought to attempt a main track bounty. Our final creation birthed a new approach to <b>Prediction Markets</b> which is slightly more gamified and produces more valuable information on users' beliefs and opinions. We coined the name <b>"Opinion Markets"</b> for this new approach. Our project <b>He(a)rd</b> won the prize for the <b>New Consumer Primitives</b> main track earning us funding to continue working on the project in the future. Click <a href="https://www.linkedin.com/feed/update/urn:li:activity:7428794874986143744/" target="_blank">here</a> to read more.</p>
@@ -629,7 +640,7 @@
         <h2>Work Experience</h2>
       </div>
 
-      <div class="grid grid-2">
+      <div class="grid grid-2" data-stack>
         <article class="card reveal">
           <h3>MedicRecall Ltd</h3>
           <p class="sub">SME Winter Intern</p>
@@ -1259,6 +1270,413 @@
         requestAnimationFrame(() => track.classList.add('is-ready'));
       });
     });
+
+    // ---- STACKED SECTIONS ------------------------------------------------
+    //  Education, Events and Work are long lists that used to run the page
+    //  on for screens. Each one is held in a fixed-height panel instead: put
+    //  the pointer inside and the wheel walks the entries; reach the end and
+    //  the page carries on, because nothing here touches the wheel event —
+    //  it is the browser's own scroll chaining doing the work. The panel is
+    //  built around any grid marked [data-stack], so with no JS the section
+    //  is the plain list it reads as in the document.
+    document.querySelectorAll('[data-stack]').forEach(function (grid) {
+      const cards = Array.prototype.filter.call(
+        grid.children, (el) => el.matches && el.matches('article, .card')
+      );
+      if (cards.length < 3) return;                // short lists stay as they are
+
+      const section = grid.closest('section');
+      const heading = section && section.querySelector('h2');
+      const label = heading ? heading.textContent.trim() : 'Entries';
+
+      // -- structure -------------------------------------------------------
+      const stack = document.createElement('div');
+      stack.className = 'stack';
+      const body = document.createElement('div');
+      body.className = 'stack-body';
+      const view = document.createElement('div');
+      view.className = 'stack-view';
+      //  a scroll region needs to be reachable and operable from the keyboard
+      view.tabIndex = 0;
+      view.setAttribute('role', 'group');
+      view.setAttribute('aria-label', label + ' — ' + cards.length + ' entries, scrollable');
+      const rail = document.createElement('div');
+      rail.className = 'stack-rail';
+      const thumb = document.createElement('span');
+      rail.appendChild(thumb);
+
+      grid.parentNode.insertBefore(stack, grid);
+      view.appendChild(grid);
+      body.appendChild(view);
+      body.appendChild(rail);
+      stack.appendChild(body);
+
+      const pad = (i) => (i < 10 ? '0' : '') + i;
+      const foot = document.createElement('div');
+      foot.className = 'stack-foot';
+      const hint = document.createElement('p');
+      hint.className = 'stack-hint';
+      hint.textContent = 'scroll inside to browse';
+      const count = document.createElement('p');
+      count.className = 'stack-count';
+      foot.appendChild(hint);
+      foot.appendChild(count);
+      stack.appendChild(foot);
+
+      // -- state -----------------------------------------------------------
+      //  Content height moves under us — the reveal animation settles the
+      //  cards, a "Read more" expands a paragraph, fonts land — so the
+      //  extent is re-read on every update rather than cached from measure().
+      let railH = 0, thumbH = 0, range = 0;
+
+      function measure() {
+        const loose = view.scrollHeight <= view.clientHeight + 4;
+        stack.classList.toggle('is-loose', loose);
+        if (loose) return;
+        railH = rail.clientHeight;
+        thumbH = Math.max(30, Math.round(railH * (view.clientHeight / view.scrollHeight)));
+        thumb.style.height = thumbH + 'px';
+        update();
+      }
+
+      function update() {
+        if (stack.classList.contains('is-loose')) return;
+        range = Math.max(0, view.scrollHeight - view.clientHeight);
+        const top = view.scrollTop;
+        const p = range > 0 ? top / range : 0;
+        thumb.style.transform = 'translateY(' + (p * (railH - thumbH)) + 'px)';
+        view.classList.toggle('can-up', top > 6);
+        view.classList.toggle('can-down', top < range - 6);
+        //  which entry is at the top of the panel — the first card whose
+        //  foot is still below the fold
+        const edge = view.getBoundingClientRect().top + 24;
+        let at = cards.length;
+        for (let i = 0; i < cards.length; i++) {
+          if (cards[i].getBoundingClientRect().bottom > edge) { at = i + 1; break; }
+        }
+        count.textContent = pad(at) + ' / ' + pad(cards.length);
+      }
+
+      //  one update per frame: update() reads layout and then writes to the
+      //  thumb, so running it raw on every scroll event thrashes
+      let queued = false;
+      view.addEventListener('scroll', function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; update(); });
+      }, { passive: true });
+
+      // -- dragging the rail ------------------------------------------------
+      let dragging = false;
+      const seek = (clientY) => {
+        const r = rail.getBoundingClientRect();
+        const p = (clientY - r.top - thumbH / 2) / Math.max(1, r.height - thumbH);
+        view.scrollTop = Math.max(0, Math.min(1, p)) * range;
+      };
+      rail.addEventListener('pointerdown', (e) => {
+        if (stack.classList.contains('is-loose')) return;
+        dragging = true;
+        rail.classList.add('is-dragging');
+        rail.setPointerCapture(e.pointerId);
+        seek(e.clientY);
+        e.preventDefault();
+      });
+      rail.addEventListener('pointermove', (e) => { if (dragging) seek(e.clientY); });
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        rail.classList.remove('is-dragging');
+        if (rail.hasPointerCapture && rail.hasPointerCapture(e.pointerId)) rail.releasePointerCapture(e.pointerId);
+      };
+      rail.addEventListener('pointerup', endDrag);
+      rail.addEventListener('pointercancel', endDrag);
+
+      // -- keep the measurements honest --------------------------------------
+      addEventListener('resize', measure);
+      if (window.ResizeObserver) new ResizeObserver(measure).observe(grid);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      //  the reveal animation settles the cards into place after load, which
+      //  changes the content height
+      addEventListener('load', () => setTimeout(measure, 2200));
+      measure();
+    });
+
+    // ---- THE PHONE -------------------------------------------------------
+    //  "What I'm Working On" is a phone: each project is an app on the home
+    //  screen, and tapping one opens it inside the screen. The document holds
+    //  the plain list of .work-card rows; everything below is built at runtime
+    //  and the cards are *moved* (never cloned), so listeners already bound to
+    //  them — the click-to-load demos above — survive the trip. Below 900px
+    //  the cards move back into their original grid and the phone stands down.
+    (function () {
+      const grid = document.querySelector('.grid[data-phone]');
+      if (!grid) return;
+      const cards = Array.prototype.filter.call(
+        grid.children, (el) => el.matches && el.matches('article.work-card')
+      );
+      if (!cards.length) return;
+
+      // -- glyphs ----------------------------------------------------------
+      const svg = (d, extra) =>
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d +
+        (extra || '') + '</svg>';
+      const ICONS = {
+        // a quill nib trailing a stroke of ink
+        quill:    svg('<path d="M4 20c6-1 9-4 11-8s2-7 2-7-4 1-7 3-5 5-6 8z"/><path d="M4 20l5-5"/><path d="M11 15h4"/>'),
+        // a ball and the arc of its bounce
+        ball:     svg('<circle cx="12" cy="12" r="8.6"/><path d="m12 7.4 3.6 2.6-1.4 4.3H9.8L8.4 10z"/><path d="M12 3.4v4M19.9 9.3l-4.3.7M16.9 18.6l-2.7-3.3M7.1 18.6l2.7-3.3M4.1 9.3l4.3.7"/>'),
+        // an open book throwing light
+        filmbook: svg('<path d="M3 6.5c3-1.4 6-1.4 9 0 3-1.4 6-1.4 9 0v11c-3-1.4-6-1.4-9 0-3-1.4-6-1.4-9 0z"/><path d="M12 6.5v11"/><path d="M12 3.6V5"/><path d="M8.6 4.6l.7 1.1"/><path d="M15.4 4.6l-.7 1.1"/>'),
+        // a needle drawing thread
+        needle:   svg('<path d="M20 4L9.5 14.5"/><path d="M18.2 3.1a2 2 0 1 1 2.7 2.7"/><path d="M9.5 14.5L6 18l-2.4.9.9-2.4z"/><path d="M13 8.5c-3 .6-5.6 2.4-6.6 5.5"/>'),
+        // three ideas, wired together
+        graph:    svg('<circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="17.5" r="2.4"/><circle cx="19" cy="17.5" r="2.4"/><path d="M10.5 7.2 6.4 15.4"/><path d="M13.5 7.2l4.1 8.2"/><path d="M7.4 17.5h9.2"/>'),
+        app:      svg('<rect x="4" y="4" width="16" height="16" rx="4"/>')
+      };
+      const chevron = svg('<path d="M14.5 5 8 12l6.5 7"/>');
+
+      // -- the rig ---------------------------------------------------------
+      const el = (tag, cls, html) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (html != null) n.innerHTML = html;
+        return n;
+      };
+
+      const stage = el('div', 'phone-stage reveal');
+
+      const aside = el('div', 'phone-aside',
+        '<h3>Five apps, one of them nearly shipping.</h3>' +
+        '<p>Everything I have open at the moment, laid out the way I actually ' +
+        'think about it. Tap an app to open it — two of them run live inside ' +
+        'the screen.</p>');
+      const key = el('ul', 'phone-key');
+      aside.appendChild(key);
+
+      const phone = el('div', 'phone');
+      phone.appendChild(el('span', 'phone-vol'));
+      const screen = el('div', 'phone-screen');
+      phone.appendChild(screen);
+      screen.appendChild(el('div', 'phone-wall'));
+
+      // status bar: a real clock, and the usual glyphs at the right
+      const status = el('div', 'phone-status');
+      const clock = el('span', 'st-time');
+      const right = el('div', 'st-right',
+        // cellular
+        '<svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">' +
+        '<rect x="0" y="7.5" width="3" height="3.5" rx="1"/><rect x="4.6" y="5.5" width="3" height="5.5" rx="1"/>' +
+        '<rect x="9.2" y="3" width="3" height="8" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1" opacity="0.4"/></svg>' +
+        // wifi
+        '<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' +
+        '<path d="M1.2 3.6a10 10 0 0 1 13.6 0"/><path d="M3.8 6.5a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.3a2.5 2.5 0 0 1 3.2 0"/></svg>' +
+        // battery
+        '<svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">' +
+        '<rect x="0.6" y="0.6" width="20" height="10.8" rx="3" stroke="currentColor" stroke-opacity="0.5"/>' +
+        '<rect x="2.4" y="2.4" width="13" height="7.2" rx="1.8" fill="currentColor"/>' +
+        '<path d="M22.6 4.2v3.6a2 2 0 0 0 0-3.6z" fill="currentColor" fill-opacity="0.5"/></svg>');
+      status.appendChild(clock);
+      status.appendChild(right);
+      screen.appendChild(status);
+
+      const island = el('div', 'phone-island', '<span class="isl-label"></span>');
+      const islLabel = island.querySelector('.isl-label');
+      screen.appendChild(island);
+
+      const home = el('div', 'phone-home');
+      const apps = el('div', 'phone-apps');
+      home.appendChild(apps);
+      screen.appendChild(home);
+
+      // -- one app per card -------------------------------------------------
+      const views = cards.map((card, i) => {
+        const h3   = card.querySelector('h3');
+        const name = card.dataset.appName || (h3 ? h3.textContent.trim() : 'Project ' + (i + 1));
+        const tag  = card.querySelector('.lang-tag');
+        const stg  = card.querySelector('.meter-labels .stage');
+        const pct  = parseInt(card.getAttribute('data-progress') || '0', 10);
+        const tint = (card.dataset.tint || '#6b6459,#221e18').split(',');
+        const glyph = ICONS[card.dataset.icon] || ICONS.app;
+
+        // home-screen icon
+        const btn = el('button', 'phone-app');
+        btn.type = 'button';
+        btn.innerHTML =
+          '<span class="ico-wrap"><span class="ico">' + glyph + '</span>' +
+          '<span class="badge">' + pct + '%</span></span>' +
+          '<span class="name">' + name + '</span>';
+        const ico = btn.querySelector('.ico');
+        ico.style.setProperty('--t1', tint[0]);
+        ico.style.setProperty('--t2', tint[1] || tint[0]);
+        btn.setAttribute('aria-label', 'Open ' + name + ' — ' +
+          (stg ? stg.textContent.trim() + ', ' : '') + pct + '% complete');
+        apps.appendChild(btn);
+
+        // the app itself
+        const view = el('div', 'phone-appview');
+        view.setAttribute('role', 'region');
+        view.setAttribute('aria-label', name);
+        view.tabIndex = -1;
+        const bar = el('div', 'appview-bar');
+        bar.style.setProperty('--t1', tint[0]);
+        bar.style.setProperty('--t2', tint[1] || tint[0]);
+        const back = el('button', 'appview-back', chevron);
+        back.type = 'button';
+        back.setAttribute('aria-label', 'Back to home screen');
+        bar.appendChild(back);
+        const avIco = el('span', 'av-ico', glyph);
+        avIco.style.setProperty('--t1', tint[0]);
+        avIco.style.setProperty('--t2', tint[1] || tint[0]);
+        bar.appendChild(avIco);
+        bar.appendChild(el('span', 'av-name', name));
+        if (tag) bar.appendChild(el('span', 'av-tag', tag.textContent.trim()));
+        const scroll = el('div', 'appview-scroll');
+        view.appendChild(bar);
+        view.appendChild(scroll);
+        screen.appendChild(view);
+
+        // the index in the aside, a second way into the same app
+        const row = el('li', null,
+          '<b>' + name + '</b><span>' + (stg ? stg.textContent.trim() : '') + '</span>');
+        row.addEventListener('click', () => open(i));
+        key.appendChild(row);
+
+        back.addEventListener('click', () => close());
+        btn.addEventListener('click', () => open(i));
+        return { card, view, scroll, btn, row, name, pct, stage: stg, tint };
+      });
+
+      // widget: whatever is furthest along
+      const lead = views.reduce((a, b) => (b.pct > a.pct ? b : a), views[0]);
+      const widget = el('button', 'phone-widget',
+        '<span class="w-kicker">Closest to shipping</span>' +
+        '<span class="w-title">' + lead.name + '</span>' +
+        '<span class="w-sub">' + (lead.stage ? lead.stage.textContent.trim() : '') + '</span>' +
+        '<span class="w-meter"><span style="width:' + lead.pct + '%"></span></span>');
+      widget.type = 'button';
+      widget.setAttribute('aria-label', 'Open ' + lead.name);
+      widget.addEventListener('click', () => open(views.indexOf(lead)));
+      home.appendChild(widget);
+
+      const dock = el('div', 'phone-dock',
+        '<a href="https://github.com/TinayeSC" target="_blank" rel="noopener" aria-label="GitHub">' +
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8z"/></svg></a>' +
+        '<a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank" rel="noopener" aria-label="LinkedIn">' +
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM3 8.5h3v12H3zM9 8.5h2.9v1.6h.1c.4-.8 1.4-1.7 3-1.7 3.2 0 3.8 2 3.8 4.7v7.4h-3v-6.6c0-1.6 0-3.6-2.2-3.6s-2.5 1.7-2.5 3.5v6.7H9z"/></svg></a>' +
+        '<a href="Files/publicCV_240826.pdf" target="_blank" rel="noopener" aria-label="CV as a PDF">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></a>');
+      home.appendChild(el('div', 'phone-pager', '<i></i><i></i>'));
+      home.appendChild(dock);
+
+      const indicator = el('button', 'phone-indicator', '<i></i>');
+      indicator.type = 'button';
+      indicator.setAttribute('aria-label', 'Back to home screen');
+      indicator.addEventListener('click', () => close());
+      screen.appendChild(indicator);
+
+      stage.appendChild(aside);
+      stage.appendChild(phone);
+      grid.parentNode.insertBefore(stage, grid);
+
+      // -- opening and closing ---------------------------------------------
+      let openIdx = -1;
+
+      //  The app grows out of its own icon, the way iOS does it: the view's
+      //  transform-origin is the icon's centre, in screen coordinates.
+      function open(i) {
+        const v = views[i];
+        if (openIdx === i) return;
+        if (openIdx > -1) views[openIdx].view.classList.remove('is-open');
+        const r = v.btn.querySelector('.ico').getBoundingClientRect();
+        const s = screen.getBoundingClientRect();
+        v.view.style.setProperty('--ox', ((r.left + r.width / 2 - s.left) / s.width * 100) + '%');
+        v.view.style.setProperty('--oy', ((r.top + r.height / 2 - s.top) / s.height * 100) + '%');
+        v.view.classList.add('is-open');
+        phone.classList.add('is-open');
+        islLabel.textContent = v.name + ' · ' + v.pct + '%';
+        openIdx = i;
+        views.forEach((o, j) => {
+          o.row.classList.toggle('is-open', j === i);
+          o.view.inert = j !== i;
+        });
+        home.inert = true;
+        // the meter observer keys off visibility, which a closed app never
+        // reaches — fill it here instead
+        const fill = v.card.querySelector('.meter > span');
+        if (fill && !fill.style.width) fill.style.width = v.pct + '%';
+        v.scroll.scrollTop = 0;
+        v.view.focus({ preventScroll: true });
+      }
+
+      function close() {
+        if (openIdx < 0) return;
+        const v = views[openIdx];
+        v.view.classList.remove('is-open');
+        v.view.inert = true;
+        v.row.classList.remove('is-open');
+        phone.classList.remove('is-open');
+        home.inert = false;
+        const btn = v.btn;
+        openIdx = -1;
+        btn.focus({ preventScroll: true });
+      }
+
+      screen.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && openIdx > -1) { e.stopPropagation(); close(); }
+      });
+
+      //  Flick the open app upward — the swipe-to-home gesture. Only a clear
+      //  upward drag counts, so scrolling inside the app is untouched.
+      let start = null;
+      screen.addEventListener('pointerdown', (e) => {
+        if (openIdx < 0 || e.button !== 0) return;
+        start = { x: e.clientX, y: e.clientY, t: Date.now() };
+      });
+      screen.addEventListener('pointerup', (e) => {
+        if (!start) return;
+        const dy = e.clientY - start.y;
+        const dx = Math.abs(e.clientX - start.x);
+        const quick = Date.now() - start.t < 500;
+        start = null;
+        if (quick && dy < -70 && dx < Math.abs(dy)) close();
+      });
+
+      // -- the clock ---------------------------------------------------------
+      function tick() {
+        const d = new Date();
+        clock.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+      tick();
+      setInterval(tick, 20000);
+
+      // -- phone above 900px, plain list below --------------------------------
+      const big = matchMedia('(min-width: 901px)');
+      let mounted = null;
+      function mount() {
+        const want = big.matches;
+        if (want === mounted) return;
+        mounted = want;
+        if (want) {
+          views.forEach((v) => {
+            v.card.classList.remove('reveal');   // the stage reveals instead
+            v.card.style.opacity = '';
+            v.card.style.transform = '';
+            v.scroll.appendChild(v.card);
+            v.view.inert = true;
+          });
+          grid.classList.add('is-parked');
+          stage.classList.add('is-armed');
+        } else {
+          close();
+          views.forEach((v) => grid.appendChild(v.card));
+          grid.classList.remove('is-parked');
+          stage.classList.remove('is-armed');
+        }
+      }
+      big.addEventListener('change', mount);
+      mount();
+    })();
 
     // Dissertation checkpoint-comparison demo
     (function () {
