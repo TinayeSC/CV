@@ -3523,6 +3523,58 @@ form#subscribeForm button:hover {
   color: rgba(255, 244, 224, 0.3);
 }
 
+/*  The visible way out of an open app. It sits at the bottom edge rather
+    than under the status bar: that is where the phone's other exit already
+    is, and the top-left of a running app is where its own content starts —
+    the Feather booking form puts a field label exactly there. */
+.phone-homebtn {
+  position: absolute;
+  bottom: 34px;
+  left: 13px;
+  z-index: 48;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 236, 0.3);
+  background: rgba(10, 8, 6, 0.62);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.9);
+  color: #fdf8ef;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 240ms linear, transform 380ms var(--ease-spatial),
+              background 240ms var(--ease-spatial),
+              border-color 240ms var(--ease-spatial);
+}
+/* it arrives after the app has finished opening, not during */
+.phone.is-open .phone-homebtn {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 320ms;
+}
+.phone-homebtn:hover {
+  background: rgba(34, 28, 22, 0.88);
+  border-color: rgba(255, 248, 236, 0.55);
+}
+.phone-homebtn:active { transform: scale(0.95); }
+.phone-homebtn:focus-visible { outline: 2px solid #fdf8ef; outline-offset: 3px; }
+.phone-homebtn svg { width: 12px; height: 12px; flex: 0 0 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-homebtn { transition-duration: 1ms; }
+  .phone.is-open .phone-homebtn { transition-delay: 0s; }
+}
+
 /* home indicator — click it, or flick the app up, to go back. It is a
    narrow target on purpose: the demo owns the rest of that edge. */
 .phone-indicator {

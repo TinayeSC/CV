@@ -1618,6 +1618,17 @@
       indicator.addEventListener('click', () => close());
       screen.appendChild(indicator);
 
+      //  The way back, said out loud. The home indicator, Escape and a swipe
+      //  up all do this too, but none of them are visible instructions — an
+      //  open app needs one control you can simply see. Sits under the status
+      //  bar, over whatever is running, and is dark-on-blur so it reads on a
+      //  cream booking form and a black canvas alike.
+      const homeBtn = el('button', 'phone-homebtn', chevron + '<span>Home</span>');
+      homeBtn.type = 'button';
+      homeBtn.setAttribute('aria-label', 'Back to the home screen');
+      homeBtn.addEventListener('click', () => close());
+      screen.appendChild(homeBtn);
+
       stage.appendChild(aside);
       stage.appendChild(phone);
       grid.parentNode.insertBefore(stage, grid);
