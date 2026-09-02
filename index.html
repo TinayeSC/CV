@@ -1535,6 +1535,16 @@
         const media = order.filter((n) => n.matches('.embed-frame, .demo'));
         const copy  = order.filter((n) => !n.matches('.embed-frame, .demo, .work-head'));
 
+        //  Leaving an app has to actually stop it — Filmbook narrates, and a
+        //  hidden pane is still a running one. Keep a reference to each demo's
+        //  original play button: the loader replaces it with an iframe, and
+        //  putting the very same element back on exit restores its listener
+        //  along with it.
+        const demos = media
+          .filter((n) => n.classList.contains('demo'))
+          .map((n) => ({ wrap: n, play: n.querySelector('.demo-play') }))
+          .filter((d) => d.play);
+
         // the app itself — the screen, and nothing but what is running on it
         const view = el('div', 'phone-appview');
         view.setAttribute('role', 'region');
@@ -1586,7 +1596,7 @@
         key.appendChild(row);
 
         btn.addEventListener('click', () => open(i));
-        return { card, view, screenStage, panel, body, order, media, copy,
+        return { card, view, screenStage, panel, body, order, media, copy, demos,
                  btn, row, name, pct, stage: stg, tint };
       });
 
@@ -1636,12 +1646,29 @@
       // -- opening and closing ---------------------------------------------
       let openIdx = -1;
 
+      //  Ending an app means ending it. Dropping the iframe destroys its
+      //  document outright — narration, timers, WebGL loop and all — which
+      //  pausing from out here could not do across a frame boundary. The
+      //  demo returns to the play button it started as, so re-entering the
+      //  app offers it again from the top rather than resuming half-done.
+      function stop(v) {
+        v.demos.forEach((d) => {
+          if (!d.wrap.classList.contains('loaded')) return;
+          d.wrap.classList.remove('loaded');
+          d.wrap.textContent = '';
+          d.wrap.appendChild(d.play);
+        });
+      }
+
       //  The app grows out of its own icon, the way iOS does it: the view's
       //  transform-origin is the icon's centre, in screen coordinates.
       function open(i) {
         const v = views[i];
         if (openIdx === i) return;
-        if (openIdx > -1) views[openIdx].view.classList.remove('is-open');
+        if (openIdx > -1) {
+          stop(views[openIdx]);                 // leaving one app for another
+          views[openIdx].view.classList.remove('is-open');
+        }
         const r = v.btn.querySelector('.ico').getBoundingClientRect();
         const s = screen.getBoundingClientRect();
         v.view.style.setProperty('--ox', ((r.left + r.width / 2 - s.left) / s.width * 100) + '%');
@@ -1671,6 +1698,7 @@
       function close() {
         if (openIdx < 0) return;
         const v = views[openIdx];
+        stop(v);
         v.view.classList.remove('is-open');
         v.view.inert = true;
         v.row.classList.remove('is-open');
@@ -2496,12 +2524,46 @@
       apply();
     })();
 
-    // Auto-resize the Feather (Quill) booking iframe to its content
-    window.addEventListener('message', (e) => {
-      if (e && e.data && e.data.type === 'quill-embed-height') {
-        const f = document.getElementById('feather-booking');
-        if (f) f.style.height = e.data.height + 'px';
+    // ---- ANIMATION BUDGET -------------------------------------------------
+    //  A running animation keeps the compositor re-drawing the viewport every
+    //  frame — 120 times a second on a ProMotion display — whether or not the
+    //  thing being animated is anywhere near the screen. Measured on an idle
+    //  page, one small animation costs ~280ms of GPU raster per 4 seconds;
+    //  a viewport-sized one costs ten times that. So decorative motion has to
+    //  earn it: it runs while it is visible, and not otherwise.
+    //
+    //  The gated selectors are the ones that would otherwise run forever —
+    //  the sigil rings in the hero (a 120s rotation nobody sees from three
+    //  sections away) and the scroll hints under each stacked panel. The
+    //  toolbox orbit does its own version of this; the aether field's drift
+    //  is off entirely (see AMBIENT DRIFT in the stylesheet).
+    (function () {
+      const gated = document.querySelectorAll('.sigil, .stack-hint');
+      if (gated.length && window.IntersectionObserver) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => e.target.classList.toggle('anim-idle', !e.isIntersecting));
+        }, { rootMargin: '80px' });
+        //  start paused: the observer turns on whatever is actually in view
+        gated.forEach((el) => { el.classList.add('anim-idle'); io.observe(el); });
       }
+
+      //  and nothing runs while the tab is in the background — a page left
+      //  open in another window should cost nothing at all
+      const vis = () => document.documentElement.classList.toggle('anim-hidden', document.hidden);
+      document.addEventListener('visibilitychange', vis);
+      vis();
+    })();
+
+    // Auto-resize the Feather (Quill) booking iframe to its content — but only
+    // where growing to fit is the right answer. On the phone the booking page
+    // *is* the app, and an app fills the screen; taking the reported content
+    // height there leaves a band of dead space under it instead.
+    window.addEventListener('message', (e) => {
+      if (!e || !e.data || e.data.type !== 'quill-embed-height') return;
+      const f = document.getElementById('feather-booking');
+      if (!f) return;
+      if (f.closest('.appview-stage')) f.style.removeProperty('height');
+      else f.style.height = e.data.height + 'px';
     });
   </script>
 </body>

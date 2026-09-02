@@ -872,10 +872,28 @@ body.has-cursor .spotlight { opacity: 1; }
     radial-gradient(40% 40% at 30% 30%, rgba(197, 194, 187, 0.10), transparent 60%),
     radial-gradient(35% 35% at 72% 68%, rgba(150, 138, 120, 0.08), transparent 60%);
   filter: blur(24px);
-  animation: auroraDrift 20s ease-in-out infinite alternate;
 }
 .hero .hero-inner { position: relative; z-index: 1; }
 
+/* ------------------------------------------------------------
+   AMBIENT DRIFT — off by default, and deliberately so.
+   .aurora, .af-nebula and .af-motes are each larger than the
+   viewport. Animating them runs forever, on screen or not, and
+   none of the three can be composited: two carry a 24–38px blur
+   that has to be re-run at every new scale, and the third
+   animates background-position, which is a paint property.
+   Measured on an idle page, each one on its own cost between
+   1.4 and 2.6 seconds of GPU raster per 4 seconds of wall clock
+   — together roughly two thirds of a core, to move a gradient a
+   few pixels a minute. Removing all three took the idle page
+   from 2,570ms to 2ms per 4s.
+   The layers still move: the pointer/scroll parallax writes
+   --px/--py/--sy, and that loop stops the moment you do.
+   To bring the drift back, put class="ambient-drift" on <html>.
+   ------------------------------------------------------------ */
+html.ambient-drift .aurora {
+  animation: auroraDrift 20s ease-in-out infinite alternate;
+}
 @keyframes auroraDrift {
   0%   { transform: translate3d(-3%, -2%, 0) scale(1); }
   100% { transform: translate3d(4%, 3%, 0) scale(1.12); }
@@ -1628,8 +1646,8 @@ section, .row { padding: clamp(52px, 7vw, 104px) var(--edge); }
     radial-gradient(30% 30% at 8% 76%, rgba(193, 112, 63, 0.075), transparent 66%);
   filter: blur(38px);
   transform: translate3d(calc(var(--px) * 14px), calc(var(--py) * 14px + var(--sy) * 0.02), 0);
-  animation: afDrift 34s ease-in-out infinite alternate;
 }
+html.ambient-drift .af-nebula { animation: afDrift 34s ease-in-out infinite alternate; }
 @keyframes afDrift {
   from { scale: 1;    rotate: -1.5deg; }
   to   { scale: 1.14; rotate:  1.5deg; }
@@ -1664,8 +1682,8 @@ section, .row { padding: clamp(52px, 7vw, 104px) var(--edge); }
     radial-gradient(1.4px 1.4px at 6%  56%, rgba(255,246,232,0.35), transparent 60%),
     radial-gradient(1.1px 1.1px at 44% 92%, rgba(226,183,108,0.5),  transparent 60%);
   transform: translate3d(calc(var(--px) * -46px), calc(var(--py) * -46px + var(--sy) * -0.10), 0);
-  animation: afRise 26s linear infinite;
 }
+html.ambient-drift .af-motes { animation: afRise 26s linear infinite; }
 @keyframes afRise {
   from { background-position: 0 0; }
   to   { background-position: 0 -220px; }
@@ -1708,8 +1726,8 @@ body { background-color: transparent; }
     radial-gradient(34% 34% at 74% 70%, rgba(79, 154, 134, 0.13), transparent 62%),
     radial-gradient(28% 30% at 58% 44%, rgba(193, 112, 63, 0.11), transparent 64%);
   filter: blur(30px);
-  animation-duration: 26s;
 }
+html.ambient-drift .aurora { animation-duration: 26s; }
 
 /* the read-progress bar becomes a rising line of molten gold */
 .scroll-progress {
@@ -1731,9 +1749,20 @@ body { background-color: transparent; }
   transform: translate3d(calc(var(--px) * 12px), calc(var(--py) * 12px), 0);
 }
 .sigil svg { width: 100%; height: 100%; overflow: visible; }
-.sigil .ring-out { animation: sigilSpin 120s linear infinite; transform-origin: 50% 50%; }
-.sigil .ring-in  { animation: sigilSpin 84s linear infinite reverse; transform-origin: 50% 50%; }
-.sigil .ring-tri { animation: sigilSpin 210s linear infinite; transform-origin: 50% 50%; }
+/*  The rings turn at 1.7–3° a second, which is slow enough that you have to
+    stare to catch it — and they are a 589×836 surface, which an SVG group
+    transform cannot composite, so every frame repaints all of it. Measured
+    at ~1,100ms of GPU raster per 4 idle seconds, a quarter of a core, on the
+    screen everybody lands on. will-change only takes it to 763ms; static
+    takes it to 1ms. So it joins the ambient-drift switch. The sigils still
+    move with the pointer — that is the parallax below, and it costs nothing
+    when the pointer is still. */
+.sigil .ring-out,
+.sigil .ring-in,
+.sigil .ring-tri { transform-origin: 50% 50%; }
+html.ambient-drift .sigil .ring-out { animation: sigilSpin 120s linear infinite; }
+html.ambient-drift .sigil .ring-in  { animation: sigilSpin 84s linear infinite reverse; }
+html.ambient-drift .sigil .ring-tri { animation: sigilSpin 210s linear infinite; }
 @keyframes sigilSpin { to { transform: rotate(360deg); } }
 
 /* the portrait itself lifts off the field, in a copper frame */
@@ -3754,7 +3783,13 @@ form#subscribeForm button:hover {
   background: currentColor;
   -webkit-mask: var(--stack-chev) center / contain no-repeat;
   mask: var(--stack-chev) center / contain no-repeat;
-  animation: stackNudge 2.6s var(--ease-spatial, ease) infinite;
+  /*  Three nudges, then still. It ran forever before, which cost ~470ms of
+      GPU raster per 4 seconds — about an eighth of a core — for a hint the
+      reader takes in once. The observer in index.html holds it paused until
+      the panel is actually on screen, so those three plays land when there
+      is somebody to see them. The panel still says it scrolls four other
+      ways: this label, the rail, the edge fades and the counter. */
+  animation: stackNudge 2.6s var(--ease-spatial, ease) 3;
 }
 :root {
   --stack-chev: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
@@ -3785,4 +3820,32 @@ form#subscribeForm button:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .stack-hint::before { animation: none; opacity: 0.8; }
+}
+
+/* ============================================================
+   ANIMATION BUDGET
+   Two rules, both enforced by the block of the same name in
+   index.html: nothing decorative animates while it is off the
+   screen, and nothing animates at all while the tab is in the
+   background. Anything running keeps the compositor awake for
+   the whole viewport every frame — on a 120Hz display that is
+   real, measurable heat, so it has to be earning its keep by
+   being visible.
+   ============================================================ */
+
+/* off-screen: paused on the element, its pseudo-elements, and the
+   ring groups the sigils animate through */
+.anim-idle,
+.anim-idle::before,
+.anim-idle::after,
+.anim-idle .ring-out,
+.anim-idle .ring-in,
+.anim-idle .ring-tri { animation-play-state: paused !important; }
+
+/* tab in the background: nothing at all */
+html.anim-hidden *,
+html.anim-hidden *::before,
+html.anim-hidden *::after {
+  animation-play-state: paused !important;
+  transition: none !important;
 }
