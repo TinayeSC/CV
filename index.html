@@ -2525,30 +2525,18 @@
     })();
 
     // ---- ANIMATION BUDGET -------------------------------------------------
-    //  A running animation keeps the compositor re-drawing the viewport every
-    //  frame — 120 times a second on a ProMotion display — whether or not the
-    //  thing being animated is anywhere near the screen. Measured on an idle
-    //  page, one small animation costs ~280ms of GPU raster per 4 seconds;
-    //  a viewport-sized one costs ten times that. So decorative motion has to
-    //  earn it: it runs while it is visible, and not otherwise.
+    //  Nothing runs while the tab is in the background. Chrome largely does
+    //  this on its own, but not for a window that is merely occluded, and a
+    //  page nobody is looking at should cost nothing at all.
     //
-    //  The gated selectors are the ones that would otherwise run forever —
-    //  the sigil rings in the hero (a 120s rotation nobody sees from three
-    //  sections away) and the scroll hints under each stacked panel. The
-    //  toolbox orbit does its own version of this; the aether field's drift
-    //  is off entirely (see AMBIENT DRIFT in the stylesheet).
+    //  There is deliberately no off-screen gating beyond this. Every drift,
+    //  ring and hint on the page is a composited transform, and with all of
+    //  them running an idle page measures 0ms of raster and 0ms of GPU time
+    //  per 4 seconds — so pausing them off-screen would buy nothing and cost
+    //  a class to reason about. What matters is not how many things animate
+    //  but whether the property they animate can be composited: see the note
+    //  on .af-motes in the stylesheet for the one that could not.
     (function () {
-      const gated = document.querySelectorAll('.sigil, .stack-hint');
-      if (gated.length && window.IntersectionObserver) {
-        const io = new IntersectionObserver((entries) => {
-          entries.forEach((e) => e.target.classList.toggle('anim-idle', !e.isIntersecting));
-        }, { rootMargin: '80px' });
-        //  start paused: the observer turns on whatever is actually in view
-        gated.forEach((el) => { el.classList.add('anim-idle'); io.observe(el); });
-      }
-
-      //  and nothing runs while the tab is in the background — a page left
-      //  open in another window should cost nothing at all
       const vis = () => document.documentElement.classList.toggle('anim-hidden', document.hidden);
       document.addEventListener('visibilitychange', vis);
       vis();
