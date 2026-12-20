@@ -103,17 +103,10 @@ body::after { display: none; }            /* the old dark grain */
 ::selection { background: rgba(168, 52, 31, .22); color: var(--ink); }
 a { color: inherit; }
 
-/* The engraving set is in. Contact is still the old oil painting until its
-   engraving is made: toned to sit on paper. Delete this rule when it lands. */
-.medal[data-ch="contact"] img,
-.sc-room[data-room="contact"] .sc-pic,
-#contact .relic {
-  filter: sepia(.42) saturate(.78) contrast(1.02) brightness(1.1);
-}
 /* The rooms' ambient effects (flames, embers, glints) were placed on the old
-   oil paintings and would float in the wrong spots on the engravings. Off for
-   every engraved room; Contact keeps its clouds until it is redrawn too. */
-.sc-room:not([data-room="contact"]) .sc-fx { display: none; }
+   oil paintings and would float in the wrong spots on the new woodcut set.
+   Off for every room. */
+.sc-room .sc-fx { display: none; }
 
 
 /* ---------- 2. THE SCROLL (still: nothing on the front page moves) ---------- */
