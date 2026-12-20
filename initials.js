@@ -39,7 +39,9 @@
     about:     { sky: 'night', moon: [74, 16, 'crescent'], stars: 6, hills: [[58, 3, 0], [66, 4, 1]], water: 74, feature: 'castle' },
     building:  { sky: 'night', stars: 9, hills: [[64, 3, 0], [76, 3, 3]], feature: 'furnace' },
     projects:  { sky: 'night', stars: 22, comet: true, hills: [[70, 2, 0], [80, 3, 4]], feature: 'tower' },
-    education: { sky: 'dawn', sun: [50, 62, 'rising'], hills: [[62, 4, 1], [72, 3, 3]], feature: 'tree' },
+    //  education: the sun-headed sage from the tapestry, seen side-on in his
+    //  chair, a flower in his hand, under a dawn sky
+    education: { sky: 'dawn', hills: [[56, 4, 1], [70, 3, 3]], feature: 'sage' },
     events:    { sky: 'dusk', stars: 4, moon: [24, 20, 'full'], water: 64, waves: true, feature: 'ship' },
     work:      { sky: 'dawn', sun: [76, 22, 'full'], hills: [[46, 9, 2, 'peaks'], [70, 3, 3]], feature: 'road' },
     toolbox:   { sky: 'night', moon: [24, 18, 'crescent'], stars: 10, hills: [[72, 2, 4]], feature: 'flask' },
@@ -106,6 +108,40 @@
       el('path', { d: 'M44 82 L46 44 L42 44 L50 32 L58 44 L54 44 L56 82 Z', fill: C.stone }, g);
       el('rect', { x: 49, y: 50, width: 2, height: 3.4, fill: C.gold }, g);
       el('rect', { x: 49, y: 62, width: 2, height: 3.4, fill: C.gold }, g);
+    },
+    sage(g) {
+      const robe = '#2f7a5a', robeLo = '#1f5642', wood = '#6b3d1c';
+      //  the chair, side-on: its tall back behind him, the seat, the legs
+      el('path', { d: 'M82 30 L86 30 L86 95 L82 95 Z', fill: wood }, g);
+      el('path', { d: 'M50 64 L86 64 L86 68 L50 68 Z', fill: '#8a5228' }, g);
+      el('path', { d: 'M52 68 L55 68 L55 95 L52 95 Z', fill: wood }, g);
+      el('path', { d: 'M55 82 L82 82', stroke: wood, 'stroke-width': 1.6 }, g);
+      //  the long robe: back, lap and the fall to his feet
+      el('path', { d: 'M68 34 Q62 46 64 62 L50 62 Q44 64 44 72 L46 90 L58 90 L57 72 L82 70 L82 44 Q81 35 74 33 Z', fill: robe }, g);
+      el('path', { d: 'M64 62 L50 62 Q46 64 46 70 L58 70 Z', fill: robeLo, opacity: .55 }, g);
+      el('path', { d: 'M72 38 Q76 52 74 68', stroke: robeLo, 'stroke-width': 1.2, fill: 'none' }, g);
+      //  red slippers, his arm, the hand and the flower
+      el('path', { d: 'M40 92 Q42 88 48 89 L58 89 L58 92 Z', fill: C.red }, g);
+      el('path', { d: 'M70 42 Q66 52 56 55', stroke: robe, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none' }, g);
+      el('circle', { cx: 54, cy: 55.5, r: 2.4, fill: '#e8b27a' }, g);
+      el('path', { d: 'M54 55 Q52 46 50 38', stroke: '#2a5a2a', 'stroke-width': 1, fill: 'none' }, g);
+      el('path', { d: 'M51.5 46 Q48 44 47 46 Q49 47.5 51.5 46 Z', fill: '#2a5a2a' }, g);
+      el('circle', { cx: 50, cy: 37, r: 2.6, fill: C.red }, g);
+      el('circle', { cx: 50, cy: 37, r: 1, fill: C.gold }, g);
+      //  the sun for a head: a gold disc in a crown of red and gold rays,
+      //  his face in profile, looking the way he faces
+      const hx = 72, hy = 23;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2, b = a + Math.PI / 16, R = i % 2 ? 11 : 13.5;
+        el('path', { d: 'M' + f(hx + Math.cos(a - .14) * 6.5) + ' ' + f(hy + Math.sin(a - .14) * 6.5) +
+          ' L' + f(hx + Math.cos(a) * R) + ' ' + f(hy + Math.sin(a) * R) +
+          ' L' + f(hx + Math.cos(a + .14) * 6.5) + ' ' + f(hy + Math.sin(a + .14) * 6.5) + ' Z',
+          fill: i % 2 ? C.gold : C.fire }, g);
+      }
+      el('circle', { cx: hx, cy: hy, r: 7, fill: C.gold, stroke: C.ochre, 'stroke-width': .8 }, g);
+      el('path', { d: 'M66.4 21.5 Q65.2 23.4 66.6 24.4', stroke: '#8a4a10', 'stroke-width': .8, fill: 'none' }, g);
+      el('circle', { cx: 68.6, cy: 21.4, r: .75, fill: C.black }, g);
+      el('path', { d: 'M67.6 26.3 L69.4 26.1', stroke: '#8a4a10', 'stroke-width': .7 }, g);
     },
     tree(g) {
       el('path', { d: 'M49 80 L50 58 L51 80 Z', fill: C.black }, g);
