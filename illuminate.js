@@ -141,37 +141,17 @@
     setTimeout(glint, 1000);
   });
 
-  //  The illuminated initial catches the light. ::first-letter can't be
-  //  animated, so a small sweep of light is laid over the letter's box.
-  const INITIALS = '.chamber > section:not(.ch-sub) .section-head p:not(.sec-sub), .about-main > p.lede, .contact-final .lede';
+  //  The painted initial catches the light: a sweep crosses the picture
+  //  behind the chapter's first letter (initials.js) as the chapter opens.
   function glint() {
-    const p = Array.from(document.querySelectorAll(INITIALS)).find((el) => {
-      if (!el.getClientRects().length) return false;
-      if (el.matches('.section-head p') && el !== el.parentElement.querySelector('p:not(.sec-sub)')) return false;
-      return true;
-    });
-    if (!p) return;
-    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (/\S/.test(n.data) ? 1 : 3) });
-    const t = walker.nextNode();
-    if (!t) return;
-    const at = t.data.search(/\S/);
-    const r = document.createRange();
-    r.setStart(t, at); r.setEnd(t, at + 1);
-    const box = r.getBoundingClientRect();
-    if (!box.width) return;
-    if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
-    const pb = p.getBoundingClientRect();
-    //  the letter's box plus the padding of its lapis ground
-    const fs = parseFloat(getComputedStyle(p, '::first-letter').fontSize) || box.height;
-    const padX = fs * 0.16, padY = fs * 0.12;
+    const box = Array.from(document.querySelectorAll('.chamber .rb-initial:not(.rb-small)'))
+      .find((el) => el.getClientRects().length);
+    if (!box) return;
     const g = document.createElement('span');
     g.className = 'il-glint';
     g.setAttribute('aria-hidden', 'true');
-    Object.assign(g.style, {
-      left: (box.left - pb.left - padX) + 'px', top: (box.top - pb.top - padY) + 'px',
-      width: (box.width + padX * 2) + 'px', height: (box.height + padY * 2) + 'px',
-    });
-    p.appendChild(g);
+    Object.assign(g.style, { inset: '0', zIndex: '2' });
+    box.appendChild(g);
     requestAnimationFrame(() => g.classList.add('go'));
     setTimeout(() => g.remove(), 1900);
   }

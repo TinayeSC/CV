@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;500;600&display=swap');
+
 /* ==========================================================================
    ILLUMINATE — the finishing layer (loaded last, after scene.css)
    --------------------------------------------------------------------------
@@ -100,20 +102,55 @@
 .chamber .llm-bar-row.is-winner .llm-bar-fill { background: repeating-linear-gradient(-45deg, rgba(79, 125, 107, .6) 0 1px, transparent 1px 4px), rgba(79, 125, 107, .28) !important; }
 .chamber .meter { height: 3px !important; }
 
-/* -- the illuminated initial: gold leaf on lapis inside a vermilion frame -- */
+/* -- the Red Book lettering ------------------------------------------------
+   After Jung's Liber Novus: titles in a black Gothic hand, each opening with
+   a great red letter over a small painted scene (initials.js paints them),
+   and the smaller headings rubricated in red and blue. */
+.chamber .rb-head, .chamber .section-head h2.rb-head, .chamber .contact-final h2.rb-head {
+  display: flow-root;
+  font-family: 'Grenze Gotisch', var(--fell) !important; font-weight: 500 !important;
+  letter-spacing: .005em; line-height: 1.02 !important; color: #17120d !important;
+}
+.rb-initial {
+  position: relative; float: left;
+  width: 2.3em; height: 2.3em; margin: .04em .2em .1em 0;
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 1px #0b0a0c, 0 2px 0 rgba(60, 40, 20, .25);
+}
+.rb-initial.rb-small { width: 1.9em; height: 1.9em; }
+.rb-initial .rb-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.rb-letter {
+  position: relative; z-index: 1;
+  font: 400 1.8em/1 var(--fell); color: #c3202b;
+  -webkit-text-fill-color: #c3202b;
+  -webkit-text-stroke: .018em #7a0d12;
+  text-shadow: .02em .03em 0 #5a0a0e, 0 0 .12em rgba(10, 8, 30, .5);
+  filter: url(#rb-ink);
+  translate: 0 .04em;
+}
+.rb-small .rb-letter { font-size: 1.5em; }
+
+/* subheadings: entry titles in the Gothic hand, opened by a red or a blue
+   letter in turn, as the scribe changed pens */
+.chamber .card h3 { font-family: 'Grenze Gotisch', var(--fell) !important; font-weight: 500 !important; letter-spacing: .01em; }
+.chamber .card h3::first-letter { color: #c3202b; font-size: 1.22em; }
+.chamber .card:nth-child(even) h3::first-letter { color: #24408e; }
+.chamber .sec-sub { color: #24408e !important; }
+.chamber .sub-head, .chamber .tools-h { font-family: 'Grenze Gotisch', var(--fell) !important; letter-spacing: .04em !important; }
+
+/* the opening letter of a chapter's text: a blue Gothic capital, doubled in red */
 .chamber > section:not(.ch-sub) .section-head p:not(.sec-sub):first-of-type::first-letter,
 .about-main > p.lede::first-letter,
 .contact-final .lede::first-letter {
-  float: left; margin: .08em .28em 0 0; padding: .12em .16em .02em;
-  font: 400 2.9em/.86 var(--fell);
-  color: var(--gilt-hi);
-  background:
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, .12) 0 1px, transparent 1.5px) 0 0 / 7px 7px,
-    radial-gradient(ellipse at 30% 25%, #34508e, var(--lapis) 60%, #121f40);
-  border: 2px solid var(--gilt);
-  box-shadow: 0 0 0 2px #f3ead6, 0 0 0 3px var(--vermilion);
-  text-shadow: 0 1px 0 var(--gilt-lo), 0 0 6px rgba(243, 220, 154, .45);
+  float: left; margin: .02em .1em 0 0; padding: 0;
+  font: 500 3.1em/.84 'Grenze Gotisch', var(--fell);
+  color: #24408e;
+  text-shadow: .035em .035em 0 #c3202b;
 }
+
+/* the front page's name: the same Gothic hand, its first letter in red */
+.banderole-band { font-family: 'Grenze Gotisch', var(--fell) !important; font-weight: 500 !important; letter-spacing: .02em !important; }
+.rb-cap { color: #c3202b; font-size: 1.18em; line-height: 0; text-shadow: .02em .03em 0 #5a0a0e; }
 
 /* -- section numbers: a vermilion rubric with a gilt lozenge -- */
 .chamber .sec-num { position: relative; }
