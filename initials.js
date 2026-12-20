@@ -45,6 +45,11 @@
     toolbox:   { sky: 'night', moon: [24, 18, 'crescent'], stars: 10, hills: [[72, 2, 4]], feature: 'flask' },
     library:   { sky: 'dusk', sun: [32, 24, 'full'], moon: [68, 24, 'crescent'], hills: [[74, 2, 3]], feature: 'spires' },
     contact:   { sky: 'dawn', sun: [70, 58, 'rising'], hills: [[64, 3, 1]], water: 70, feature: 'bird' },
+    //  the front page: after the Red Book's first folio. A star over the
+    //  clouds, blue mountains and a town of spires above the sea, a boat on
+    //  the water, and red coral in the deep below.
+    folio:     { sky: 'night', moon: [16, 10, 'crescent'], stars: 8, bigstar: [62, 13], clouds: true,
+                 hills: [[50, 7, 2, 'peaks']], town: true, water: 60, waves: true, feature: 'boat', deep: 80 },
   };
 
   const el = (name, attrs, parent) => {
@@ -78,6 +83,11 @@
   }
 
   const FEATURES = {
+    boat(g) {
+      el('path', { d: 'M58 64 L74 64 L71 67.5 L61 67.5 Z', fill: '#5a2a1a' }, g);
+      el('path', { d: 'M66 64 L66 54 L72 62.5 Z', fill: '#efe2c4' }, g);
+      el('path', { d: 'M66 54 L69 55 L66 56 Z', fill: C.red }, g);
+    },
     castle(g) {
       const k = C.stone;
       el('path', { d: 'M36 74 L36 56 L39 56 L39 52 L41 52 L41 56 L44 56 L44 44 L46 40 L48 44 L48 56 L52 56 L52 48 L54 45 L56 48 L56 60 L60 60 L60 54 L62 54 L62 60 L64 60 L64 74 Z', fill: k }, g);
@@ -141,7 +151,7 @@
       '</filter>' +
       '<filter id="rb-grain" x="0" y="0" width="100%" height="100%">' +
         '<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3" result="t"/>' +
-        '<feColorMatrix in="t" type="matrix" values="0 0 0 0 .85  0 0 0 0 .88  0 0 0 0 1  0 0 0 .9 -.5" result="g"/>' +
+        '<feColorMatrix in="t" type="matrix" values="0 0 0 0 .85  0 0 0 0 .88  0 0 0 0 1  0 0 0 .6 -.36" result="g"/>' +
         '<feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/>' +
         '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge>' +
       '</filter>' +
@@ -178,6 +188,18 @@
       el('path', { d: 'M78 14 Q56 20 26 40 Q58 24 79 17 Z', fill: 'rgba(240, 228, 190, .55)' }, p);
       el('circle', { cx: 79, cy: 15, r: 2.4, fill: '#fff4cc' }, p);
     }
+    if (sc.bigstar) {
+      const [x, y] = sc.bigstar;
+      el('path', { d: 'M' + x + ' ' + (y - 11) + ' L' + (x + 1.3) + ' ' + (y - 1.3) + ' L' + (x + 7) + ' ' + y + ' L' + (x + 1.3) + ' ' + (y + 1.3) + ' L' + x + ' ' + (y + 15) + ' L' + (x - 1.3) + ' ' + (y + 1.3) + ' L' + (x - 7) + ' ' + y + ' L' + (x - 1.3) + ' ' + (y - 1.3) + ' Z', fill: '#f6e3a0' }, p);
+      el('circle', { cx: x, cy: y, r: 1.6, fill: '#fff6d8' }, p);
+    }
+    if (sc.clouds) {
+      [[14, 34, 9], [32, 30, 7], [50, 35, 10], [76, 31, 8], [92, 36, 7]].forEach(([x, y, w]) => {
+        el('ellipse', { cx: x, cy: y, rx: w, ry: w * 0.42, fill: '#f2eee4' }, p);
+        el('ellipse', { cx: x - w * 0.4, cy: y + 1.2, rx: w * 0.6, ry: w * 0.32, fill: '#e3e2e6' }, p);
+        el('ellipse', { cx: x + w * 0.2, cy: y - w * 0.25, rx: w * 0.5, ry: w * 0.36, fill: '#fbf8f0' }, p);
+      });
+    }
     if (sc.sun) {
       const [x, y, kind] = sc.sun;
       el('circle', { cx: x, cy: y, r: kind === 'rising' ? 13 : 8, fill: C.gold }, p);
@@ -196,11 +218,26 @@
       }
       strokes(p, r, 10, 0, y + 4, 100, 30, 'rgba(120, 160, 230, .6)', 0.3);
     });
+    if (sc.town) {
+      el('path', { d: 'M30 60 L30 54 L33 54 L33 50 L35 46 L37 50 L37 54 L41 54 L41 44 L42.5 37 L44 44 L44 54 L48 54 L48 51 L52 51 L52 55 L56 55 L56 52 L59 49 L62 52 L62 60 Z', fill: '#e8dcc0' }, p);
+      el('path', { d: 'M30 60 L62 60', stroke: '#8a6a4a', 'stroke-width': 0.8 }, p);
+      [[34.4, 52], [42, 47], [50, 53.5], [58.4, 55]].forEach(([x, y]) => el('rect', { x, y, width: 1, height: 1.6, fill: '#5a3a2a' }, p));
+      el('path', { d: 'M41 44 L42.5 37 L44 44 Z', fill: C.red }, p);
+    }
     if (sc.water) {
       el('rect', { x: -5, y: sc.water, width: 110, height: 40, fill: C.water }, p);
       strokes(p, r, sc.waves ? 30 : 16, 0, sc.water + 2, 100, 100 - sc.water, C.waterHi, 0.65);
     }
     if (FEATURES[sc.feature]) FEATURES[sc.feature](el('g', {}, p));
+    if (sc.deep) {
+      el('path', { d: 'M-4 ' + sc.deep + ' Q20 ' + (sc.deep - 2) + ' 40 ' + sc.deep + ' T104 ' + sc.deep + ' L104 104 L-4 104 Z', fill: '#121a4a' }, p);
+      for (let i = 0; i < 9; i++) {
+        const x = 6 + i * 11 + r() * 4, h = 6 + r() * 9, col = i % 3 === 1 ? '#3f8a5a' : (i % 3 === 2 ? '#d9a441' : C.red);
+        el('path', { d: 'M' + f(x) + ' 100 Q' + f(x - 3) + ' ' + f(100 - h * .6) + ' ' + f(x - 2) + ' ' + f(100 - h) + ' M' + f(x) + ' 100 Q' + f(x + 2) + ' ' + f(100 - h * .5) + ' ' + f(x + 3.5) + ' ' + f(100 - h * .8),
+          stroke: col, 'stroke-width': 1.3, fill: 'none', 'stroke-linecap': 'round' }, p);
+      }
+      strokes(p, r, 8, 0, sc.deep + 2, 100, 14, 'rgba(90, 120, 210, .7)', 0.5);
+    }
     //  the dark frame, painted round the picture
     el('rect', { x: 1.5, y: 1.5, width: 97, height: 97, fill: 'none', stroke: C.black, 'stroke-width': 3.4, filter: 'url(#rb-hand)' }, svg);
     return svg;
@@ -240,17 +277,43 @@
     h2.classList.add('rb-head');
   });
 
-  // -- the name on the front page's banderole: the same red letter, unpainted --
-  const band = document.querySelector('.banderole-band');
-  if (band && !band.querySelector('.rb-cap')) {
-    const t = band.firstChild;
-    if (t && t.nodeType === 3 && t.data.trim()) {
-      const at = t.data.search(/\S/);
-      const rest = t.splitText(at); rest.splitText(1);
-      const cap = document.createElement('span');
-      cap.className = 'rb-cap';
-      cap.textContent = rest.data;
-      rest.replaceWith(cap);
-    }
+  // -- the front page: a folio of the Red Book ---------------------------------
+  //  The name opens with a great painted T. The rest of it is set in blue
+  //  Gothic capitals on two red panels framed in gold, and the motto and the
+  //  line under it run beside the initial in black and red. The heading keeps
+  //  its full name for screen readers (aria-label).
+  const head = document.querySelector('.scroll-head');
+  const h1 = head && head.querySelector('.banderole');
+  const band = h1 && h1.querySelector('.banderole-band');
+  if (head && band && !head.classList.contains('rb-folio')) {
+    const name = band.textContent.trim().replace(/\s+/g, ' ');
+    const words = name.split(' ');
+    const first = words[0] || '';
+    const ini = document.createElement('span');
+    ini.className = 'rb-initial rb-folio-initial';
+    ini.setAttribute('aria-hidden', 'true');
+    ini.appendChild(paint('folio'));
+    const L = document.createElement('span');
+    L.className = 'rb-letter';
+    L.textContent = first.charAt(0);
+    ini.appendChild(L);
+    //  panel one: the rest of the first word and the middle names; panel two:
+    //  the surname
+    const line1 = [first.slice(1)].concat(words.slice(1, -1)).join(' ');
+    const line2 = words.length > 1 ? words[words.length - 1] : '';
+    h1.setAttribute('aria-label', name);
+    h1.textContent = '';
+    [line1, line2].filter(Boolean).forEach((txt) => {
+      const pnl = document.createElement('span');
+      pnl.className = 'rb-panel';
+      pnl.setAttribute('aria-hidden', 'true');
+      pnl.textContent = txt;
+      h1.appendChild(pnl);
+    });
+    head.insertBefore(ini, head.firstChild);
+    //  the line under the motto: its separators in red, as rubrics
+    const sm = head.querySelector('.scroll-motto');
+    if (sm) sm.innerHTML = sm.innerHTML.replace(/ · /g, ' <b class="rb-rub">·</b> ').replace(/ → /g, ' <b class="rb-rub">→</b> ');
+    head.classList.add('rb-folio');
   }
 })();

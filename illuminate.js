@@ -59,6 +59,7 @@
     ['.vessel-glass .pg-sym path, .vessel-glass .pg-sym circle:not(.gf)', 900, 1000],
   ];
   function engrave() {
+    setTimeout(folioGlint, 1500);
     PASSES.forEach(([sel, delay, duration]) => {
       document.querySelectorAll(sel).forEach((el, i) => {
         if (!el.getTotalLength) return;
@@ -77,6 +78,18 @@
     document.querySelectorAll('.vessel-glass .vr-text').forEach((t, i) => {
       t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay: 900 + i * 300, easing: 'ease-out', fill: 'backwards' });
     });
+  }
+  //  the folio's painted initial catches the light once the scroll is open
+  function folioGlint() {
+    const box = document.querySelector('.rb-folio-initial');
+    if (!box) return;
+    const g = document.createElement('span');
+    g.className = 'il-glint';
+    g.setAttribute('aria-hidden', 'true');
+    Object.assign(g.style, { inset: '0', zIndex: '2' });
+    box.appendChild(g);
+    requestAnimationFrame(() => g.classList.add('go'));
+    setTimeout(() => g.remove(), 1900);
   }
   //  in step with the unrolling (unroll.js), or straight away if the scroll is
   //  already open and showing
