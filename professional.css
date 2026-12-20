@@ -82,3 +82,62 @@
 /* -- stilled -------------------------------------------------------------------- */
 .il-glint { display: none !important; }
 .lib-lectern .vol::after { animation: none !important; }
+
+/* ---- Live demos: a small window on the page --------------------------
+   The demos were first built to run inside a drawn phone. Now each one
+   opens where its button was, as a framed window with a title bar: the
+   project's name, a link to open it full size, and a close button. */
+.demo.loaded {
+  display: flex;
+  flex-direction: column;
+  height: clamp(480px, 72vh, 680px);
+  border: 1px solid var(--rule, #cdbb98) !important;
+  border-radius: 8px;
+  background: #fffdf7;
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 14px 34px -18px rgba(40,24,8,.55), 0 2px 6px -2px rgba(40,24,8,.25);
+  overflow: hidden;
+}
+.demo-narrow.loaded { width: min(100%, 520px); height: clamp(520px, 76vh, 680px); }
+.demo-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 12px;
+  background: linear-gradient(#f4ead3, #ebdfc2);
+  border-bottom: 1px solid var(--rule, #cdbb98);
+  font: 500 .82rem/1.2 var(--prose, Georgia, serif);
+  color: #3b2f22;
+}
+.demo-dots { display: inline-flex; gap: 5px; flex: none; }
+.demo-dots i { width: 9px; height: 9px; border-radius: 50%; background: #d8c7a3; box-shadow: inset 0 0 0 1px rgba(60,40,10,.18); }
+.demo-dots i:first-child { background: #c8553a; }
+.demo-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.demo-full {
+  flex: none;
+  color: var(--vermilion, #a8321e) !important;
+  text-decoration: none;
+  font-size: .78rem;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.demo-full:hover, .demo-full:focus-visible { background: rgba(168,50,30,.08); text-decoration: underline; }
+.demo-close {
+  flex: none;
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: #5a4a35;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.demo-close:hover, .demo-close:focus-visible { border-color: var(--rule, #cdbb98); background: #fffaf0; color: var(--vermilion, #a8321e); }
+.demo-view { position: relative; flex: 1; min-height: 0; background: #fff; }
+.demo .demo-view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 !important; display: block; }
+@media (max-width: 640px) {
+  .demo.loaded, .demo-narrow.loaded { height: min(640px, 80vh); }
+  .demo-dots { display: none; }
+}
