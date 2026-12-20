@@ -357,7 +357,7 @@ html.il-on .medal:is(:hover, :focus-visible, .is-hot) .medal-label { animation: 
    showing as a spiral at each end, and a curl of shadow and light where the
    sheet bends round onto it.
    -------------------------------------------------------------------------- */
-@property --d { syntax: '<length>'; inherits: true; initial-value: 22px; }
+@property --roll-d { syntax: '<length>'; inherits: false; initial-value: 22px; }
 
 .scroll-rod::before {
   background:
@@ -377,22 +377,22 @@ html.il-on .medal:is(:hover, :focus-visible, .is-hot) .medal-label { animation: 
 
 html.roll3d-on .scroll-rod-foot::after { display: none; }
 .roll3d {
-  --d: 22px;
-  position: absolute; left: 14px; right: 14px; top: 50%; height: var(--d);
+  --roll-d: 22px;
+  position: absolute; left: 14px; right: 14px; top: 50%; height: var(--roll-d);
   translate: 0 -50%; pointer-events: none; z-index: 1;
 }
 /* the face of the roll: vellum, shaded as a cylinder, with the edges of its
    wound layers drifting past as it turns */
 .roll3d .r-body {
-  position: absolute; inset: 0 calc(var(--d) * .16);
+  position: absolute; inset: 0 calc(var(--roll-d) * .16);
   background:
     repeating-linear-gradient(180deg, transparent 0 9px, rgba(110, 80, 45, .13) 9px 10px, transparent 10px 23px, rgba(110, 80, 45, .08) 23px 24px),
     linear-gradient(180deg, #8b6f45 0%, #c8b088 12%, #efe2c4 30%, #fbf3df 42%, #eadabb 60%, #c4a97c 80%, #7c6038 100%);
-  box-shadow: 0 calc(var(--d) * .18) calc(var(--d) * .22) calc(var(--d) * -.08) rgba(50, 30, 10, .55);
+  box-shadow: 0 calc(var(--roll-d) * .18) calc(var(--roll-d) * .22) calc(var(--roll-d) * -.08) rgba(50, 30, 10, .55);
 }
 /* its two ends: the spiral of the wound sheet, round the rod's dark core */
 .roll3d .r-cap {
-  position: absolute; top: 0; height: 100%; width: calc(var(--d) * .46);
+  position: absolute; top: 0; height: 100%; width: calc(var(--roll-d) * .46);
   border-radius: 50%; overflow: hidden;
   background: #e2d2ae; box-shadow: inset 0 0 0 1px rgba(90, 64, 34, .45), inset -2px 0 4px rgba(60, 40, 20, .3);
 }
@@ -413,7 +413,7 @@ html.roll3d-on .scroll-rod-foot::after { display: none; }
 /* where the sheet bends round onto the roll: a shadow on the paper just
    above it, then the light catching the bend */
 .roll3d .r-curl {
-  position: absolute; left: calc(var(--d) * .16 + 12px); right: calc(var(--d) * .16 + 12px);
+  position: absolute; left: calc(var(--roll-d) * .16 + 12px); right: calc(var(--roll-d) * .16 + 12px);
   bottom: calc(100% - 2px); height: 44px;
   background: linear-gradient(180deg, rgba(60, 40, 20, 0) 0%, rgba(60, 40, 20, .08) 45%, rgba(60, 40, 20, .3) 75%, rgba(40, 25, 10, .5) 88%, rgba(255, 248, 230, .8) 95%, rgba(60, 40, 20, .35) 100%);
 }
