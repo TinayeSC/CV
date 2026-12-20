@@ -11,6 +11,7 @@
     <link href="illuminate.css" rel="stylesheet" type="text/css">
     <link href="library.css" rel="stylesheet" type="text/css">
     <link href="emblems.css" rel="stylesheet" type="text/css">
+    <link href="tapestry.css" rel="stylesheet" type="text/css">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M13 3h6v9a10 10 0 1 1-6 0Z' fill='%23efe4cc' stroke='%232a2118' stroke-width='2'/%3E%3Ccircle cx='16' cy='21' r='4' fill='%23a8341f'/%3E%3C/svg%3E">
     <title>Samuel Chibanda — CV</title>
     <script>
@@ -23,19 +24,14 @@
   </head>
 
 <body>
-  <!-- THE SCROLL — the front page. An engraved alchemical plate on vellum,
-       after the Ripley Scroll and the "True Principles of All Things": the name
-       on a banderole, then the great Vessel inside a lettered ring, with the
-       planetary metals round it and the chapters as roundels in its bulb;
-       beneath, its stand and the links on ribbons. It is still: nothing on this
-       page moves. Choosing a roundel opens its scene (scenes.js) and its
-       chapter (chamber.js). All the drawing is SVG in this file.
-       ART SLOTS (drop new images in; nothing else needs to change):
-         · roundels  Photos/wheel/<chapter>.webp / -480 / -wide / -wide-1280
-                     (when the engraving-on-parchment set lands, remove
-                      data-art="oil" from <html>: it only tones the old oil paintings)
-         · arms      .vessel-arms img src (robed arms holding the flask)
-       VIDEO HOOK: data-video on the centre roundel. -->
+  <!-- THE SCROLL — the front page. A plate on vellum: the name on a
+       banderole, the motto, then one hand-coloured woodcut tapestry in which
+       every chapter is a small scene (Photos/tapestry/tapestry.webp, 1392x752
+       and a 960 copy). Each scene is an a.medal.hot laid over the picture,
+       placed in % of it (--l --t --w --h), with its numeral seal and its
+       ribbon; choosing one opens its room (scenes.js) and chapter (chamber.js).
+       Redrawing the tapestry means moving those boxes to match (tapestry.css).
+       The chapter rooms still use Photos/wheel/<chapter>-wide.webp. -->
   <nav class="scroll" id="wheel" aria-label="Chapters">
     <div class="scroll-rod scroll-rod-top" aria-hidden="true"><i></i></div>
     <div class="scroll-sheet">
@@ -74,145 +70,63 @@
         <p class="scroll-motto">Computer Science graduate · neurosymbolic AI &amp; data-efficient language models · Harare → Bristol → Milton Keynes</p>
       </header>
 
-      <div class="vessel">
-        <img class="vessel-arms" alt="" data-slot="arms" hidden>
-        <svg class="vessel-glass" viewBox="0 0 1200 1700" aria-hidden="true" focusable="false">
-          <defs>
-            <radialGradient id="vg-glass" cx="40%" cy="38%" r="66%">
-              <stop offset="0" stop-color="#fffaf0" stop-opacity=".62"/>
-              <stop offset=".72" stop-color="#f1e5c9" stop-opacity=".22"/>
-              <stop offset="1" stop-color="#b8a27a" stop-opacity=".32"/>
-            </radialGradient>
-            <linearGradient id="vg-water" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#8fb3a6" stop-opacity=".36"/>
-              <stop offset="1" stop-color="#4f7d6b" stop-opacity=".48"/>
-            </linearGradient>
-            <pattern id="vg-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
-              <line x1="0" y1="0" x2="0" y2="9" stroke="#2a2118" stroke-width="1.1"/>
-            </pattern>
-            <clipPath id="vg-bulb"><circle cx="600" cy="870" r="467"/></clipPath>
-            <path id="vg-txt" d="M 485.5 374.0 A 509 509 0 1 0 714.5 374.0"/>
-          </defs>
-          <!-- the lettered ring round the vessel -->
-          <path class="vr-band" d="M 712.9 380.9 A 502.0 502.0 0 1 1 487.1 380.9"/>
-          <path class="vr-line" d="M 708.9 398.4 A 484 484 0 1 1 491.1 398.4"/>
-          <path class="vr-line" d="M 717.0 363.3 A 520 520 0 1 1 483.0 363.3"/>
-          <text class="vr-text"><textPath href="#vg-txt" startOffset="43.5%" text-anchor="end">SOLVE · ET · COAGULA  ✶  NIGREDO · ALBEDO</textPath></text>
-          <text class="vr-text"><textPath href="#vg-txt" startOffset="56.5%" text-anchor="start">CITRINITAS · RUBEDO  ✶  OPUS · MAGNUM  ✶  MMXXVI</textPath></text>
-          <!-- the glass -->
-          <path class="vg-fill" d="M 548 96 L 548 372.9 C 548 394.9 540 404.9 530 410.9 A 470 470 0 1 0 670 410.9 C 660 404.9 652 394.9 652 372.9 L 652 96 Z" fill="url(#vg-glass)"/>
-          <g clip-path="url(#vg-bulb)">
-            <path class="vg-water" d="M 148.0 1000 C 400 985 500 1012 600 998 C 700 984 820 1012 1052.0 998 L 1070 1360 L 130 1360 Z" fill="url(#vg-water)"/>
-            <path class="vg-surface" d="M 148.0 1000 C 400 985 500 1012 600 998 C 700 984 820 1012 1052.0 998"/>
-            <path class="vg-hatch" d="M 817.8 460.3 A 464 464 0 0 1 817.8 1279.7 A 400 430 0 0 0 817.8 460.3 Z" fill="url(#vg-hatch)"/>
-          </g>
-          <path class="vg-body" d="M 548 96 L 548 372.9 C 548 394.9 540 404.9 530 410.9 A 470 470 0 1 0 670 410.9 C 660 404.9 652 394.9 652 372.9 L 652 96"/>
-          <path class="vg-body-2" d="M 548 96 L 548 372.9 C 548 394.9 540 404.9 530 410.9 A 470 470 0 1 0 670 410.9 C 660 404.9 652 394.9 652 372.9 L 652 96" transform="translate(600 870) scale(.985) translate(-600 -870)"/>
-          <!-- the neck: a collar, the lip and a stopper -->
-          <rect class="vg-collar" x="538" y="150" width="124" height="22" rx="4"/>
-          <path class="vg-hatch-n" d="M 632 104 L 650 104 L 650 362.9 L 632 362.9 Z" fill="url(#vg-hatch)"/>
-          <ellipse class="vg-lip" cx="600" cy="96" rx="72" ry="15"/>
-          <path class="vg-stopper" d="M 566 92 L 572 50 Q 600 40 628 50 L 634 92 Z"/>
-          <path class="vg-shine" d="M 214 700 C 246 590 316 516 398 470"/>
-          <path class="vg-shine vg-shine-2" d="M 186 812 C 190 772 198 746 210 720"/>
-          <path class="vg-shine vg-shine-2" d="M 566 130 L 566 352.9"/>
-          <!-- sun and moon over the vessel, the metals round it, Mercury beneath -->
-          <g class="pg pg-sol" transform="translate(412.0 196.0)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="1.6" class="gf"/></g><text class="pg-name" y="62">SOL</text></g><g class="pg pg-luna" transform="translate(788.0 196.0)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><path d="M15.5 3.6a8.6 8.6 0 1 0 0 16.8 7.2 7.2 0 0 1 0-16.8Z"/></g><text class="pg-name" y="62">LUNA</text></g><g class="pg pg-saturnus" transform="translate(59.8 694.5)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><path d="M7.4 3.4v13.2M4.4 6.4h6M7.4 11.4c2.7-3 8.6-2.4 7.4 2.6-.7 3-3.2 4-2.2 7"/></g><text class="pg-name" y="-50">SATURNUS</text></g><g class="pg pg-iupiter" transform="translate(250.3 422.4)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><path d="M5 8.4c1.6-4 7.2-4 6.8.6-.3 3.6-4.2 6.3-6.6 8.6H18.8M15.4 4.4v17.4"/></g><text class="pg-name" y="-50">IUPITER</text></g><g class="pg pg-mars" transform="translate(949.7 422.4)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><circle cx="10" cy="14" r="5.4"/><path d="M13.9 10.2 19.6 4.4M15 4.4h4.6V9"/></g><text class="pg-name" y="-50">MARS</text></g><g class="pg pg-venus" transform="translate(1140.2 694.5)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><circle cx="12" cy="9" r="5.2"/><path d="M12 14.2v8M8.6 18.4h6.8"/></g><text class="pg-name" y="-50">VENUS</text></g><g class="pg pg-mercurius" transform="translate(600.0 1622.0)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><circle cx="12" cy="11" r="4.2"/><path d="M12 15.2v6.6M9 18.6h6M8.2 3.4a4.6 4.6 0 0 0 7.6 0"/></g><text class="pg-name" y="62">MERCURIUS</text></g>
-          <path class="st" transform="translate(196.0 300.0) scale(1)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(1004.0 300.0) scale(1)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(110.0 840.0) scale(0.8)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(1090.0 840.0) scale(0.8)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(300.0 120.0) scale(0.7)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(900.0 120.0) scale(0.7)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(160.0 1240.0) scale(0.9)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(1040.0 1240.0) scale(0.9)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(470.0 60.0) scale(0.6)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(730.0 60.0) scale(0.6)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/>
-        </svg>
-        <div class="wheel-stage" style="--sl:10.833%;--st:23.529%;--sw:78.333%">
-          <svg class="wheel-lines" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
-            <circle class="wl-ring" cx="500" cy="500" r="360"/>
-            <g class="wl-chain"><line x1="500.0" y1="314.0" x2="500.0" y2="256.0"/><line x1="631.5" y1="368.5" x2="672.5" y2="327.5"/><line x1="686.0" y1="500.0" x2="744.0" y2="500.0"/><line x1="631.5" y1="631.5" x2="672.5" y2="672.5"/><line x1="500.0" y1="686.0" x2="500.0" y2="744.0"/><line x1="368.5" y1="631.5" x2="327.5" y2="672.5"/><line x1="314.0" y1="500.0" x2="256.0" y2="500.0"/><line x1="368.5" y1="368.5" x2="327.5" y2="327.5"/></g>
-          </svg>
-      <a class="medal medal-centre" href="#About" data-ch="about" data-side="l" data-video=""
-         style="--x:50.000;--y:50.000;--d:36.0" aria-label="I — About Me: Who I am and where I come from">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/about-480.webp"
-            srcset="Photos/wheel/about-480.webp 480w, Photos/wheel/about.webp 1024w"
-            sizes="(max-width: 640px) 70vw, 36vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>I</small><b>About Me</b><i>Who I am and where I come from</i></span>
-      </a>
-      <a class="medal" href="#Working" data-ch="building" data-side="r"
-         style="--x:50.000;--y:14.000;--d:22.0" aria-label="II — What I’m Working On: On the fire right now">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/building-480.webp"
-            srcset="Photos/wheel/building-480.webp 480w, Photos/wheel/building.webp 1024w"
-            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>II</small><b>What I&rsquo;m Working On</b><i>On the fire right now</i></span>
-      </a>
-      <a class="medal" href="#Projects" data-ch="projects" data-side="r"
-         style="--x:75.456;--y:24.544;--d:22.0" aria-label="III — Projects: Things I have built, several with live demos">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/projects-480.webp"
-            srcset="Photos/wheel/projects-480.webp 480w, Photos/wheel/projects.webp 1024w"
-            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>III</small><b>Projects</b><i>Things I have built, several with live demos</i></span>
-      </a>
-      <a class="medal" href="#Education" data-ch="education" data-side="r"
-         style="--x:86.000;--y:50.000;--d:22.0" aria-label="IV — Education: Where and what I studied">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/education-480.webp"
-            srcset="Photos/wheel/education-480.webp 480w, Photos/wheel/education.webp 1024w"
-            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>IV</small><b>Education</b><i>Where and what I studied</i></span>
-      </a>
-      <a class="medal" href="#Events" data-ch="events" data-side="r"
-         style="--x:75.456;--y:75.456;--d:22.0" aria-label="V — Hackathons and Events: Competitions and gatherings">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/events-480.webp"
-            srcset="Photos/wheel/events-480.webp 480w, Photos/wheel/events.webp 1024w"
-            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>V</small><b>Hackathons and Events</b><i>Competitions and gatherings</i></span>
-      </a>
-      <a class="medal" href="#work" data-ch="work" data-side="l"
-         style="--x:50.000;--y:86.000;--d:22.0" aria-label="VI — Work Experience: Where I have worked">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/work-480.webp"
-            srcset="Photos/wheel/work-480.webp 480w, Photos/wheel/work.webp 1024w"
-            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>VI</small><b>Work Experience</b><i>Where I have worked</i></span>
-      </a>
-      <a class="medal" href="#tools" data-ch="toolbox" data-side="l"
-         style="--x:24.544;--y:75.456;--d:22.0" aria-label="VII — Toolbox: Languages, tools & systems">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/toolbox-480.webp"
-            srcset="Photos/wheel/toolbox-480.webp 480w, Photos/wheel/toolbox.webp 1024w"
-            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>VII</small><b>Toolbox</b><i>Languages, tools &amp; systems</i></span>
-      </a>
-      <a class="medal" href="#cbooks" data-ch="library" data-side="l"
-         style="--x:14.000;--y:50.000;--d:22.0" aria-label="VIII — Reading & Writing: What I read, and what I have written">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/library-480.webp"
-            srcset="Photos/wheel/library-480.webp 480w, Photos/wheel/library.webp 1024w"
-            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>VIII</small><b>Reading &amp; Writing</b><i>What I read, and what I have written</i></span>
-      </a>
-      <a class="medal" href="#contact" data-ch="contact" data-side="l"
-         style="--x:24.544;--y:24.544;--d:22.0" aria-label="IX — Contact: Let’s build something">
-        <span class="medal-disc">
-          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/contact-480.webp"
-            srcset="Photos/wheel/contact-480.webp 480w, Photos/wheel/contact.webp 1024w"
-            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
-        </span>
-        <span class="medal-label"><small>IX</small><b>Contact</b><i>Let&rsquo;s build something</i></span>
-      </a>
-        </div>
-        <svg class="vessel-stand" viewBox="0 0 1200 170" aria-hidden="true" focusable="false">
-          <ellipse class="vs-ring" cx="600" cy="14" rx="150" ry="18"/>
-          <path d="M 470 26 L 400 150 M 730 26 L 800 150 M 600 32 L 600 150"/>
-          <path class="vs-foot" d="M 360 150 L 840 150 L 822 164 L 378 164 Z"/>
-        </svg>
-      </div>
+      <figure class="tapestry">
+       <div class="tapestry-plate">
+        <img class="tapestry-pic" src="Photos/tapestry/tapestry.webp"
+          srcset="Photos/tapestry/tapestry-960.webp 960w, Photos/tapestry/tapestry.webp 1392w"
+          sizes="(max-width: 640px) 150vw, min(940px, 92vw)" width="1392" height="752"
+          alt="A hand-coloured woodcut landscape full of small scenes: a furnace, a scholar at a lectern, a chest of tools, a sun-headed sage on a hill, Tinaye in a camo hat with a branch staff on the path, a dove with a letter, a round table of alchemists, an anvil and a copper vessel in the sky." decoding="async">
+        <a class="medal hot medal-centre" href="#About" data-ch="about" style="--l:41%;--t:36%;--w:18.7%;--h:60%" aria-label="I — About Me: Who I am and where I come from">
+          <span class="hot-seal" aria-hidden="true">I</span>
+          <span class="medal-label"><small>I</small><b>About Me</b><i>Who I am and where I come from</i></span>
+        </a>
+        <a class="medal hot" href="#Working" data-ch="building" style="--l:1.5%;--t:20%;--w:16%;--h:57%" aria-label="II — What I’m Working On: On the fire right now">
+          <span class="hot-seal" aria-hidden="true">II</span>
+          <span class="medal-label"><small>II</small><b>What I&rsquo;m Working On</b><i>On the fire right now</i></span>
+        </a>
+        <a class="medal hot" href="#Projects" data-ch="projects" style="--l:80.5%;--t:2%;--w:9.5%;--h:24%" aria-label="III — Projects: Things I have built, several with live demos">
+          <span class="hot-seal" aria-hidden="true">III</span>
+          <span class="medal-label"><small>III</small><b>Projects</b><i>Things I have built, several with live demos</i></span>
+        </a>
+        <a class="medal hot" href="#Education" data-ch="education" style="--l:29%;--t:26%;--w:11%;--h:26%" aria-label="IV — Education: Where and what I studied">
+          <span class="hot-seal" aria-hidden="true">IV</span>
+          <span class="medal-label"><small>IV</small><b>Education</b><i>Where and what I studied</i></span>
+        </a>
+        <a class="medal hot" href="#Events" data-ch="events" style="--l:59.5%;--t:52%;--w:14%;--h:36%" aria-label="V — Hackathons and Events: Competitions and gatherings">
+          <span class="hot-seal" aria-hidden="true">V</span>
+          <span class="medal-label"><small>V</small><b>Hackathons and Events</b><i>Competitions and gatherings</i></span>
+        </a>
+        <a class="medal hot" href="#work" data-ch="work" style="--l:73.5%;--t:68.5%;--w:17%;--h:28%" aria-label="VI — Work Experience: Where I have worked">
+          <span class="hot-seal" aria-hidden="true">VI</span>
+          <span class="medal-label"><small>VI</small><b>Work Experience</b><i>Where I have worked</i></span>
+        </a>
+        <a class="medal hot" href="#tools" data-ch="toolbox" style="--l:26%;--t:53%;--w:11.5%;--h:33%" aria-label="VII — Toolbox: Languages, tools & systems">
+          <span class="hot-seal" aria-hidden="true">VII</span>
+          <span class="medal-label"><small>VII</small><b>Toolbox</b><i>Languages, tools &amp; systems</i></span>
+        </a>
+        <a class="medal hot" href="#cbooks" data-ch="library" style="--l:15.5%;--t:52.5%;--w:10.5%;--h:31%" aria-label="VIII — Reading & Writing: What I read, and what I have written">
+          <span class="hot-seal" aria-hidden="true">VIII</span>
+          <span class="medal-label"><small>VIII</small><b>Reading &amp; Writing</b><i>What I read, and what I have written</i></span>
+        </a>
+        <a class="medal hot" href="#contact" data-ch="contact" style="--l:60%;--t:2.5%;--w:14%;--h:19.5%" aria-label="IX — Contact: Let’s build something">
+          <span class="hot-seal" aria-hidden="true">IX</span>
+          <span class="medal-label"><small>IX</small><b>Contact</b><i>Let&rsquo;s build something</i></span>
+        </a>
+       </div>
+      </figure>
+      <ol class="tapestry-key" aria-label="Chapters">
+        <li><a class="medal key" href="#About" data-ch="about"><small>I</small> About Me</a></li>
+        <li><a class="medal key" href="#Working" data-ch="building"><small>II</small> What I&rsquo;m Working On</a></li>
+        <li><a class="medal key" href="#Projects" data-ch="projects"><small>III</small> Projects</a></li>
+        <li><a class="medal key" href="#Education" data-ch="education"><small>IV</small> Education</a></li>
+        <li><a class="medal key" href="#Events" data-ch="events"><small>V</small> Hackathons and Events</a></li>
+        <li><a class="medal key" href="#work" data-ch="work"><small>VI</small> Work Experience</a></li>
+        <li><a class="medal key" href="#tools" data-ch="toolbox"><small>VII</small> Toolbox</a></li>
+        <li><a class="medal key" href="#cbooks" data-ch="library"><small>VIII</small> Reading &amp; Writing</a></li>
+        <li><a class="medal key" href="#contact" data-ch="contact"><small>IX</small> Contact</a></li>
+      </ol>
+      <script>(function () { var t = document.querySelector('.tapestry');
+        if (t && t.scrollWidth > t.clientWidth) t.scrollLeft = (t.scrollWidth - t.clientWidth) / 2; })();</script>
 
       <nav class="scroll-links" aria-label="Elsewhere">
         <a class="ribbon" href="https://github.com/TinayeSC" target="_blank" rel="noopener">GitHub</a>
