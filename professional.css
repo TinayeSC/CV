@@ -1,0 +1,143 @@
+/* THE CLEAN COPY — a reading pass for recruiters, laid over the rest.
+   The manuscript stays (the tapestry, the painted initials, the plates), but
+   anything a reader has to decipher is set in a plain book hand: the name,
+   the motto, entry titles and the opening letters. The CV, LinkedIn and
+   GitHub sit under the name, where they are looked for. A few ornaments
+   that only moved for the sake of moving are stilled. */
+
+/* -- the front page: name, role and links, at a glance ----------------------- */
+.rb-panel {
+  /* the Red Book's red panels, lettered in cream so the name reads at once */
+  color: #fbf3df; -webkit-text-fill-color: #fbf3df;
+  -webkit-text-stroke: 0; text-shadow: 0 1px 0 rgba(60, 8, 10, .55);
+  letter-spacing: .03em;
+}
+.rb-folio .banderole { font-size: clamp(1.6rem, 4vw, 2.9rem); }
+.rb-folio .motto-ribbon span {
+  font: italic 400 clamp(1.2rem, 2.2vw, 1.6rem)/1.2 var(--fell); color: var(--vermilion);
+}
+.rb-folio .scroll-motto {
+  font: 400 clamp(.98rem, 1.45vw, 1.1rem)/1.5 var(--prose, Georgia, serif); letter-spacing: 0;
+  color: var(--ink-2);
+}
+.rb-folio .scroll-links {
+  grid-column: 2; grid-row: 4; align-self: end;
+  justify-content: flex-start; gap: 10px; margin: 16px 0 2px;
+}
+.rb-folio .ribbon {
+  clip-path: none; padding: .5em 1.05em .52em;
+  font: 400 .98rem/1 var(--fell-sc); letter-spacing: .05em;
+  border: 1px solid rgba(42, 33, 24, .55); background: #fbf5e7;
+}
+.rb-folio .ribbon-cv {
+  color: #fbf3df; background: var(--vermilion); border-color: #7c2414;
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 180, .25);
+}
+.rb-folio .ribbon-cv small { font-size: .82em; opacity: .85; }
+.rb-folio .ribbon:hover, .rb-folio .ribbon:focus-visible { color: var(--vermilion); background: #fff; border-color: var(--vermilion); }
+.rb-folio .ribbon-cv:hover, .rb-folio .ribbon-cv:focus-visible { color: #fff; background: #8e2716; }
+.rb-folio .ribbon:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .rb-folio .scroll-links { grid-column: 1 / 3; grid-row: auto; justify-content: center; gap: 6px; flex-wrap: nowrap; }
+  .rb-folio .ribbon { padding: .5em .7em .52em; font-size: .86rem; letter-spacing: .03em; white-space: nowrap; }
+}
+
+/* -- the chapters: titles and text in a plain book hand ----------------------- */
+/* entry titles (companies, schools, projects): a readable serif, no
+   alternating red and blue capitals */
+.chamber .card h3 {
+  font-family: 'Fraunces', var(--fell), Georgia, serif !important; font-weight: 600 !important;
+  font-size: 1.3rem !important; letter-spacing: -.005em; line-height: 1.25;
+}
+.chamber .card h3::first-letter, .chamber .card:nth-child(even) h3::first-letter { color: inherit; font-size: 1em; }
+.chamber .card:hover h3 { transform: none; }
+.chamber .sub-head, .chamber .tools-h {
+  font-family: var(--fell-sc) !important; letter-spacing: .08em !important;
+}
+/* job dates and roles: dates in small capitals, the role upright and darker */
+.chamber .card .meta { letter-spacing: .1em; }
+.chamber .card .sub { font-style: normal !important; color: var(--ink-2) !important; font-weight: 500; }
+
+/* the opening letter of a chapter's text: no Gothic drop capital; the
+   painted initial on the title is the one ornament */
+.chamber > section:not(.ch-sub) .section-head p:not(.sec-sub):first-of-type::first-letter,
+.about-main > p.lede::first-letter,
+.contact-final .lede::first-letter {
+  float: none; margin: 0; padding: 0; font: inherit; color: inherit; text-shadow: none;
+}
+
+/* body copy a shade darker, at a comfortable measure */
+.chamber p, .chamber li { color: #3b2f22; }
+.chamber .card p, .section-head p:not(.sec-sub) { max-width: 64ch; }
+.chamber .sec-sub { font-size: 1.12rem; }
+
+/* Contact: the title at the size of the others, the links as in About */
+.chamber .contact-final h2.rb-head, .chamber .contact-final h2 {
+  font-size: clamp(2.3rem, 4.4vw, 3.6rem) !important; line-height: 1.04 !important;
+}
+.contact-links a {
+  font: 400 1rem/1 var(--fell-sc) !important; letter-spacing: .06em !important;
+}
+
+/* -- stilled -------------------------------------------------------------------- */
+.il-glint { display: none !important; }
+.lib-lectern .vol::after { animation: none !important; }
+
+/* ---- Live demos: a small window on the page --------------------------
+   The demos were first built to run inside a drawn phone. Now each one
+   opens where its button was, as a framed window with a title bar: the
+   project's name, a link to open it full size, and a close button. */
+.demo.loaded {
+  display: flex;
+  flex-direction: column;
+  height: clamp(480px, 72vh, 680px);
+  border: 1px solid var(--rule, #cdbb98) !important;
+  border-radius: 8px;
+  background: #fffdf7;
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 14px 34px -18px rgba(40,24,8,.55), 0 2px 6px -2px rgba(40,24,8,.25);
+  overflow: hidden;
+}
+.demo-narrow.loaded { width: min(100%, 520px); height: clamp(520px, 76vh, 680px); }
+.demo-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 12px;
+  background: linear-gradient(#f4ead3, #ebdfc2);
+  border-bottom: 1px solid var(--rule, #cdbb98);
+  font: 500 .82rem/1.2 var(--prose, Georgia, serif);
+  color: #3b2f22;
+}
+.demo-dots { display: inline-flex; gap: 5px; flex: none; }
+.demo-dots i { width: 9px; height: 9px; border-radius: 50%; background: #d8c7a3; box-shadow: inset 0 0 0 1px rgba(60,40,10,.18); }
+.demo-dots i:first-child { background: #c8553a; }
+.demo-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.demo-full {
+  flex: none;
+  color: var(--vermilion, #a8321e) !important;
+  text-decoration: none;
+  font-size: .78rem;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.demo-full:hover, .demo-full:focus-visible { background: rgba(168,50,30,.08); text-decoration: underline; }
+.demo-close {
+  flex: none;
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: #5a4a35;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.demo-close:hover, .demo-close:focus-visible { border-color: var(--rule, #cdbb98); background: #fffaf0; color: var(--vermilion, #a8321e); }
+.demo-view { position: relative; flex: 1; min-height: 0; background: #fff; }
+.demo .demo-view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 !important; display: block; }
+@media (max-width: 640px) {
+  .demo.loaded, .demo-narrow.loaded { height: min(640px, 80vh); }
+  .demo-dots { display: none; }
+}

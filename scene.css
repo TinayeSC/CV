@@ -1,0 +1,793 @@
+/* ==========================================================================
+   THE SCROLL  (Dec 2026)
+
+   The site is an illuminated alchemical manuscript on vellum, after the
+   Ripley Scroll and the "True Principles of All Things" plate.
+
+   The front page is one still, engraved plate, read top to bottom:
+     banderole (the name) → motto ribbon → the Vessel inside a lettered ring,
+     the seven planetary metals round it, the chapters as roundels in its
+     bulb → its stand, Mercury beneath → the links on ribbons → colophon.
+   Nothing on it moves. Pointing at a roundel draws its rim again in
+   vermilion and shows its name; choosing one opens its scene (scenes.js)
+   and its chapter on a page laid beside it (chamber.js). The chapters are
+   plain reading pages: entries one under another, no scroller inside a
+   scroller.
+
+   How it is built
+     .scroll / .medal  the front page (index.html; all the drawing is SVG
+                       there) and its behaviour (wheel.js). Roundels keep
+                       their --x --y --d places, percentages of the square
+                       .wheel-stage, which sits over the flask's bulb.
+     .scene            the scene behind a chapter (scenes.js, part 5).
+     .chamber          the chapters (chamber.js). One shows at a time.
+
+   Art slots (new pictures drop in; no code changes): see the comment above
+   <nav class="scroll"> in index.html. html[data-art="oil"] tones the current
+   dark oil paintings so they sit on the page; remove it when the
+   engraving-on-parchment set arrives.
+
+   Parts:  1 tokens, type, vellum   2 the scroll   3 the chamber
+           4 the page's furniture on parchment   5 the scenes
+   ========================================================================== */
+
+
+/* ---------- 1. TOKENS, TYPE, VELLUM ---------- */
+:root {
+  --parch:     #efe4cc;
+  --parch-2:   #e6d6b4;
+  --parch-3:   #d9c59c;
+  --ink:       #2a2118;
+  --ink-2:     #4a3c2c;
+  --ink-3:     #7a6850;
+  --vermilion: #a8341f;
+  --verdigris: #4f7d6b;
+  --ochre:     #b8892f;
+  --night:     #0e1630;
+  --scene-ease: cubic-bezier(.22, .61, .2, 1);
+
+  /* the old tokens, re-pointed so every component reads on parchment */
+  --ground:    var(--parch);
+  --bg:        var(--parch);
+  --bg-elev:   #f4ebd8;
+  --bg-elev-2: #f8f1e2;
+  --text:      var(--ink);
+  --text-dim:  var(--ink-2);
+  --text-muted:var(--ink-3);
+  --accent:    var(--ink-2);
+  --au:        #8a5a16;          /* ochre ink: the accent that still reads on paper */
+  --au-dim:    #9a7a4a;
+  --cu:        #9c4a22;
+  --hg:        #5d5a52;
+  --vitriol:   var(--verdigris);
+  --spirit:    var(--vermilion);
+  --signal:    var(--vermilion);
+  --border:        rgba(42, 33, 24, .12);
+  --border-strong: rgba(42, 33, 24, .28);
+  --rule:      rgba(42, 33, 24, .2);
+  --pane:      rgba(255, 250, 238, .5);
+  --pane-edge: rgba(42, 33, 24, .22);
+  --lift: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 12px 28px -14px rgba(74, 52, 26, .45);
+  --glow-au: none;
+
+  --prose: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --fell: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
+  --fell-sc: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+
+  /* Vellum, made here: a warm smooth base, a slow uneven tone, long faint
+     fibres and a very fine tooth. All low contrast: clean, not dirty. */
+  --tone: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.0022 .0032' numOctaves='3' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .62  0 0 0 0 .47  0 0 0 0 .26  0 0 0 .55 -.18'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+  --fibre: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.0045 .21' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .24  0 0 0 .17 -.05'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  --tooth: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .3  0 0 0 0 .18  0 0 0 .075 0'/></filter><rect width='100%' height='100%' filter='url(%23t)'/></svg>");
+  --paper:
+    var(--tooth),
+    var(--fibre),
+    var(--tone),
+    radial-gradient(140% 100% at 50% 35%, #f6eedc 0%, #f1e6cf 55%, #e8d9b9 100%);
+}
+
+html { font-size: 106.25%; background: #c9b285; }
+body {
+  font-family: var(--prose);
+  font-feature-settings: normal;
+  font-optical-sizing: auto;
+  line-height: 1.6;
+  color: var(--ink);
+  /* the table the scroll lies on: darker, warmer, quiet */
+  background:
+    var(--tooth),
+    var(--tone),
+    radial-gradient(120% 80% at 50% 30%, #d6c29a, #c7ad80 70%, #b59a6c);
+}
+body::after { display: none; }            /* the old dark grain */
+::selection { background: rgba(168, 52, 31, .22); color: var(--ink); }
+a { color: inherit; }
+
+/* The rooms' ambient effects (flames, embers, glints) were placed on the old
+   oil paintings and would float in the wrong spots on the new woodcut set.
+   Off for every room. */
+.sc-room .sc-fx { display: none; }
+
+
+/* ---------- 2. THE SCROLL (still: nothing on the front page moves) ---------- */
+.scroll {
+  --sheet: min(1000px, calc(100vw - 40px));
+  --rule-in: clamp(14px, 2.4vw, 26px);   /* where the ruled border sits inside the sheet */
+  position: relative; display: block;
+  padding: 26px 0 44px;
+  overflow-x: clip;                      /* the rods' knobs may not widen the page */
+  filter: drop-shadow(0 26px 30px rgba(60, 40, 20, .32)) drop-shadow(0 3px 6px rgba(60, 40, 20, .22));
+}
+.scroll-sheet {
+  position: relative; width: var(--sheet); margin: 0 auto;
+  padding: clamp(64px, 9.5vw, 112px) clamp(26px, 6vw, 76px) clamp(40px, 6vw, 64px);
+  box-sizing: border-box;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px rgba(90, 64, 34, .12), inset 0 0 80px 4px rgba(160, 120, 70, .2);
+  /* the long edges are deckled: torn, not cut */
+  -webkit-mask: linear-gradient(#000, #000) center / calc(100% - 24px) 100% no-repeat,
+                url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='240'><path d='M14 0 L4.8 0.0 L7.1 3.9 L6.3 7.3 L2.9 12.5 L2.8 18.6 L3.0 24.2 L5.5 27.7 L3.4 35.7 L6.9 40.0 L6.5 48.7 L9.3 54.1 L8.5 57.4 L3.5 62.1 L4.7 65.8 L3.8 73.7 L7.0 80.2 L6.3 85.4 L2.9 88.8 L7.3 93.0 L4.7 98.6 L5.7 105.1 L8.1 109.9 L4.2 117.1 L6.2 123.6 L7.6 131.8 L9.4 136.5 L5.4 140.3 L3.6 147.8 L2.8 153.7 L7.9 160.7 L8.6 167.2 L7.4 172.1 L6.6 178.6 L8.4 184.4 L5.8 193.0 L2.9 200.0 L7.0 207.2 L8.3 216.2 L5.2 220.9 L2.7 227.9 L3.7 233.7 L4.8 240.0 L14 240Z'/></svg>") left top / 14px 240px repeat-y,
+                url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='240'><path d='M0 0 L10.6 0.0 L8.8 4.5 L10.9 12.7 L7.7 18.4 L5.8 26.7 L9.6 34.9 L9.0 40.4 L4.8 48.7 L10.3 52.6 L9.9 57.0 L7.4 62.9 L11.5 67.5 L8.9 73.0 L4.8 79.4 L7.9 86.5 L6.8 93.2 L5.2 96.6 L5.4 104.2 L8.8 112.0 L10.8 117.4 L11.1 124.2 L10.0 127.6 L9.1 131.6 L11.5 134.9 L10.8 138.8 L11.3 144.0 L7.2 152.3 L9.7 156.1 L9.0 161.2 L5.6 165.0 L8.2 173.9 L10.9 179.8 L9.1 183.4 L5.7 188.0 L11.3 192.0 L7.8 200.7 L7.7 204.6 L7.8 207.7 L5.5 216.6 L9.7 223.8 L10.3 229.0 L10.6 240.0 L0 240Z'/></svg>") right top / 14px 240px repeat-y;
+          mask: linear-gradient(#000, #000) center / calc(100% - 24px) 100% no-repeat,
+                url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='240'><path d='M14 0 L4.8 0.0 L7.1 3.9 L6.3 7.3 L2.9 12.5 L2.8 18.6 L3.0 24.2 L5.5 27.7 L3.4 35.7 L6.9 40.0 L6.5 48.7 L9.3 54.1 L8.5 57.4 L3.5 62.1 L4.7 65.8 L3.8 73.7 L7.0 80.2 L6.3 85.4 L2.9 88.8 L7.3 93.0 L4.7 98.6 L5.7 105.1 L8.1 109.9 L4.2 117.1 L6.2 123.6 L7.6 131.8 L9.4 136.5 L5.4 140.3 L3.6 147.8 L2.8 153.7 L7.9 160.7 L8.6 167.2 L7.4 172.1 L6.6 178.6 L8.4 184.4 L5.8 193.0 L2.9 200.0 L7.0 207.2 L8.3 216.2 L5.2 220.9 L2.7 227.9 L3.7 233.7 L4.8 240.0 L14 240Z'/></svg>") left top / 14px 240px repeat-y,
+                url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='240'><path d='M0 0 L10.6 0.0 L8.8 4.5 L10.9 12.7 L7.7 18.4 L5.8 26.7 L9.6 34.9 L9.0 40.4 L4.8 48.7 L10.3 52.6 L9.9 57.0 L7.4 62.9 L11.5 67.5 L8.9 73.0 L4.8 79.4 L7.9 86.5 L6.8 93.2 L5.2 96.6 L5.4 104.2 L8.8 112.0 L10.8 117.4 L11.1 124.2 L10.0 127.6 L9.1 131.6 L11.5 134.9 L10.8 138.8 L11.3 144.0 L7.2 152.3 L9.7 156.1 L9.0 161.2 L5.6 165.0 L8.2 173.9 L10.9 179.8 L9.1 183.4 L5.7 188.0 L11.3 192.0 L7.8 200.7 L7.7 204.6 L7.8 207.7 L5.5 216.6 L9.7 223.8 L10.3 229.0 L10.6 240.0 L0 240Z'/></svg>") right top / 14px 240px repeat-y;
+}
+/* the ruled border: an ink line, then a vermilion hairline inside it */
+.scroll-sheet::before {
+  content: ''; position: absolute; inset: var(--rule-in); pointer-events: none;
+  border: 1.5px solid rgba(42, 33, 24, .72);
+  outline: 1px solid rgba(168, 52, 31, .55); outline-offset: -7px;
+}
+/* the four corner pieces sit on the border */
+.plate-corner {
+  position: absolute; width: clamp(58px, 8vw, 92px); height: auto; pointer-events: none; overflow: visible;
+  fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round;
+}
+.pc-tl { left: calc(var(--rule-in) - 2px); top: calc(var(--rule-in) - 2px); }
+.pc-tr { right: calc(var(--rule-in) - 2px); top: calc(var(--rule-in) - 2px); transform: scaleX(-1); }
+.pc-bl { left: calc(var(--rule-in) - 2px); bottom: calc(var(--rule-in) - 2px); transform: scaleY(-1); }
+.pc-br { right: calc(var(--rule-in) - 2px); bottom: calc(var(--rule-in) - 2px); transform: scale(-1, -1); }
+.pc-line { stroke-width: 0; }
+.pc-thin { stroke-width: 0; }
+.pc-leaf { fill: rgba(79, 125, 107, .35); stroke-width: 1.6; }
+.pc-curl { stroke-width: 1.6; }
+.pc-dot { fill: #e9d29c; stroke-width: 1.8; }
+.pc-dot2 { fill: var(--vermilion); stroke: none; }
+
+/* the rods the scroll is wound on */
+.scroll-rod {
+  position: relative; width: calc(var(--sheet) + 56px); height: 22px; margin: 0 auto;
+  z-index: 2; pointer-events: none;
+}
+.scroll-rod::before {
+  content: ''; position: absolute; left: 22px; right: 22px; top: 2px; bottom: 2px; border-radius: 9px;
+  background: linear-gradient(180deg, #8a5a2b 0%, #c08a4f 30%, #6e4420 70%, #4a2c12 100%);
+  box-shadow: 0 8px 14px -6px rgba(50, 30, 10, .6);
+}
+.scroll-rod i, .scroll-rod i::after {
+  position: absolute; top: 0; width: 26px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #e2b56d, #9c6a2c 55%, #5a3714);
+}
+.scroll-rod i { left: 0; }
+.scroll-rod i::after { content: ''; left: calc(var(--sheet) + 30px); }
+.scroll-rod-top { margin-bottom: -11px; }
+.scroll-rod-foot { margin-top: -11px; }
+
+/* Rolled shut while the page loads (unroll.js): the sheet hidden, the foot rod
+   drawn up against the top one. Nothing to scroll to until it has unrolled.
+   The scroll's drop shadow is a filter over the whole sheet; it is switched
+   off while the sheet's outline changes, so nothing repaints the full page
+   every frame, and fades back once it is still. */
+html.rolled .scroll-sheet { clip-path: inset(0 0 100% 0); }
+html.rolled .scroll-rod-foot { visibility: hidden; }
+html.rolled.rolled-ready .scroll-rod-foot { visibility: visible; }
+html.rolled body { overflow: hidden; }
+html.rolled .scroll { filter: none; }
+/* the paper wound round the foot rod: a fat roll while shut, slimming to
+   nothing as the sheet unwinds (unroll.js animates its scale) */
+.scroll-rod-foot::after {
+  content: ''; position: absolute; left: 22px; right: 22px; top: 50%; height: 34px; margin-top: -17px;
+  border-radius: 17px; transform: scaleY(0); pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 5px, rgba(120, 90, 52, .16) 5px 6px),
+    linear-gradient(180deg, #a88d62 0%, #e7d8b8 22%, #f4ead2 46%, #e2d0aa 70%, #b39566 90%, #8b6f45 100%);
+  box-shadow: 0 9px 14px -7px rgba(50, 30, 10, .55), inset 0 0 0 1px rgba(90, 64, 34, .25);
+}
+html.rolled .scroll-rod-foot::after { transform: scaleY(1); }
+.scroll { transition: filter .5s ease; }
+
+/* --- the head: a banderole with the name, a ribbon with the motto --- */
+.scroll-head { position: relative; text-align: center; margin: 0 auto clamp(6px, 1.5vw, 14px); }
+.banderole { margin: 0; font: 400 clamp(1.7rem, 4vw, 2.9rem)/1 var(--fell-sc); color: var(--ink); letter-spacing: .02em; }
+.banderole { display: flex; justify-content: center; align-items: stretch; isolation: isolate; }
+@media (min-width: 641px) { .banderole-band { white-space: nowrap; } }
+.banderole-band {
+  position: relative; z-index: 1; display: block; padding: .38em 1.4em .42em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .35), transparent 40%, rgba(120, 80, 30, .1)), #f6eedb;
+  border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+  box-shadow: 0 10px 18px -12px rgba(60, 40, 20, .45);
+}
+/* the forked tails of a painted ribbon, set lower and tucked behind the band */
+.bd-tail {
+  position: relative; z-index: 0; flex: none; width: 1.5em; margin: .32em -.45em -.32em;
+  background: linear-gradient(180deg, #e8dbbe, #dccaa2);
+  border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+}
+.bd-l { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.bd-r { clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+@media (max-width: 640px) { .bd-tail { width: 1.1em; } .banderole-band { padding: .3em .7em .34em; } }
+.motto-ribbon { margin: clamp(14px, 2vw, 20px) 0 0; }
+.motto-ribbon span {
+  display: inline-block; padding: .3em 1.2em;
+  font: italic 400 clamp(1.05rem, 2.4vw, 1.5rem)/1.2 var(--fell); color: var(--vermilion);
+  border-top: 1px solid rgba(168, 52, 31, .55); border-bottom: 1px solid rgba(168, 52, 31, .55);
+}
+.scroll-motto {
+  margin: 12px auto 0; max-width: 56ch;
+  font: 400 .8rem/1.6 var(--fell-sc); letter-spacing: .08em; color: var(--ink-3);
+}
+
+/* --- the Vessel: an engraved plate, all SVG --- */
+.vessel { position: relative; width: min(100%, 880px); margin: 0 auto; aspect-ratio: 1200 / 1700; }
+.vessel-glass { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.vg-body { fill: none; stroke: var(--ink); stroke-width: 3.6; stroke-linejoin: round; }
+.vg-body-2 { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .35; }
+.vg-fill { stroke: none; }
+.vg-surface { fill: none; stroke: #3f6a5a; stroke-width: 2; opacity: .55; }
+.vg-hatch { opacity: .2; }
+.vg-hatch-n { opacity: .16; }
+.vg-lip { fill: #f6efde; stroke: var(--ink); stroke-width: 2.8; }
+.vg-collar { fill: #d3b277; fill-opacity: .7; stroke: var(--ink); stroke-width: 2.2; }
+.vg-stopper { fill: #b88a52; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+.vg-shine { fill: none; stroke: #fffaf0; stroke-width: 9; stroke-linecap: round; opacity: .75; }
+.vg-shine-2 { stroke-width: 5; opacity: .55; }
+/* the lettered ring */
+.vr-band { fill: none; stroke: #ead9ae; stroke-width: 36; opacity: .55; }
+.vr-line { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.vr-text { font: 400 21px var(--fell-sc); letter-spacing: .22em; fill: var(--ink-2); }
+/* the planetary metals: a small engraved medallion each */
+.pg-disc { fill: #f0e2bf; stroke: var(--ink); stroke-width: 2; }
+.pg-rim { fill: none; stroke: var(--vermilion); stroke-width: 1.1; opacity: .7; }
+.pg-sym { fill: none; stroke: var(--ink); stroke-width: .95; stroke-linecap: round; stroke-linejoin: round; }
+.pg-sym .gf { fill: var(--ink); stroke: none; }
+.pg-sol .pg-disc { fill: #efd48d; }
+.pg-luna .pg-disc { fill: #e6e2d4; }
+.pg-name { font: 400 14px var(--fell-sc); letter-spacing: .16em; fill: var(--ink-2); text-anchor: middle; }
+.st { fill: var(--ochre); opacity: .75; }
+
+.vessel-arms {
+  position: absolute; left: 50%; top: -4%; width: 80%; transform: translateX(-50%);
+  mix-blend-mode: multiply; pointer-events: none;
+}
+/* the roundels sit over the bulb (the numbers are written on .wheel-stage in index.html) */
+.vessel .wheel-stage { position: absolute; left: var(--sl); top: var(--st); width: var(--sw); aspect-ratio: 1; }
+.vessel-stand {
+  position: absolute; left: 0; width: 100%; top: calc(1396 / 1700 * 100%); height: auto; overflow: visible;
+  fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; pointer-events: none;
+}
+.vessel-stand .vs-ring { fill: #c9a467; fill-opacity: .5; stroke-width: 3; }
+.vessel-stand .vs-foot { fill: #c9a467; fill-opacity: .55; stroke-width: 3; }
+
+/* the ring and the chains between the roundels: ink, faint */
+.wheel-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); pointer-events: none; }
+.wl-ring { stroke-width: 1.2; opacity: .35; stroke-dasharray: 2 8; stroke-linecap: round; }
+.wl-chain { stroke-width: 6; opacity: .4; stroke-dasharray: 10 6; stroke-linecap: round; stroke: #6b5232; }
+
+/* --- one roundel --- */
+.medal {
+  position: absolute;
+  left: calc((var(--x) - var(--d) / 2) * 1%); top: calc((var(--y) - var(--d) / 2) * 1%);
+  width: calc(var(--d) * 1%); aspect-ratio: 1;
+  display: block; border-radius: 50%;
+  color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.medal:focus { outline: none; }
+/* the base stylesheet underlines every link; the scroll's links are pictures and ribbons */
+.scroll a, .scroll a:hover { border-bottom: 0; text-decoration: none; }
+.medal-disc { position: absolute; inset: 0; display: block; border-radius: 50%; }
+/* the double ring of a painted roundel: an ochre band between two ink lines */
+.medal-disc::before {
+  content: ''; position: absolute; inset: -7%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, transparent 85.5%, var(--ink) 86%, var(--ink) 87%, #e7cf96 87.5%, #d9b56f 95%, var(--ink) 95.5%, var(--ink) 97%, transparent 97.5%);
+  filter: drop-shadow(0 6px 8px rgba(70, 46, 20, .28));
+}
+.medal-disc::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px rgba(42, 33, 24, .75), inset 0 0 22px 4px rgba(90, 60, 25, .3);
+}
+.medal-face { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 50%; background: var(--parch-2); }
+.medal-pic { position: absolute; inset: -4%; display: block; }
+.medal img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.medal video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.medal video.is-playing { opacity: 1; }
+
+/* its name, on a ribbon across its foot: shown when it is pointed at or focused */
+.medal-label {
+  position: absolute; left: 50%; bottom: -3%; z-index: 3;
+  display: none; justify-items: center; gap: 2px;
+  padding: .34em 1.1em .4em; white-space: nowrap; pointer-events: none;
+  background: #f6eedb; color: var(--ink);
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+  box-shadow: 0 8px 14px -10px rgba(60, 40, 20, .6);
+  translate: -50% 0;
+}
+.medal-label small, .medal-label i { display: none; }
+.medal-label b { font: 400 clamp(.86rem, 1.5vw, 1.08rem)/1.1 var(--fell); }
+.medal-centre .medal-label { bottom: -1%; }
+.medal-centre .medal-label b { font-size: clamp(1rem, 1.9vw, 1.3rem); }
+.medal:hover, .medal:focus-visible, .medal.is-hot { z-index: 2; }
+.medal:hover .medal-label, .medal:focus-visible .medal-label, .medal.is-hot .medal-label { display: grid; }
+/* pointed at: the rim is drawn again in vermilion; nothing moves */
+.medal:hover .medal-disc::after, .medal:focus-visible .medal-disc::after, .medal.is-hot .medal-disc::after {
+  box-shadow: inset 0 0 0 3px var(--vermilion), inset 0 0 22px 4px rgba(90, 60, 25, .3);
+}
+.medal:focus-visible .medal-disc::before { outline: 2px solid var(--vermilion); outline-offset: 3px; }
+
+/* --- the links, on ribbons --- */
+.scroll-links {
+  display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 22px); flex-wrap: wrap;
+  margin: clamp(8px, 2vw, 20px) auto 0;
+}
+.fleuron { font: 400 1.3rem/1 var(--fell); color: var(--vermilion); }
+.ribbon {
+  display: inline-block; padding: .38em 1.3em .44em; text-decoration: none;
+  font: 400 1.02rem/1.1 var(--fell-sc); letter-spacing: .04em; color: var(--ink);
+  background: #f6eedb; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+}
+.ribbon-cv { font-size: 1.08rem; }
+.ribbon:hover, .ribbon:focus-visible { color: var(--vermilion); background: #fbf5e7; outline: none; }
+.scroll-colophon { margin: clamp(26px, 4vw, 40px) 0 0; text-align: center; font: 400 .78rem/1 var(--fell-sc); letter-spacing: .18em; color: var(--ink-3); }
+
+/* --- phones: the same scroll; the roundels a column of pairs in a tall flask --- */
+@media (max-width: 640px) {
+  .scroll { --sheet: calc(100vw - 20px); padding-top: 14px; }
+  .scroll-sheet { padding: 48px 22px 44px; }
+  .plate-corner { width: 52px; }
+  .vessel { aspect-ratio: auto; width: 100%; padding: 70px 0 0; }
+  .vessel-glass, .wheel-lines, .vessel-stand { display: none; }
+  .vessel::before {           /* the neck */
+    content: ''; position: absolute; left: 50%; top: 0; width: 22%; height: 80px; translate: -50% 0;
+    border: 2.5px solid var(--ink); border-bottom: 0; border-radius: 8px 8px 0 0;
+    background: linear-gradient(90deg, rgba(255, 252, 244, .5), rgba(233, 220, 192, .25));
+  }
+  .vessel .wheel-stage {
+    position: relative; left: auto; top: auto; width: auto; aspect-ratio: auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 30px 16px;
+    padding: 34px 16px 40px; border: 2.5px solid var(--ink); border-radius: 44% 44% 32% 32% / 12% 12% 9% 9%;
+    background: linear-gradient(180deg, rgba(255, 252, 244, .45), rgba(233, 220, 192, .2) 55%, rgba(79, 125, 107, .22) 56%, rgba(63, 111, 98, .3));
+  }
+  .medal { position: relative; left: auto; top: auto; width: auto; aspect-ratio: auto; border-radius: 0; display: grid; gap: 14px; justify-items: center; text-align: center; }
+  .medal-disc { position: relative; inset: auto; width: 100%; aspect-ratio: 1; }
+  .medal-centre { grid-column: 1 / -1; width: 72%; justify-self: center; margin-bottom: 4px; }
+  .medal-label { display: grid; position: static; translate: none; white-space: normal; padding: .3em .8em; max-width: 100%; align-self: start; }
+  .medal-label b { font-size: .98rem; }
+  .medal-centre .medal-label b { font-size: 1.2rem; }
+  .scroll-links { margin-top: 34px; }
+  .fleuron { display: none; }
+}
+
+
+/* ---------- 3. THE CHAMBER: a manuscript page ---------- */
+/* Without the script: the sections simply follow the scroll, on parchment. */
+.chamber { position: relative; display: block; }
+.chamber > section { position: relative; background: none; border: 0; }
+html:not(.chamber-on) .chamber > section > .container { background: var(--paper); padding: 40px; }
+
+/* the chapter's own roundel, small, at its head (when there is no scene) */
+.relic {
+  display: block; width: clamp(84px, 12vh, 128px); height: auto; aspect-ratio: 1;
+  object-fit: cover; border-radius: 50%; margin: 0 0 30px; pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 6px #e7cf96, 0 0 0 7.5px var(--ink), 0 10px 20px -8px rgba(60, 40, 20, .5);
+}
+
+/* the fallback cover when there is no scene: parchment, not black */
+.blackout {
+  position: fixed; inset: 0; z-index: 20; pointer-events: none;
+  background: var(--paper); opacity: 0; visibility: hidden;
+}
+
+html.chamber-on .chamber {
+  position: fixed; inset: 0; z-index: 21;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  visibility: hidden; pointer-events: none;
+  outline: none;
+  padding: clamp(84px, 13vh, 140px) 0 0;
+  scrollbar-width: thin; scrollbar-color: rgba(90, 64, 34, .35) transparent;
+}
+html.chamber-on .chamber.is-open { visibility: visible; pointer-events: auto; }
+html.chamber-on .chamber > section[hidden] { display: none !important; }
+html.chamber-on .chamber > section { padding: 0 clamp(20px, 6vw, 96px) clamp(56px, 9vh, 104px) !important; margin: 0; }
+html.chamber-on .chamber > section::before { content: none; }
+html.chamber-on .chamber > section > .container { max-width: 1080px; margin: 0 auto; padding: 0; }
+html.chamber-open, html.chamber-open body { overflow: hidden; }
+
+/* The bar over the text column: ‹ Back on a small ribbon, and the chapter's name.
+   It is fixed, so the text scrolls beneath it rather than under the button. */
+.chamber-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 3; height: 68px;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 0 clamp(16px, 3vw, 36px); box-sizing: border-box;
+  background: var(--paper); border-bottom: 1px solid var(--rule);
+  box-shadow: 0 10px 18px -14px rgba(60, 40, 20, .45);
+}
+.chamber-back {
+  flex: none; display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 18px 10px 14px; cursor: pointer;
+  background: #f6eedb; color: var(--ink);
+  border: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+  clip-path: polygon(0 50%, 9% 0, 100% 0, 94% 50%, 100% 100%, 9% 100%);
+  font: 400 .95rem/1 var(--fell-sc); letter-spacing: .08em;
+}
+.chamber-back span { font: 400 1.3rem/0.7 var(--fell); color: var(--vermilion); }
+.chamber-back:hover, .chamber-back:focus-visible { color: var(--vermilion); background: #fbf5e7; outline: none; }
+.chamber-where { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 400 1.05rem/1 var(--fell); color: var(--ink-2); }
+.chamber-where small { font: 400 .85rem/1 var(--fell-sc); font-style: normal; letter-spacing: .14em; color: var(--vermilion); margin-right: 6px; }
+
+/* the way on, at the foot of the page: previous · back to the scroll · next */
+.chamber-foot {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 18px;
+  max-width: 1080px; margin: 0 auto;
+  padding: 26px clamp(20px, 6vw, 96px) clamp(56px, 10vh, 110px);
+  box-sizing: content-box; border-top: 1px solid var(--rule);
+}
+html:not(.chamber-on) .chamber-foot, html:not(.chamber-on) .chamber-bar { display: none; }
+.chamber-foot a { display: grid; gap: 7px; text-decoration: none; color: var(--ink-2); }
+.chamber-foot a[hidden] { visibility: hidden; display: grid; }
+.chamber-foot .cf-prev { grid-column: 1; justify-self: start; }
+.chamber-foot .cf-home { grid-column: 2; justify-items: center; text-align: center; }
+.chamber-foot .cf-next { grid-column: 3; justify-self: end; text-align: right; justify-items: end; }
+.chamber-foot small { font: 400 .8rem/1 var(--fell-sc); letter-spacing: .2em; color: var(--vermilion); }
+.chamber-foot b { font: italic 400 clamp(1.05rem, 1.6vw, 1.35rem)/1.15 var(--fell); }
+.chamber-foot .cf-home b { font-size: 1rem; }
+.chamber-foot a:hover b, .chamber-foot a:focus-visible b { color: var(--vermilion); }
+.chamber-foot a:focus-visible { outline: none; }
+.chamber-foot a, .chamber-foot a:hover { border: 0 !important; background: none !important; text-decoration: none; }
+
+/* --- the page's lettering --- */
+.sec-num {
+  display: flex; align-items: center; gap: 14px;
+  font: 400 .95rem/1 var(--fell-sc); letter-spacing: .16em; text-transform: none;
+  color: var(--vermilion); margin-bottom: 14px;
+}
+.sec-num::after { content: ''; flex: 0 1 180px; height: 1px; background: linear-gradient(90deg, rgba(168, 52, 31, .6), transparent); }
+.sec-glyph { display: none; }
+.section-head h2, .contact-final h2 {
+  font-family: var(--fell) !important; font-weight: 400 !important; font-style: normal !important;
+  color: var(--ink) !important; letter-spacing: -.005em; text-wrap: balance;
+  -webkit-text-fill-color: currentColor; background: none !important;
+}
+.section-head h2 { font-size: clamp(2.3rem, 4.4vw, 3.6rem) !important; line-height: 1.04 !important; }
+.sec-sub { font: italic 400 1.22rem/1.4 var(--fell); color: var(--ink-3); opacity: 1; margin: 10px 0 0; }
+.section-head .sec-sub + p { margin-top: 22px; }
+.section-head p:not(.sec-sub) { font-size: 1.08rem; color: var(--ink-2); max-width: 62ch; }
+.chamber > section.ch-sub .section-head h2 { font-size: clamp(1.7rem, 2.6vw, 2.3rem) !important; }
+.chamber > section.ch-sub { padding-top: clamp(8px, 2vh, 24px) !important; }
+/* the first letter of a chapter, in vermilion, as a scribe would */
+.chamber > section:not(.ch-sub) .section-head p:not(.sec-sub):first-of-type::first-letter,
+.about-main > p.lede::first-letter,
+.contact-final .lede::first-letter {
+  float: left; margin: .06em .1em 0 0; padding: 0;
+  font: 400 3.5em/.82 var(--fell); color: var(--vermilion);
+}
+.chamber h3 { color: var(--ink); }
+.chamber p, .chamber li { color: var(--ink-2); }
+.chamber b, .chamber strong { color: var(--ink); }
+.chamber a:not(.btn):not(.cf-prev):not(.cf-next) { color: var(--vermilion); }
+
+/* --- I · About --- */
+.about-main > p { color: var(--ink-2); max-width: 58ch; }
+.about-main > p:not(.lede) { font-size: 1.06rem; line-height: 1.65; }
+.about-main > p.lede { font-size: 1.32rem; line-height: 1.42; color: var(--ink); margin: 0 0 20px; }
+.about-main .hero-links { margin-top: 30px; }
+.about-side { margin-top: 48px; }
+@media (min-width: 980px) {
+  html.chamber-on #About > .container {
+    display: grid; align-items: start;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); column-gap: clamp(40px, 6vw, 96px);
+  }
+  html.chamber-on #About .relic { grid-column: 1 / -1; }
+  html.chamber-on .about-side { margin-top: 12px; }
+}
+.about-card { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+.about-mini { margin: 0; flex: none; }
+.about-mini img {
+  display: block; width: 74px; height: 92px; object-fit: cover; object-position: 50% 22%;
+  border-radius: 50% / 42%; filter: sepia(.45) saturate(.8) contrast(1.04);
+  box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 5px #e7cf96, 0 0 0 6.5px var(--ink);
+}
+.about-name { margin: 0; font: 400 1.25rem/1.2 var(--fell); color: var(--ink); }
+.about-name span { display: block; margin-top: 8px; font: 400 .8rem/1 var(--fell-sc); letter-spacing: .14em; color: var(--ink-3); }
+.about-tagline { font: italic 400 clamp(1.7rem, 2.3vw, 2.4rem)/1.08 var(--fell); color: var(--vermilion); margin: 0 0 26px; text-wrap: balance; }
+.about-side .currently { list-style: none; margin: 0 0 28px; padding: 0; border: 0; background: none; display: grid; gap: 0; }
+.about-side .currently li { display: block; padding: 11px 0; border-top: 1px solid var(--rule); font: 400 .98rem/1.4 var(--prose); color: var(--ink-2); }
+.about-side .currently li span:first-child { display: block; margin-bottom: 3px; min-width: 0; font: 400 .78rem/1.4 var(--fell-sc); letter-spacing: .14em; color: var(--vermilion); }
+.about-side .currently li .muted { color: var(--ink-3); }
+.about-side .stats { padding: 0; margin: 0; border: 0; background: none; }
+.about-side .stats-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; max-width: none; margin: 0; padding: 20px 0 0; border-top: 1px solid var(--rule); }
+.about-side .stat { padding: 0; border: 0; text-align: left; }
+.about-side .stat + .stat::before { content: none; }
+.about-side .stat .num { font: 400 2.1rem/1 var(--fell); color: var(--ink); text-shadow: none; }
+.about-side .stat .label { display: block; margin-top: 7px; font: 400 .74rem/1.45 var(--fell-sc); letter-spacing: .1em; color: var(--ink-3); }
+
+/* --- VIII · Reading & Writing --- */
+.sec-label-first { display: block; margin-top: 34px; }
+.sec-h3 { margin: 8px 0 0; font: 400 clamp(1.6rem, 2.4vw, 2.2rem)/1.1 var(--fell); color: var(--ink); }
+.sec-label { color: var(--vermilion) !important; font-family: var(--fell-sc) !important; letter-spacing: .14em !important; text-transform: none !important; font-size: .9rem !important; }
+.sec-label::after { background: linear-gradient(90deg, rgba(168, 52, 31, .5), transparent) !important; }
+
+/* --- IX · Contact --- */
+.colophon { margin-top: clamp(48px, 9vh, 96px); font: 400 .8rem/1 var(--fell-sc); letter-spacing: .16em; color: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chamber-back span, .chamber-foot b { transition: none; }
+}
+
+
+/* ---------- 4. THE PAGE'S FURNITURE, ON PARCHMENT ---------- */
+/* Plain reading pages: entries one under another, ruled between, nothing
+   scrolling inside anything. */
+.chamber .grid, .chamber .grid.entries { display: block !important; }
+.chamber .card {
+  display: block !important; padding: 28px 0 30px !important; margin: 0;
+  border: 0; border-top: 1px solid var(--rule); background: none;
+  transform: none !important; transition: none;
+}
+.chamber .card:last-child { border-bottom: 1px solid var(--rule); }
+.chamber .card::before { content: none !important; }
+/* the small vermilion lozenge on the rule above each entry */
+.chamber .card::after {
+  content: '' !important; position: absolute; top: -3.5px; left: 0; width: 6px; height: 6px;
+  transform: rotate(45deg); background: var(--vermilion) !important; box-shadow: none !important;
+}
+.chamber .card:hover { transform: none !important; }
+.chamber .card > .meta { margin: 0 0 6px; font: 400 .86rem/1.2 var(--fell-sc); letter-spacing: .14em; color: var(--vermilion) !important; }
+.chamber .card h3 { margin: 0 0 6px; font: 400 clamp(1.45rem, 2.2vw, 1.8rem)/1.15 var(--fell); color: var(--ink) !important; }
+.chamber .card > .sub { margin: 0 0 12px; font: italic 400 1.05rem/1.35 var(--fell); color: var(--ink-3) !important; letter-spacing: 0; text-transform: none; }
+.chamber .card .work-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
+.chamber .card .work-head h3 { margin: 0; }
+.chamber .card p { max-width: 66ch; color: var(--ink-2); }
+.chamber .card .actions { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 16px; }
+.chamber .sub-head { margin: clamp(48px, 7vh, 72px) 0 14px; }
+.chamber .pull-quote { margin: 18px 0 0; padding: 4px 0 4px 18px; border-left: 2px solid var(--vermilion); font: italic 400 1.05rem/1.5 var(--fell); color: var(--ink-2); background: none; }
+.chamber .pull-quote cite { display: block; margin-top: 8px; font: 400 .85rem/1 var(--fell-sc); letter-spacing: .1em; color: var(--ink-3); }
+
+.card h3, .card:hover h3 { color: var(--ink) !important; }
+.lang-tag, .card .meta, .card > .sub { color: var(--ink-3) !important; }
+.more-toggle { color: var(--vermilion) !important; }
+.btn, .btn-warning, .card .actions a {
+  color: var(--ink) !important; background: transparent !important;
+  border-color: var(--ink-3) !important; box-shadow: none !important;
+}
+.btn:hover, .card .actions a:hover { color: var(--vermilion) !important; border-color: var(--vermilion) !important; }
+
+/* the demos' play buttons and frames: ink on paper */
+.demo { margin-top: 16px; }
+.demo-play { background: #f6eedb !important; border-color: var(--rule) !important; color: var(--ink) !important; }
+.demo-play:hover { border-color: var(--vermilion) !important; }
+.demo-ico { color: var(--vermilion) !important; border-color: var(--rule) !important; }
+.demo-note { color: var(--ink-3) !important; }
+.demo.loaded iframe { background: #fff; border: 1px solid var(--rule); }
+.meter { background: rgba(42, 33, 24, .12) !important; }
+.meter > span { background: var(--vermilion) !important; box-shadow: none !important; }
+.meter-labels, .meter-labels .pct { color: var(--ink-3) !important; }
+
+/* the pipeline and playground demos in Projects: plates of paper, not screens */
+.pipe-stage-wrap, .pipe-counter, .llm-win-tag { background: #f3ead6 !important; color: var(--ink) !important; border-color: var(--rule) !important; }
+.pipe-arrow { color: var(--ink) !important; background: linear-gradient(90deg, rgba(239, 228, 204, .9), transparent) !important; }
+.pipe-arrow.next { background: linear-gradient(270deg, rgba(239, 228, 204, .9), transparent) !important; }
+.llm-clause pre { color: var(--ink-2) !important; }
+
+/* VII · Toolbox: four groups of terms, a note under each group */
+.tools { display: grid; grid-template-columns: 1fr; gap: 30px; margin-top: 8px; }
+.tools-group { padding-top: 18px; border-top: 1px solid var(--rule); }
+.tools-h { margin: 0 0 12px; font: 400 .95rem/1.2 var(--fell-sc); letter-spacing: .14em; color: var(--vermilion); }
+.tools-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.tools-list li { margin: 0; padding: 0; border: 0; }
+.tool {
+  padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink);
+  font: 400 calc(.92rem + var(--w) * .05rem)/1.35 var(--fell);
+  border-bottom: 1px dotted transparent;
+}
+.tool:hover, .tool:focus-visible, .tool.is-on { color: var(--vermilion); border-bottom-color: var(--vermilion); outline: none; }
+.tools-note { min-height: 1.5em; margin: 12px 0 0; font: italic 400 1rem/1.5 var(--fell); color: var(--ink-3); }
+.tools-note b { font-style: normal; color: var(--ink); }
+
+/* the blog list, the subscribe form */
+.blog-inner li { border-color: var(--rule) !important; }
+.blog-inner li a { color: var(--ink) !important; }
+.blog-inner li a:hover { color: var(--vermilion) !important; }
+.blog-date { color: var(--ink-3) !important; }
+form#subscribeForm label { color: var(--ink-3) !important; }
+form#subscribeForm input[type="email"] { color: var(--ink) !important; background: transparent !important; border-color: var(--ink-3) !important; }
+form#subscribeForm input[type="email"]::placeholder { color: var(--ink-3) !important; opacity: .7; }
+form#subscribeForm button { color: var(--vermilion) !important; background: transparent !important; border-color: var(--vermilion) !important; }
+
+/* the links in About and Contact */
+.hero-links a, .contact-links a { color: var(--ink) !important; border-color: var(--ink-3) !important; background: none !important; }
+.hero-links a:hover, .contact-links a:hover { color: var(--vermilion) !important; border-color: var(--vermilion) !important; }
+.hero-links a::after, .contact-links a::after { background: var(--vermilion) !important; box-shadow: none !important; }
+
+
+/* ==========================================================================
+   5. THE SCENES  (scenes.js)
+   Each roundel opens onto the larger picture it was always a window into.
+   The scene layer sits under the chapter, over the scroll; its room is laid
+   out where it rests and moved by one transform while it grows. Every effect
+   is placed in % of the wide picture, so it rides with it.
+   ========================================================================== */
+.scene {
+  position: fixed; inset: 0; z-index: 20; pointer-events: none;
+  visibility: hidden; contain: strict;
+}
+.scene.is-on { visibility: visible; }
+.sc-room { position: absolute; will-change: transform; }
+.sc-drift { position: absolute; inset: 0; transform-origin: var(--fx) var(--fy); }
+/* a slow push in while you read, out again, never still */
+.sc-room.is-drifting .sc-drift { animation: sc-push 38s ease-in-out infinite alternate; }
+@keyframes sc-push { from { transform: scale(1); } to { transform: scale(1.065); } }
+.sc-pic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.sc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sc-fx { position: absolute; inset: 0; pointer-events: none; }
+.sc-fx > i { position: absolute; display: block; opacity: 0; transition: opacity 1.4s ease .2s; }
+.sc-room.is-alive .sc-fx > i { opacity: 1; }
+
+/* candle and lamp flames: a warm halo that never holds still */
+.fx-flame {
+  width: calc(var(--k) * 7.5%); aspect-ratio: 1; translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 140, .55), rgba(255, 160, 70, .2) 45%, transparent 75%);
+  mix-blend-mode: screen;
+}
+.sc-room.is-alive .fx-flame { animation: fx-flicker 2.3s ease-in-out infinite, fx-sway 3.7s ease-in-out infinite; }
+@keyframes fx-flicker {
+  0%, 100% { opacity: .95; scale: 1; }
+  13% { opacity: .75; scale: .93; }
+  27% { opacity: 1; scale: 1.05; }
+  41% { opacity: .82; scale: .96; }
+  58% { opacity: 1; scale: 1.02; }
+  76% { opacity: .7; scale: .92; }
+}
+@keyframes fx-sway { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8%); } }
+
+/* glows: fires, the phial in the alchemist's hand, a lit window */
+.fx-glow {
+  width: calc(var(--d) * 1%); aspect-ratio: 1; translate: -50% -50%;
+  background: radial-gradient(closest-side, var(--c), transparent 72%);
+  mix-blend-mode: screen;
+}
+.sc-room.is-alive .fx-fire { animation: fx-fire 1.6s ease-in-out infinite; }
+.sc-room.is-alive .fx-phial { animation: fx-breathe 3.4s ease-in-out infinite; }
+.sc-room.is-alive .fx-breathe { animation: fx-breathe 6s ease-in-out infinite; }
+@keyframes fx-fire {
+  0%, 100% { opacity: .9; scale: 1; } 20% { opacity: .6; scale: .94; } 37% { opacity: 1; scale: 1.06; }
+  55% { opacity: .7; scale: .97; } 71% { opacity: .95; scale: 1.03; } 86% { opacity: .65; scale: .95; }
+}
+@keyframes fx-breathe { 0%, 100% { opacity: .55; scale: .96; } 50% { opacity: 1; scale: 1.04; } }
+
+/* light passing across glass and metal: a soft diagonal sheen, now and then */
+.fx-glint {
+  overflow: hidden; mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+          mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+.fx-glint::before {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%;
+  background: linear-gradient(100deg, transparent, rgba(255, 236, 196, .16) 42%, rgba(255, 248, 226, .3) 50%, rgba(255, 236, 196, .16) 58%, transparent);
+  transform: translateX(-170%) skewX(-12deg);
+}
+.sc-room.is-alive .fx-glint::before { animation: fx-glint var(--t) cubic-bezier(.5, 0, .3, 1) var(--dl) infinite; }
+@keyframes fx-glint { 0% { transform: translateX(-170%) skewX(-12deg); } 22%, 100% { transform: translateX(430%) skewX(-12deg); } }
+
+/* the alembic: a slow golden drop from the spout, and the ring it leaves */
+.fx-drop {
+  width: .42%; aspect-ratio: .7; translate: -50% -50%; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 40% 35%, #fff3c4, #f0b848 45%, #b8731c);
+  box-shadow: 0 0 10px 2px rgba(255, 190, 80, .45);
+}
+.sc-room.is-alive .fx-drop { animation: fx-drop 3.6s cubic-bezier(.55, 0, 1, .45) infinite; }
+@keyframes fx-drop {
+  0% { transform: translateY(0) scale(.2, .2); opacity: 0; }
+  35% { transform: translateY(0) scale(.85, 1); opacity: 1; }
+  52% { transform: translateY(0) scale(.8, 1.25); opacity: 1; }
+  80% { transform: translateY(var(--fall)) scale(.75, 1.2); opacity: 1; }
+  81%, 100% { transform: translateY(var(--fall)) scale(.3); opacity: 0; }
+}
+.fx-splash {
+  width: 2.6%; aspect-ratio: 3; translate: -50% -50%; border-radius: 50%;
+  border: 1.5px solid rgba(255, 214, 140, .7);
+}
+.sc-room.is-alive .fx-splash { animation: fx-splash 3.6s ease-out infinite; }
+@keyframes fx-splash { 0%, 80% { transform: scale(.1); opacity: 0; } 82% { opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+
+/* a shaft of daylight from the study window, drifting as the sun does */
+.fx-shaft {
+  background: linear-gradient(200deg, rgba(255, 238, 205, .22), rgba(255, 228, 180, .08) 55%, transparent 85%);
+  clip-path: polygon(30% 0, 100% 0, 62% 100%, 0 100%);
+  mix-blend-mode: screen; transform-origin: 70% 0;
+}
+.sc-room.is-alive .fx-shaft { animation: fx-shaft 14s ease-in-out infinite alternate; }
+@keyframes fx-shaft { from { transform: skewX(-4deg); opacity: .6; } to { transform: skewX(5deg); opacity: 1; } }
+
+/* the sky in the window: clouds going by, the light changing */
+.fx-window { overflow: hidden; mix-blend-mode: screen; }
+.fx-window b {
+  position: absolute; width: 70%; height: 32%; border-radius: 50%;
+  top: calc(var(--k) * 26% + 4%); left: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .28), transparent 80%);
+  transform: translateX(-80%);
+}
+.sc-room.is-alive .fx-window b { animation: fx-cloud calc(26s + var(--k) * 9s) linear infinite; animation-delay: calc(var(--k) * -11s); }
+@keyframes fx-cloud { from { transform: translateX(-80%); } to { transform: translateX(160%); } }
+
+
+/* The page laid over the front page, and the plate on the half the text is
+   not on (scenes.js places .sc-frame). The plate is framed like an
+   illustration in a manuscript: a fall of shadow from the page's edge, and
+   the scribe's margin rule down the seam, ink then vermilion. */
+.sc-paper { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
+.sc-frame { position: absolute; overflow: hidden; background: #2a2118; }
+.sc-frame::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  box-shadow: inset 0 0 60px -10px rgba(30, 18, 6, .55);
+}
+.scene[data-side="l"] .sc-frame::after { box-shadow: inset 26px 0 34px -22px rgba(30, 18, 6, .7), inset 0 0 60px -10px rgba(30, 18, 6, .45); }
+.scene[data-side="r"] .sc-frame::after { box-shadow: inset -26px 0 34px -22px rgba(30, 18, 6, .7), inset 0 0 60px -10px rgba(30, 18, 6, .45); }
+.scene[data-side="b"] .sc-frame::after { box-shadow: inset 0 -26px 34px -22px rgba(30, 18, 6, .7); }
+.sc-seam {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 7px; margin-left: -10px; z-index: 3;
+  border-left: 1px solid rgba(42, 33, 24, .6); border-right: 1.5px solid rgba(168, 52, 31, .75);
+  transform-origin: 50% 0; transform: scale(0);
+}
+.scene[data-side="b"] .sc-seam {
+  left: 0; right: 0; width: auto; margin: 0; top: 44vh; top: 44svh; bottom: auto; height: 6px; margin-top: -3px;
+  border: 0; border-top: 1px solid rgba(42, 33, 24, .6); border-bottom: 1.5px solid rgba(168, 52, 31, .75);
+  transform-origin: 0 50%;
+}
+/* About keeps its roundel: the square painting set whole on the page */
+.sc-frame:has(.sc-room.is-whole) { background: var(--paper); }
+.sc-room.is-whole { clip-path: inset(0 21.875%); }
+.sc-room.is-whole::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 21.875%; right: 21.875%; pointer-events: none;
+  outline: 1.5px solid var(--ink); outline-offset: -1px;
+}
+.sc-frame:has(.sc-room.is-whole)::after { box-shadow: none; }
+/* a long chapter: the room fades under the paper as you read down */
+.sc-dim { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
+
+/* --- the chapter, set on the page --- */
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  html.chamber-on .chamber[data-side] > section > .container,
+  html.chamber-on .chamber[data-side] > .chamber-foot { max-width: min(calc(50vw - clamp(28px, 5vw, 84px) - 36px), 720px); }
+  html.chamber-on .chamber[data-side="l"] > section > .container,
+  html.chamber-on .chamber[data-side="l"] > .chamber-foot { margin-left: 0; margin-right: auto; }
+  html.chamber-on .chamber[data-side="r"] > section > .container,
+  html.chamber-on .chamber[data-side="r"] > .chamber-foot { margin-left: auto; margin-right: 0; }
+  html.chamber-on .chamber[data-side="l"] > section { padding-left: clamp(28px, 5vw, 84px) !important; }
+  html.chamber-on .chamber[data-side="r"] > section { padding-right: clamp(28px, 5vw, 84px) !important; }
+  html.chamber-on .chamber[data-side] > .chamber-foot { padding-left: 0; padding-right: 0; }
+  html.chamber-on .chamber[data-side="l"] > .chamber-foot { margin-left: clamp(28px, 5vw, 84px); }
+  html.chamber-on .chamber[data-side="r"] > .chamber-foot { margin-right: clamp(28px, 5vw, 84px); }
+  html.chamber-on .chamber[data-side="l"] .chamber-bar { right: 50%; }
+  html.chamber-on .chamber[data-side="r"] .chamber-bar { left: 50%; }
+  html.chamber-on .chamber[data-side] #About > .container { display: block; }
+  html.chamber-on .chamber[data-side] .about-side { margin-top: 44px; }
+}
+html.chamber-on .chamber[data-side] .relic { display: none; }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  html.chamber-on .chamber[data-side] { padding-top: 44vh; padding-top: 44svh; }
+  /* the page rises over the scene as you read: it is paper all the way down */
+  html.chamber-on .chamber[data-side] > section,
+  html.chamber-on .chamber[data-side] > .chamber-foot { background: var(--paper) !important; }
+  html.chamber-on .chamber[data-side] > .chamber-foot { max-width: none; margin: 0; padding-left: 20px; padding-right: 20px; }
+  html.chamber-on .chamber[data-side] > section:not([hidden]) { box-shadow: 0 -18px 30px -18px rgba(40, 26, 12, .45); }
+  html.chamber-on .chamber[data-side] > section.ch-sub { box-shadow: none; }
+  html.chamber-on .chamber[data-side] > section:not(.ch-sub) { padding-top: 34px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-room.is-drifting .sc-drift, .sc-room.is-alive .sc-fx > i, .sc-room.is-alive .sc-fx > i::before,
+  .sc-room.is-alive .fx-window b { animation: none !important; }
+}
+html.anim-hidden .sc-drift, html.anim-hidden .sc-fx > i, html.anim-hidden .sc-fx > i::before,
+html.anim-hidden .fx-window b { animation-play-state: paused !important; }
