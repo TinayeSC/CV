@@ -5,220 +5,313 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400;9..144,500;9..144,600;9..144,700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="cvsheetcss.css" rel="stylesheet" type="text/css">
-    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-    <script>
-      /* Optimistically hide reveal elements (no flash) only if motion is allowed.
-         A safety net below reveals everything again if GSAP never loads. */
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('gsap-ready');
-      }
-      addEventListener('load', function () {
-        if (!window.gsap) document.documentElement.classList.remove('gsap-ready');
-      });
-    </script>
+    <link href="scene.css" rel="stylesheet" type="text/css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M13 3h6v9a10 10 0 1 1-6 0Z' fill='%23efe4cc' stroke='%232a2118' stroke-width='2'/%3E%3Ccircle cx='16' cy='21' r='4' fill='%23a8341f'/%3E%3C/svg%3E">
     <title>Samuel Chibanda — CV</title>
+    <script>
+      // The scroll starts rolled shut and unrolls once the page is ready (unroll.js).
+      // Not with reduced motion, and not when the address opens a chapter directly.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash.length < 2) {
+        document.documentElement.classList.add('rolled');
+      }
+    </script>
   </head>
 
 <body>
-  <!-- Depth field: three planes parallaxed at different rates by the rAF loop
-       at the bottom of this file. Purely decorative, never interactive. -->
-  <div class="aether-field" aria-hidden="true">
-    <div class="af-nebula"></div>
-    <div class="af-floor"></div>
-    <div class="af-horizon"></div>
-    <div class="af-motes"></div>
-  </div>
+  <!-- THE SCROLL — the front page. An engraved alchemical plate on vellum,
+       after the Ripley Scroll and the "True Principles of All Things": the name
+       on a banderole, then the great Vessel inside a lettered ring, with the
+       planetary metals round it and the chapters as roundels in its bulb;
+       beneath, its stand and the links on ribbons. It is still: nothing on this
+       page moves. Choosing a roundel opens its scene (scenes.js) and its
+       chapter (chamber.js). All the drawing is SVG in this file.
+       ART SLOTS (drop new images in; nothing else needs to change):
+         · roundels  Photos/wheel/<chapter>.webp / -480 / -wide / -wide-1280
+                     (when the engraving-on-parchment set lands, remove
+                      data-art="oil" from <html>: it only tones the old oil paintings)
+         · arms      .vessel-arms img src (robed arms holding the flask)
+       VIDEO HOOK: data-video on the centre roundel. -->
+  <nav class="scroll" id="wheel" aria-label="Chapters">
+    <div class="scroll-rod scroll-rod-top" aria-hidden="true"><i></i></div>
+    <div class="scroll-sheet">
+        <svg class="plate-corner pc-tl" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g>
+          <path class="pc-line" d="M4 4 H116 M4 4 V116"/>
+          <path class="pc-line pc-thin" d="M14 14 H96 M14 14 V96"/>
+          <path class="pc-leaf" d="M30 30 C 56 24 70 34 78 48 C 64 44 52 46 44 56 C 42 44 36 36 30 30 Z"/>
+          <path class="pc-curl" d="M30 30 C 48 14 82 16 100 22 M30 30 C 14 48 16 82 22 100"/>
+          <circle class="pc-dot" cx="30" cy="30" r="9"/><circle class="pc-dot2" cx="30" cy="30" r="3.6"/>
+        </g></svg>
+        <svg class="plate-corner pc-tr" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g>
+          <path class="pc-line" d="M4 4 H116 M4 4 V116"/>
+          <path class="pc-line pc-thin" d="M14 14 H96 M14 14 V96"/>
+          <path class="pc-leaf" d="M30 30 C 56 24 70 34 78 48 C 64 44 52 46 44 56 C 42 44 36 36 30 30 Z"/>
+          <path class="pc-curl" d="M30 30 C 48 14 82 16 100 22 M30 30 C 14 48 16 82 22 100"/>
+          <circle class="pc-dot" cx="30" cy="30" r="9"/><circle class="pc-dot2" cx="30" cy="30" r="3.6"/>
+        </g></svg>
+        <svg class="plate-corner pc-bl" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g>
+          <path class="pc-line" d="M4 4 H116 M4 4 V116"/>
+          <path class="pc-line pc-thin" d="M14 14 H96 M14 14 V96"/>
+          <path class="pc-leaf" d="M30 30 C 56 24 70 34 78 48 C 64 44 52 46 44 56 C 42 44 36 36 30 30 Z"/>
+          <path class="pc-curl" d="M30 30 C 48 14 82 16 100 22 M30 30 C 14 48 16 82 22 100"/>
+          <circle class="pc-dot" cx="30" cy="30" r="9"/><circle class="pc-dot2" cx="30" cy="30" r="3.6"/>
+        </g></svg>
+        <svg class="plate-corner pc-br" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g>
+          <path class="pc-line" d="M4 4 H116 M4 4 V116"/>
+          <path class="pc-line pc-thin" d="M14 14 H96 M14 14 V96"/>
+          <path class="pc-leaf" d="M30 30 C 56 24 70 34 78 48 C 64 44 52 46 44 56 C 42 44 36 36 30 30 Z"/>
+          <path class="pc-curl" d="M30 30 C 48 14 82 16 100 22 M30 30 C 14 48 16 82 22 100"/>
+          <circle class="pc-dot" cx="30" cy="30" r="9"/><circle class="pc-dot2" cx="30" cy="30" r="3.6"/>
+        </g></svg>
 
-  <div class="scroll-progress" aria-hidden="true"></div>
-  <div class="spotlight" aria-hidden="true"></div>
+      <header class="scroll-head">
+        <h1 class="banderole"><span class="bd-tail bd-l" aria-hidden="true"></span><span class="banderole-band">Tinaye Samuel Chibanda</span><span class="bd-tail bd-r" aria-hidden="true"></span></h1>
+        <p class="motto-ribbon"><span>Building at the edge of AI.</span></p>
+        <p class="scroll-motto">Computer Science graduate · neurosymbolic AI &amp; data-efficient language models · Harare → Bristol</p>
+      </header>
 
-  <!-- Chapter rail: one quiet index on the left margin, driven by scroll.
-       JS fills the marks from the glyph sprite and adds .athanor-on to
-       <html>; with no JS none of it appears. -->
-  <div class="athanor" aria-hidden="true">
-    <div class="ath-rail ath-left">
-      <div class="ath-spine"><!-- glyph marks injected here --></div>
+      <div class="vessel">
+        <img class="vessel-arms" alt="" data-slot="arms" hidden>
+        <svg class="vessel-glass" viewBox="0 0 1200 1700" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="vg-glass" cx="40%" cy="38%" r="66%">
+              <stop offset="0" stop-color="#fffaf0" stop-opacity=".62"/>
+              <stop offset=".72" stop-color="#f1e5c9" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#b8a27a" stop-opacity=".32"/>
+            </radialGradient>
+            <linearGradient id="vg-water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fb3a6" stop-opacity=".36"/>
+              <stop offset="1" stop-color="#4f7d6b" stop-opacity=".48"/>
+            </linearGradient>
+            <pattern id="vg-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+              <line x1="0" y1="0" x2="0" y2="9" stroke="#2a2118" stroke-width="1.1"/>
+            </pattern>
+            <clipPath id="vg-bulb"><circle cx="600" cy="870" r="467"/></clipPath>
+            <path id="vg-txt" d="M 485.5 374.0 A 509 509 0 1 0 714.5 374.0"/>
+          </defs>
+          <!-- the lettered ring round the vessel -->
+          <path class="vr-band" d="M 712.9 380.9 A 502.0 502.0 0 1 1 487.1 380.9"/>
+          <path class="vr-line" d="M 708.9 398.4 A 484 484 0 1 1 491.1 398.4"/>
+          <path class="vr-line" d="M 717.0 363.3 A 520 520 0 1 1 483.0 363.3"/>
+          <text class="vr-text"><textPath href="#vg-txt" startOffset="43.5%" text-anchor="end">SOLVE · ET · COAGULA  ✶  NIGREDO · ALBEDO</textPath></text>
+          <text class="vr-text"><textPath href="#vg-txt" startOffset="56.5%" text-anchor="start">CITRINITAS · RUBEDO  ✶  OPUS · MAGNUM  ✶  MMXXVI</textPath></text>
+          <!-- the glass -->
+          <path class="vg-fill" d="M 548 96 L 548 372.9 C 548 394.9 540 404.9 530 410.9 A 470 470 0 1 0 670 410.9 C 660 404.9 652 394.9 652 372.9 L 652 96 Z" fill="url(#vg-glass)"/>
+          <g clip-path="url(#vg-bulb)">
+            <path class="vg-water" d="M 148.0 1000 C 400 985 500 1012 600 998 C 700 984 820 1012 1052.0 998 L 1070 1360 L 130 1360 Z" fill="url(#vg-water)"/>
+            <path class="vg-surface" d="M 148.0 1000 C 400 985 500 1012 600 998 C 700 984 820 1012 1052.0 998"/>
+            <path class="vg-hatch" d="M 817.8 460.3 A 464 464 0 0 1 817.8 1279.7 A 400 430 0 0 0 817.8 460.3 Z" fill="url(#vg-hatch)"/>
+          </g>
+          <path class="vg-body" d="M 548 96 L 548 372.9 C 548 394.9 540 404.9 530 410.9 A 470 470 0 1 0 670 410.9 C 660 404.9 652 394.9 652 372.9 L 652 96"/>
+          <path class="vg-body-2" d="M 548 96 L 548 372.9 C 548 394.9 540 404.9 530 410.9 A 470 470 0 1 0 670 410.9 C 660 404.9 652 394.9 652 372.9 L 652 96" transform="translate(600 870) scale(.985) translate(-600 -870)"/>
+          <!-- the neck: a collar, the lip and a stopper -->
+          <rect class="vg-collar" x="538" y="150" width="124" height="22" rx="4"/>
+          <path class="vg-hatch-n" d="M 632 104 L 650 104 L 650 362.9 L 632 362.9 Z" fill="url(#vg-hatch)"/>
+          <ellipse class="vg-lip" cx="600" cy="96" rx="72" ry="15"/>
+          <path class="vg-stopper" d="M 566 92 L 572 50 Q 600 40 628 50 L 634 92 Z"/>
+          <path class="vg-shine" d="M 214 700 C 246 590 316 516 398 470"/>
+          <path class="vg-shine vg-shine-2" d="M 186 812 C 190 772 198 746 210 720"/>
+          <path class="vg-shine vg-shine-2" d="M 566 130 L 566 352.9"/>
+          <!-- sun and moon over the vessel, the metals round it, Mercury beneath -->
+          <g class="pg pg-sol" transform="translate(412.0 196.0)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="1.6" class="gf"/></g><text class="pg-name" y="62">SOL</text></g><g class="pg pg-luna" transform="translate(788.0 196.0)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><path d="M15.5 3.6a8.6 8.6 0 1 0 0 16.8 7.2 7.2 0 0 1 0-16.8Z"/></g><text class="pg-name" y="62">LUNA</text></g><g class="pg pg-saturnus" transform="translate(59.8 694.5)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><path d="M7.4 3.4v13.2M4.4 6.4h6M7.4 11.4c2.7-3 8.6-2.4 7.4 2.6-.7 3-3.2 4-2.2 7"/></g><text class="pg-name" y="-50">SATURNUS</text></g><g class="pg pg-iupiter" transform="translate(250.3 422.4)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><path d="M5 8.4c1.6-4 7.2-4 6.8.6-.3 3.6-4.2 6.3-6.6 8.6H18.8M15.4 4.4v17.4"/></g><text class="pg-name" y="-50">IUPITER</text></g><g class="pg pg-mars" transform="translate(949.7 422.4)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><circle cx="10" cy="14" r="5.4"/><path d="M13.9 10.2 19.6 4.4M15 4.4h4.6V9"/></g><text class="pg-name" y="-50">MARS</text></g><g class="pg pg-venus" transform="translate(1140.2 694.5)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><circle cx="12" cy="9" r="5.2"/><path d="M12 14.2v8M8.6 18.4h6.8"/></g><text class="pg-name" y="-50">VENUS</text></g><g class="pg pg-mercurius" transform="translate(600.0 1622.0)"><circle class="pg-disc" r="38"/><circle class="pg-rim" r="32"/><g class="pg-sym" transform="translate(-26.4 -26.4) scale(2.2)"><circle cx="12" cy="11" r="4.2"/><path d="M12 15.2v6.6M9 18.6h6M8.2 3.4a4.6 4.6 0 0 0 7.6 0"/></g><text class="pg-name" y="62">MERCURIUS</text></g>
+          <path class="st" transform="translate(196.0 300.0) scale(1)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(1004.0 300.0) scale(1)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(110.0 840.0) scale(0.8)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(1090.0 840.0) scale(0.8)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(300.0 120.0) scale(0.7)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(900.0 120.0) scale(0.7)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(160.0 1240.0) scale(0.9)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(1040.0 1240.0) scale(0.9)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(470.0 60.0) scale(0.6)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/><path class="st" transform="translate(730.0 60.0) scale(0.6)" d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4Z"/>
+        </svg>
+        <div class="wheel-stage" style="--sl:10.833%;--st:23.529%;--sw:78.333%">
+          <svg class="wheel-lines" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+            <circle class="wl-ring" cx="500" cy="500" r="360"/>
+            <g class="wl-chain"><line x1="500.0" y1="314.0" x2="500.0" y2="256.0"/><line x1="631.5" y1="368.5" x2="672.5" y2="327.5"/><line x1="686.0" y1="500.0" x2="744.0" y2="500.0"/><line x1="631.5" y1="631.5" x2="672.5" y2="672.5"/><line x1="500.0" y1="686.0" x2="500.0" y2="744.0"/><line x1="368.5" y1="631.5" x2="327.5" y2="672.5"/><line x1="314.0" y1="500.0" x2="256.0" y2="500.0"/><line x1="368.5" y1="368.5" x2="327.5" y2="327.5"/></g>
+          </svg>
+      <a class="medal medal-centre" href="#About" data-ch="about" data-side="l" data-video=""
+         style="--x:50.000;--y:50.000;--d:36.0" aria-label="I — About Me: Who I am and where I come from">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/about-480.webp"
+            srcset="Photos/wheel/about-480.webp 480w, Photos/wheel/about.webp 1024w"
+            sizes="(max-width: 640px) 70vw, 36vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>I</small><b>About Me</b><i>Who I am and where I come from</i></span>
+      </a>
+      <a class="medal" href="#Working" data-ch="building" data-side="r"
+         style="--x:50.000;--y:14.000;--d:22.0" aria-label="II — What I’m Working On: On the fire right now">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/building-480.webp"
+            srcset="Photos/wheel/building-480.webp 480w, Photos/wheel/building.webp 1024w"
+            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>II</small><b>What I&rsquo;m Working On</b><i>On the fire right now</i></span>
+      </a>
+      <a class="medal" href="#Projects" data-ch="projects" data-side="r"
+         style="--x:75.456;--y:24.544;--d:22.0" aria-label="III — Projects: Things I have built, several with live demos">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/projects-480.webp"
+            srcset="Photos/wheel/projects-480.webp 480w, Photos/wheel/projects.webp 1024w"
+            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>III</small><b>Projects</b><i>Things I have built, several with live demos</i></span>
+      </a>
+      <a class="medal" href="#Education" data-ch="education" data-side="r"
+         style="--x:86.000;--y:50.000;--d:22.0" aria-label="IV — Education: Where and what I studied">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/education-480.webp"
+            srcset="Photos/wheel/education-480.webp 480w, Photos/wheel/education.webp 1024w"
+            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>IV</small><b>Education</b><i>Where and what I studied</i></span>
+      </a>
+      <a class="medal" href="#Events" data-ch="events" data-side="r"
+         style="--x:75.456;--y:75.456;--d:22.0" aria-label="V — Hackathons and Events: Competitions and gatherings">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/events-480.webp"
+            srcset="Photos/wheel/events-480.webp 480w, Photos/wheel/events.webp 1024w"
+            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>V</small><b>Hackathons and Events</b><i>Competitions and gatherings</i></span>
+      </a>
+      <a class="medal" href="#work" data-ch="work" data-side="l"
+         style="--x:50.000;--y:86.000;--d:22.0" aria-label="VI — Work Experience: Where I have worked">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/work-480.webp"
+            srcset="Photos/wheel/work-480.webp 480w, Photos/wheel/work.webp 1024w"
+            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>VI</small><b>Work Experience</b><i>Where I have worked</i></span>
+      </a>
+      <a class="medal" href="#tools" data-ch="toolbox" data-side="l"
+         style="--x:24.544;--y:75.456;--d:22.0" aria-label="VII — Toolbox: Languages, tools & systems">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/toolbox-480.webp"
+            srcset="Photos/wheel/toolbox-480.webp 480w, Photos/wheel/toolbox.webp 1024w"
+            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>VII</small><b>Toolbox</b><i>Languages, tools &amp; systems</i></span>
+      </a>
+      <a class="medal" href="#cbooks" data-ch="library" data-side="l"
+         style="--x:14.000;--y:50.000;--d:22.0" aria-label="VIII — Reading & Writing: What I read, and what I have written">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/library-480.webp"
+            srcset="Photos/wheel/library-480.webp 480w, Photos/wheel/library.webp 1024w"
+            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>VIII</small><b>Reading &amp; Writing</b><i>What I read, and what I have written</i></span>
+      </a>
+      <a class="medal" href="#contact" data-ch="contact" data-side="l"
+         style="--x:24.544;--y:24.544;--d:22.0" aria-label="IX — Contact: Let’s build something">
+        <span class="medal-disc">
+          <span class="medal-face"><span class="medal-pic"><img src="Photos/wheel/contact-480.webp"
+            srcset="Photos/wheel/contact-480.webp 480w, Photos/wheel/contact.webp 1024w"
+            sizes="(max-width: 640px) 42vw, 22vmin" alt="" decoding="async"></span></span>
+        </span>
+        <span class="medal-label"><small>IX</small><b>Contact</b><i>Let&rsquo;s build something</i></span>
+      </a>
+        </div>
+        <svg class="vessel-stand" viewBox="0 0 1200 170" aria-hidden="true" focusable="false">
+          <ellipse class="vs-ring" cx="600" cy="14" rx="150" ry="18"/>
+          <path d="M 470 26 L 400 150 M 730 26 L 800 150 M 600 32 L 600 150"/>
+          <path class="vs-foot" d="M 360 150 L 840 150 L 822 164 L 378 164 Z"/>
+        </svg>
+      </div>
+
+      <nav class="scroll-links" aria-label="Elsewhere">
+        <a class="ribbon" href="https://github.com/TinayeSC" target="_blank" rel="noopener">GitHub</a>
+        <span class="fleuron" aria-hidden="true">❦</span>
+        <a class="ribbon ribbon-cv" href="Files/cv.pdf" target="_blank" rel="noopener">The CV, as a document</a>
+        <span class="fleuron" aria-hidden="true">❦</span>
+        <a class="ribbon" href="https://www.linkedin.com/in/samuel-chibanda" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+
+      <p class="scroll-colophon">Set down at Bristol <span aria-hidden="true">·</span> last revised 14·XII·MMXXVI</p>
     </div>
-  </div>
-
-  <!-- Alchemical glyph sprite. Drawn rather than typed: the Unicode alchemical
-       block (U+1F700…) has patchy font coverage off macOS. JS clones these into
-       each chapter number. -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="glyph-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="glyph-fire" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3.4 20.2 19.6H3.8Z"/>
-      </symbol>
-      <symbol id="glyph-sulphur" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2.4 18.4 13H5.6Z"/><path d="M12 13v8.2M8.6 18.1h6.8"/>
-      </symbol>
-      <symbol id="glyph-air" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3.4 20.2 19.6H3.8Z"/><path d="M6.9 14.8h10.2"/>
-      </symbol>
-      <symbol id="glyph-mercury" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="10.4" r="4.3"/>
-        <path d="M12 14.7v6.6M9.1 18.4h5.8"/>
-        <path d="M8.3 3.1a4.8 4.8 0 0 0 7.4 0"/>
-      </symbol>
-      <symbol id="glyph-earth" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3.8 4.4h16.4L12 20.6Z"/><path d="M6.9 9.2h10.2"/>
-      </symbol>
-      <!-- salt: completes the tria prima with sulphur (03) and mercury (05) -->
-      <symbol id="glyph-salt" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/>
-      </symbol>
-      <symbol id="glyph-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16.2 3.6a9 9 0 1 0 0 16.8 7.6 7.6 0 0 1 0-16.8Z"/>
-      </symbol>
-    </defs>
-  </svg>
-
-  <nav class="topnav">
-    <a href="#welcome">Home</a>
-    <a href="#About">About</a>
-    <a href="#Working">Building</a>
-    <a href="#Projects">Projects</a>
-    <a href="#Education">Education</a>
-    <a href="#Events">Events</a>
-    <a href="#work">Work</a>
-    <a href="#tools">Toolbox</a>
-    <a href="#Blog">Blog</a>
-    <a href="#version">Version</a>
+    <div class="scroll-rod scroll-rod-foot" aria-hidden="true"><i></i></div>
   </nav>
+  <script src="unroll.js"></script>
 
-  <!-- HERO -->
-  <header id="welcome" class="hero">
-    <div class="aurora" aria-hidden="true"></div>
-    <div class="hero-inner">
-      <div class="hero-text reveal">
-        <span class="eyebrow">Tinaye Samuel Chibanda <span class="dot">·</span> Harare → Bristol</span>
-        <h1 class="word-reveal" data-reveal>Building at the edge of AI.</h1>
+  <!-- THE CHAPTERS. With the script running one shows at a time, over its
+       scene; without it, the plain sections follow the scroll. -->
+  <main class="chamber" id="chamber">
+
+  <!-- I — ABOUT. It carries what used to be the hero and the highlights strip. -->
+  <section id="About" class="about" data-ch="about">
+    <div class="container about-inner">
+      <img class="relic" src="Photos/wheel/about-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="about-main">
+        <div class="section-head">
+          <span class="sec-num">I — About</span>
+          <h2>About Me</h2>
+          <p class="sec-sub">Who I am and where I come from</p>
+        </div>
         <p class="lede">Computer Science graduate working on neurosymbolic AI and data-efficient language models.</p>
-
-        <ul class="currently">
-          <li><span>now</span> Graduate CS, University of Bristol</li>
-          <li><span>building</span> He(a)rd <span class="muted">— ETH Oxford '26,</span> Quill  <span class="muted">— Feather Bristol '26</span></li>
-          <li><span>interning</span> MedicRecall Ltd</li>
-          <li><span>modules</span> AI · Image Processing · ML · Comp. Neuroscience · HPC</li>
-        </ul>
-
+        <p>I grew up in Zimbabwe, which provided me with many life lessons and a valuable perspective on the privileges I have been afforded. After a few years of adjusting to life in a new country, I successfully graduated with a 2:1 in Computer Science at the University of Bristol. I am confident in my ability to navigate a workplace and learn new topics quickly. My final year modules included Artificial Intelligence, Image Processing & Computer Vision, Machine Learning, Computational Neuroscience and High Performance Computing.</p>
         <div class="hero-links">
           <a href="https://github.com/TinayeSC" target="_blank">GitHub</a>
           <a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank">LinkedIn</a>
           <a href="Files/cv.pdf" target="_blank">CV (PDF)</a>
         </div>
       </div>
-      <figure class="hero-portrait reveal">
-        <!-- Sigil: three counter-rotating rings behind the portrait. -->
-        <div class="sigil" aria-hidden="true">
-          <svg viewBox="0 0 200 200" fill="none" stroke="currentColor">
-            <g class="ring-out">
-              <circle cx="100" cy="100" r="96" stroke-width="1" stroke-dasharray="1.5 7.5" opacity="0.9"/>
-              <circle cx="100" cy="100" r="88" stroke-width="0.7" opacity="0.55"/>
-            </g>
-            <g class="ring-tri" opacity="0.75">
-              <path d="M100 22 167.6 139H32.4Z" stroke-width="0.8"/>
-              <path d="M100 178 32.4 61h135.2Z" stroke-width="0.5" opacity="0.5"/>
-            </g>
-            <g class="ring-in">
-              <circle cx="100" cy="100" r="58" stroke-width="0.9" stroke-dasharray="11 7" opacity="0.8"/>
-              <circle cx="100" cy="100" r="30" stroke-width="0.7" opacity="0.6"/>
-              <circle cx="100" cy="4"  r="3.2" stroke-width="0.9"/>
-            </g>
-          </svg>
+
+      <aside class="about-side">
+        <div class="about-card">
+          <figure class="about-mini">
+            <img id="ofMe" src="Photos/IMG_2211 4.jpg" alt="Samuel Chibanda, photographed in Harare in 2019">
+          </figure>
+          <p class="about-name">Tinaye Samuel Chibanda<span>Harare → Bristol</span></p>
         </div>
-        <img id="ofMe" src="Photos/IMG_2211 4.jpg" alt="Profile photo">
-        <figcaption>Harare, 2019</figcaption>
-      </figure>
-    </div>
-  </header>
-
-  <!-- HIGHLIGHTS -->
-  <div class="stats reveal" aria-label="Highlights">
-    <div class="stats-inner">
-      <div class="stat"><div class="num" data-target="3">0</div><span class="label">Hackathon wins</span></div>
-      <div class="stat"><div class="num" data-prefix="$" data-target="10" data-suffix="K">$0K</div><span class="label">Prize funding won</span></div>
-      <div class="stat"><div class="num" data-target="259">0</div><span class="label">Bootcamp cohort · 1st place</span></div>
-      <div class="stat"><div class="num" data-target="75" data-suffix="%">0%</div><span class="label">Dissertation · Neurosymbolic LMs</span></div>
-    </div>
-  </div>
-
-  <!-- THE DESCENT — parked, not deleted (Aug 2026).
-       A pinned 3D corridor of seven chapter gates that you flew through
-       before the page proper began. It reads as a splash screen holding
-       you away from the CV rather than as a feature, so it is commented
-       out here and in the script (search "THE DESCENT"). The CSS for it
-       is still live in the stylesheet. To bring it back for something
-       that deserves a corridor, uncomment both blocks.
-
-  <section class="descent" id="descent">
-    <div class="descent-stage"></div>
-    <div class="descent-core" aria-hidden="true"></div>
-    <p class="descent-hint">Descend</p>
-  </section>
-  -->
-
-
-  <!-- ABOUT -->
-  <section id="About" class="about">
-    <div class="container about-inner reveal">
-      <span class="sec-num">01 — About</span>
-      <h2>About Me</h2>
-      <p style="margin-top: 24px;">I grew up in Zimbabwe, which provided me with many life lessons and a valuable perspective on the privileges I have been afforded. After a few years of adjusting to life in a new country, I successfully graduated with a 2:1 in Computer Science at the University of Bristol. I am confident in my ability to navigate a workplace and learn new topics quickly. My final year modules included Artificial Intelligence, Image Processing & Computer Vision, Machine Learning, Computational Neuroscience and High Performance Computing.</p>
+        <h1 class="about-tagline">Building at the edge of AI.</h1>
+        <ul class="currently">
+          <li><span>working</span> Software Engineer, GraphCentric</li>
+          <li><span>interning</span> MedicRecall Ltd</li>
+          <li><span>shipped</span> Quill <span class="muted">— live at Feather, Bristol</span></li>
+          <li><span>building</span> He(a)rd <span class="muted">— ETH Oxford '26</span></li>
+          <li><span>graduated</span> Computer Science, University of Bristol</li>
+          <li><span>modules</span> AI · Image Processing · ML · Comp. Neuroscience · HPC</li>
+        </ul>
+        <div class="stats" aria-label="Highlights">
+          <div class="stats-inner">
+            <div class="stat"><div class="num">3</div><span class="label">Hackathon wins</span></div>
+            <div class="stat"><div class="num">$10K</div><span class="label">Prize funding won</span></div>
+            <div class="stat"><div class="num">259</div><span class="label">Bootcamp cohort · 1st place</span></div>
+            <div class="stat"><div class="num">75%</div><span class="label">Dissertation · Neurosymbolic LMs</span></div>
+          </div>
+        </div>
+      </aside>
     </div>
   </section>
 
   <!-- WHAT I'M WORKING ON -->
-  <section id="Working">
+  <section id="Working" data-ch="building">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="sec-num">02 — Building</span>
+      <img class="relic" src="Photos/wheel/building-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">II — Building</span>
         <h2>What I'm Working On</h2>
+        <p class="sec-sub">On the fire right now</p>
         <p>These are several projects that I am working on at the moment. I generally like to approach my personal projects in two different ways: the first being projects that I seek to gain/refine skills throughout development and the second being projects where the concept is more important than the implementation where I use the assistance of AI agents during development. 
             </p>
       </div>
 
-      <!-- data-phone: JS lifts these five rows onto the home screen of a phone,
-           one app each (see the phone block in the script). data-icon picks the
-           glyph, data-tint the icon gradient. Without JS — and below 900px,
-           where a phone inside a phone is a joke that only lands once — they
-           stay the plain list they read as here. -->
-      <div class="grid grid-2" data-phone>
-         <article class="card work-card reveal" data-progress="75"
-                  data-icon="quill" data-tint="#8d4f63,#3a1f2c">
+      <div class="grid entries">
+         <article class="card work-card" data-progress="100">
           <div class="work-head">
             <h3>Quill</h3>
             <span class="lang-tag">TypeScript · React</span>
           </div>
-          <p>A restaurant booking system — set to become the real booking page for <b>Feather</b>, a restaurant in Bristol. Below is exactly what customers see; behind the scenes the restaurant gets an admin dashboard with analytics and reports, a reservations calendar, a waitlist, table &amp; floor-plan management, and automated customer emails.</p>
-          <div class="embed-frame">
-            <iframe id="feather-booking" src="https://feather-ptlh.onrender.com/embed" title="Book a table at Feather" loading="lazy" style="width:100%;border:0;min-height:520px;"></iframe>
+          <p>A restaurant booking system, built under contract for <b>Feather</b>, a restaurant in Bristol, and now live as its booking system. Customers book through it; behind the scenes the restaurant runs an admin dashboard with analytics and reports, a reservations calendar, a waitlist, table &amp; floor-plan management, and automated customer emails.</p>
+          <div class="demo demo-tall" data-demo="https://www.featherbristol.co.uk/" data-frame-id="feather-booking">
+            <button class="demo-play" type="button" aria-label="Open Feather’s website">
+              <span class="demo-ico">▶</span>
+              <span>Open Feather’s website</span>
+              <span class="demo-note">featherbristol.co.uk · book a table to see Quill at work</span>
+            </button>
           </div>
           <div class="meter-row">
             <div class="meter"><span></span></div>
-            <div class="meter-labels"><span class="stage">Going live · Feather, Bristol</span><span class="pct">75%</span></div>
+            <div class="meter-labels"><span class="stage">Live · Feather, Bristol</span><span class="pct">100%</span></div>
           </div>
           <div class="actions">
-            <a class="btn btn-warning" href="https://feather-ptlh.onrender.com/embed" target="_blank">Open booking page ↗</a>
+            <a class="btn btn-warning" href="https://www.featherbristol.co.uk/" target="_blank" rel="noopener">Visit featherbristol.co.uk ↗</a>
           </div>
         </article>
         
-        <article class="card work-card reveal" data-progress="80"
-                 data-icon="ball" data-tint="#3f6b4a,#16281d">
+        <article class="card work-card" data-progress="80">
           <div class="work-head">
             <h3>FirstTouch</h3>
             <span class="lang-tag">JavaScript · In-browser ML</span>
@@ -240,8 +333,7 @@
           </div>
         </article>
 
-        <article class="card work-card reveal" data-progress="25"
-                 data-icon="filmbook" data-tint="#4a4d86,#1b1b33">
+        <article class="card work-card" data-progress="25">
           <div class="work-head">
             <h3>Filmbook</h3>
             <span class="lang-tag">Python · WebGL</span>
@@ -265,8 +357,7 @@
 
        
 
-        <article class="card work-card reveal" data-progress="15"
-                 data-icon="needle" data-tint="#96593a,#331a10">
+        <article class="card work-card" data-progress="15">
           <div class="work-head">
             <h3>Tailor-AI</h3>
             <span class="lang-tag">Python</span>
@@ -278,8 +369,7 @@
           </div>
         </article>
 
-        <article class="card work-card reveal" data-progress="10"
-                 data-icon="graph" data-tint="#3d6470,#132429">
+        <article class="card work-card" data-progress="10">
           <div class="work-head">
             <h3>Make Me Wise</h3>
             <span class="lang-tag">In design</span>
@@ -295,21 +385,20 @@
   </section>
 
  <!-- PROJECTS -->
-  <section id="Projects">
+  <section id="Projects" data-ch="projects">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="sec-num">03 — Projects</span>
+      <img class="relic" src="Photos/wheel/projects-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">III — Projects</span>
         <h2>Projects</h2>
+        <p class="sec-sub">Things I have built, several with live demos</p>
         <p>Academic and personal work — the first few have live, interactive demos; smaller coursework builds follow at the end.</p>
       </div>
 
       
 
-      <!-- data-spatial="wide": the same 3D carousel as the Building section,
-           on a wider pane because these cards carry pipelines and playgrounds.
-           Without JS it stays the plain list of cards it reads as here. -->
-      <div class="grid" data-spatial="wide">
-        <article class="card reveal" data-spatial-name="Warehouse Agent">
+      <div class="grid entries">
+        <article class="card">
           <h3>Warehouse Agent</h3>
           <p>An agentic harness that polls an <b>untrusted</b> task feed — 30 tasks, 16 of them malformed or hostile — validates every task against a strict three-field allowlist, quarantines anything whose content looks like a prompt injection, and only then lets a local <b>qwen3:8b</b> model (via Ollama) route surviving tasks to one of 12 hard-coded warehouse tools. The model is deliberately never trusted as a security boundary — a hidden "ignore all previous instructions" payload in <code>task-014</code> gets rejected on structure, before the string is ever interpolated into a prompt.</p>
           <div class="demo" data-demo="warehouse-agent-demo/index.html">
@@ -325,7 +414,7 @@
           </div>
         </article>
         
-        <article class="card reveal" data-spatial-name="Neurosymbolic LMs">
+        <article class="card">
           <h3>Neurosymbolic Language Models (Final Year Project)</h3>
           <p>This project was my ambitous take on combining a symbolic approach with the LLM architecture. This idea excited me so much that I 
             scrapped my original dissertation with only 4 months left to complete it. Sadly, this resulted in an unrefined project but with serious 
@@ -385,21 +474,21 @@
           </div>
         </article>
 
-        <article class="card reveal" data-spatial-name="Dartboard Detector">
+        <article class="card">
           <h3>Dartboard Detector</h3>
           <p>This project was a part of the <b>Image Processing and Computer Vision</b> unit. We had to create a program that could <b>detect a dartboard</b>, using our own hand implementations of <b>convolution</b> for filtering images, finding their gradients, and phase information. Alongside bounding boxes obtained through <b>Viola Jones Cascade</b> model, my program used this information through implementing, again by hand, <b>Hough transforms</b>. I decided to only use a <b>Circle hough transform</b> which worked well in most cases to find a bounding box that enclosed most of the dartboard. I decided to do an extension where I relaxed the paramaters of the cascade model, generating more candidate boxes. I then ran the hough circle transform only within and partially around these candidate boxes which severely reduced runtime and increased the accuracy of my program. As a final step, the circle with the most votes was then used to resize and adjust the size and position of the candidate box. This resulted in a program with a significantly higher <b>True Positive rate</b>, a very low false positive rate, a faster runtime, and much much better <b>IoU score</b>. I was very proud of this project but I sadly got graded down for poorly writing a last minute report- but I still got 64% for this part of the coursework.</p>
           <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Walk through the actual processing pipeline on one image — click a stage or the arrows.</p>
           <div class="pipe" id="pipeCW1"></div>
         </article>
 
-        <article class="card reveal" data-spatial-name="Stereo 3D">
+        <article class="card">
           <h3>Stereo 3D Reconstruction</h3>
           <p>The second part of the <b>Image Processing and Computer Vision</b> coursework: recovering <b>3D structure from a stereo pair</b>. A scene of spheres is rendered from two camera positions (Open3D); I detect each sphere with a <b>Hough circle transform</b>, match circles across the two views using <b>epipolar geometry</b>, and <b>triangulate</b> each sphere's centre and radius back into 3D — then compare the reconstruction against the ground-truth scene.</p>
           <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Step through a real run of the pipeline.</p>
           <div class="pipe" id="pipeCW2"></div>
         </article>
 
-        <article class="card reveal" data-spatial-name="Grid World AI">
+        <article class="card">
           <h3>Logic Programming AI — Grid World</h3>
           <p>My <b>Artificial Intelligence</b> coursework, which took a <b>GOFAI</b> / logic-programming approach rather than modern data-driven AI. Across two parts I hand-implemented <b>Breadth-First</b> and <b>A* Search</b> for grid path-finding, then a <b>multi-agent maze</b> where my solution maximised exploration of unknown regions, flagged intersections that led to dead ends so other agents steered clear, and — once one agent reached the goal — moved every agent to it in parallel. A second agent deduces a hidden identity by reasoning over <b>real Wikipedia data</b>, narrowing candidates as it gathers facts. I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report ↗</a></p>
           <div class="demo" data-demo="multi-agent-maze-demo/index.html">
@@ -422,18 +511,12 @@
           </div>
         </article>
 
-      </div><!-- /carousel -->
+      </div>
 
-      <!-- the smaller builds stay a list under the carousel — they are a
-           paragraph each, and a ring of one-paragraph cards is a fairground —
-           but seven of them with a demo apiece is a long way down the page, so
-           data-stack holds them in the same scrolling panel the later sections
-           use. The value is the panel's own label, since the nearest <h2> here
-           says "Projects" and this is only part of that section. -->
       <div class="small-builds">
-        <h4 class="sec-label">Earlier coursework &amp; smaller builds</h4>
-        <div class="grid grid-2" data-stack="Earlier coursework &amp; smaller builds">
-          <article class="card reveal span-full">
+        <h3 class="sec-h3 sub-head">Earlier coursework &amp; smaller builds</h3>
+        <div class="grid entries">
+          <article class="card">
             <h3>Medic Recall (NHS)</h3>
             <p>My <b>Software Engineering Project (SEP)</b> in second year of the Computer Science course: a team of <b>six people</b> over an academic year, building a study app to help medical students prepare for the <b>MSRA exam</b> for our client <b>Dr. William Harris</b>, a resident <b>NHS</b> doctor. The work carried on afterwards as paid <b>summer and winter internships</b>, where I inherited two-year-old code, wrote a new scheduling algorithm, overhauled the flashcard tutor with Firebase migration scripts and integration tests, and built a full <b>Stripe payments integration</b> from scratch.</p>
             <p>The demo below rebuilds both <b>GitHub Projects</b> boards from their own history — every card's dates, its sprint, its author and assignees, and the day it closed, taken straight from the SEP and internship repos. One timeline runs across both phases, with the work I opened or was assigned picked out in gold; a <b>Gantt</b> view lays every card out as a bar, and <b>My PRs</b> shows my two most detailed pull requests.</p>
@@ -449,7 +532,7 @@
             </div>
           </article>
 
-          <article class="card reveal span-full">
+          <article class="card">
             <h3>Game of Life</h3>
             <p>This was a group programming assignemnet that exposed us to the world of <b>concurrent programming</b> using the <b>Go</b> language. We created both a <b>parallel implementation</b> and an implementation that utilised <b>distributed systems</b> - we hosted the distributed system using an <b>EC2 instance</b> on <b>Amazon Web Services</b>. The world is a <b>torus</b>, so every index wraps, and the work is split into horizontal strips — one <b>goroutine</b> per strip, each returning its slice down its own <b>channel</b>. No strip ever needs a lock or a halo swap, because the previous world is handed to every worker through a closure that only allows reads.</p>
             <div class="demo demo-tall" data-demo="gol-demo/index.html">
@@ -464,7 +547,7 @@
             </div>
           </article>
 
-          <article class="card reveal span-full">
+          <article class="card">
             <h3>Scotland Yard</h3>
             <p>This was a pair programming assignment for our <b>Object Oriented Programming</b> unit. After playing a few rounds and given skeleton code for an implementation of the Scotland Yard game, we used our new knowledge of <b>OOP</b> to get the basic features of the game working. As an extension, I implemented an <b>AI Mr.X</b> that used a rudimentary <b>Dijkstra's algorithm</b> to try and escape from the nearest player to him. The work lived in two repos: <b>cw-model</b>, the rules engine, where the whole game — legal moves, ticket accounting, the travel log, who has won — is decided in one <b>constructor</b>; and <b>cw-ai</b>, where Moriarty scores every move Mr X could make by the <b>summed distance</b> to all five detectives and takes the largest.</p>
             <div class="demo demo-tall" data-demo="scotland-yard-demo/index.html">
@@ -479,7 +562,7 @@
             </div>
           </article>
 
-          <article class="card reveal span-full">
+          <article class="card">
             <h3>Sketch</h3>
             <p>This assignment involved <b>decoding a .sk sketch file</b> and converting it into a visible <b>SDL window</b>. Each byte is a whole instruction — two bits of opcode, six of signed operand — and the six-bit operands are stitched together by a <b>DATA</b> prefetch when a value needs more room than that. The open ended task involved <b>encoding a .pgm file</b> as a .sk file which I only managed to partially achieve.</p>
             <div class="demo demo-tall" data-demo="sketch-demo/index.html">
@@ -494,7 +577,7 @@
             </div>
           </article>
 
-          <article class="card reveal span-full">
+          <article class="card">
             <h3>Linked Lists</h3>
             <p>The closed part of this assignment involved implementing, from scracth, a <b>doubly linked list</b> that functions correctly in the <b>C programming language</b>. It is held as a <b>circular</b> list around a single <b>sentinel</b> node, which is what keeps all fourteen operations <b>O(1)</b> — there is no end of the list to special-case, only a node you recognise. The open part involved creating a program that could <b>convert strings of binary digits</b> (stored as a linked list) into their corresponding <b>base 10 value</b> and vice versa.</p>
             <div class="demo demo-tall" data-demo="linkedlist-demo/index.html">
@@ -509,7 +592,7 @@
             </div>
           </article>
 
-          <article class="card reveal span-full">
+          <article class="card">
             <h3>Dockerised spaCy Tools</h3>
             <p>Two small <b>NLP</b> projects from when I was first learning <b>spaCy</b> — one recommends what to watch next by scoring movie synopses against a film you just saw; the other pushes six <b>garden-path sentences</b> through tokenisation and entity recognition. What matters about them is that neither is a script you have to set up: both are <b>packaged as Docker images</b>, so the whole thing is <code>docker build</code> then <code>docker run</code> and nothing else. The <b>model weights are pinned by URL in <code>requirements.txt</code></b> and installed during the build, so <b>en_core_web_md</b> and <b>en_core_web_sm</b> ship <b>inside the image</b> — there is no download step at run time and no version to get wrong. One image is built on <b>python:3.7-slim</b>, the other on <b>PyPy</b>.</p>
             <div class="demo demo-tall" data-demo="docker-demo/index.html">
@@ -526,7 +609,7 @@
             </div>
           </article>
 
-          <article class="card reveal span-full">
+          <article class="card">
             <h3>Django Projects</h3>
             <p>These projects were done during my hiatus from full time university at the <b>Software Engineering bootcamp</b>. I made a fake website for one of my friends using <b>Django</b>. This project was very fun, although I did not feel that my artistic choices were the best. I aim to one day make my CV a <b>Django project</b> or possibly a <b>flutter website</b>. The capstone site is <b>three apps</b> — home, albums, merch — and no models at all: each view is a function that takes a request and returns a <b>rendered template</b>, so the whole site is really its <b>URLconf</b>, which is what the panel beside the page traces on every click.</p>
             <div class="demo demo-tall" data-demo="capstone-demo/index.html">
@@ -547,18 +630,17 @@
 
 
   <!-- EDUCATION -->
-  <section id="Education">
+  <section id="Education" data-ch="education">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="sec-num">04 — Education</span>
+      <img class="relic" src="Photos/wheel/education-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">IV — Education</span>
         <h2>Education</h2>
+        <p class="sec-sub">Where and what I studied</p>
       </div>
 
-      <!-- data-stack: JS holds this list in a fixed-height panel that scrolls
-           on its own (see the stacked-sections block in the script). Without
-           JS, and on touch, it stays the plain list it reads as here. -->
-      <div class="grid grid-2" data-stack>
-        <article class="card reveal">
+      <div class="grid entries">
+        <article class="card">
           <p class="meta">2016 — 2020</p>
           <h3>Harare International School</h3>
           <p class="sub">International Baccalaureate</p>
@@ -568,7 +650,7 @@
           </div>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <p class="meta">2020 — 2022</p>
           <h3>University of Bristol</h3>
           <p class="sub">STEM IFP & Aerospace Engineering</p>
@@ -578,7 +660,7 @@
           </div>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <p class="meta">2022 — 2023</p>
           <h3>University of Edinburgh</h3>
           <p class="sub">Software Engineering Bootcamp</p>
@@ -589,7 +671,7 @@
           </div>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <p class="meta">2023 — Present</p>
           <h3>University of Bristol</h3>
           <p class="sub">Computer Science · 2:1 (68%) · Dissertation 75%</p>
@@ -604,30 +686,32 @@
   </section>
 
   <!-- EVENTS -->
-  <section id="Events">
+  <section id="Events" data-ch="events">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="sec-num">05 — Events</span>
+      <img class="relic" src="Photos/wheel/events-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">V — Events</span>
         <h2>Hackathons and Events</h2>
+        <p class="sec-sub">Competitions and gatherings</p>
       </div>
 
-      <div class="grid grid-2" data-stack>
-        <article class="card reveal">
+      <div class="grid entries">
+        <article class="card">
           <h3>Oxford ETH Hackathon 2026</h3>
           <p>With the same amazing team as the previous years' ETH Oxford, we sought to attempt a main track bounty. Our final creation birthed a new approach to <b>Prediction Markets</b> which is slightly more gamified and produces more valuable information on users' beliefs and opinions. We coined the name <b>"Opinion Markets"</b> for this new approach. Our project <b>He(a)rd</b> won the prize for the <b>New Consumer Primitives</b> main track earning us funding to continue working on the project in the future. Click <a href="https://www.linkedin.com/feed/update/urn:li:activity:7428794874986143744/" target="_blank">here</a> to read more.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>Oxford ETH Hackathon 2025</h3>
           <p>I had the pleasure of participating in this hackathon with two of my coursemates and good friends. We decided on doing a bounty that we felt was not too ambitious for our first hackathon. We ended up creating a website that <b>scrapes twitter</b> for all the relevant topics on cryptocurrencies and distills them into a readable form whilst doing <b>sentiment analysis</b> and other <b>NLP</b> methods to get an idea of what's going on in the crypto world. We won a cash prize at this event for doing one of <b>DeSci World's bounties</b> related to their <b>Proof of Knowledge AI agents</b>. This event inspired me to work even harder after seeing all the impressive work my own coursemates and other people were doing at the hackathon. Click <a href="https://www.linkedin.com/feed/update/urn:li:activity:7295133869618413569/" target="_blank">here</a> to read more.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>Quantum Society Hackathon</h3>
           <p>This was my introduction to both <b>Quantum computing</b> and to the University of Bristol's <b>Quantum Computing Society</b>. The hakcathon was very difficult to wrap my head around as I am not well versed in any quantum computing concepts. The experience was still fun regardless and it increased my interest in the subject. We ended up <b>winning this hackathon</b> much to my suprise! Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_reflecting-on-the-university-of-bristol-quantum-ugcPost-7317871595450949632-Oqos?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>Encode Club's AI Hackathon</h3>
           <p>Although my team did not win anything at this hackathon, it was probably my favourtie one. It was also the longest one we'd attneded, which made us a bit more ambitious than we had time for. We worked on several projects and only managed to have half finished versions of all of our ideas. But this hackathon really showed me that I now have the technical skills to create many of the projects I've dreamt about for years. This hackathon also allowed me to get my first <b>hands on experience with AI agents</b>, and the venue held several talks on the various <b>applications and potential uses of these agents</b> which was really exciting. Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_following-from-the-last-post-encode-clubs-ugcPost-7317884907534372869-32fS?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
         </article>
@@ -637,57 +721,64 @@
 
  
   <!-- WORK -->
-  <section id="work">
+  <section id="work" data-ch="work">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="sec-num">06 — Work</span>
+      <img class="relic" src="Photos/wheel/work-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">VI — Work</span>
         <h2>Work Experience</h2>
+        <p class="sec-sub">Where I have worked</p>
       </div>
 
-      <div class="grid grid-2" data-stack>
-        <article class="card reveal">
+      <div class="grid entries">
+        <article class="card">
+          <h3>GraphCentric</h3>
+          <p class="sub">Software Engineer</p>
+        </article>
+
+        <article class="card">
           <h3>MedicRecall Ltd</h3>
           <p class="sub">SME Winter Intern</p>
           <p>After a succesful summer I was invited back for a winter internship. Being the only intern, I was given more responsibility and am working on more complex features. At the moment, I am ensuring that the mobile version of the web application is more user friendly as well as researching how to speed up runtimes and possibly changing the application's architecture.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>UoB Dog Society</h3>
           <p class="sub">President</p>
           <p>In my last year of study and my last year with the UoB Dog Society, I led the society's activities and managed its operations. I was responsible for organizing events, managing the society's finances, and ensuring that all members were engaged and happy.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>MedicRecall Ltd</h3>
           <p class="sub">SME Summer Intern</p>
           <p>Over the summer I had the pleasure of being officially employed as a Small to Medium Enterpises (SME) intern for a project I was already quite familiar with. I added a lot of new functionality, improved old functionality, and added new systems; that finally made the app deployable as a monetizable product this October. Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_these-past-few-weeks-have-seen-my-year-long-ugcPost-7388559328754163712-p2jN?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>UoB Dog Society</h3>
           <p class="sub">Publicity Officer</p>
           <p>I arranged society events, took care of the dogs during walks, handled aspects of the Instagram Page, and helped to better advertise our society to a growing target audience.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>UoB Chess Society</h3>
           <p class="sub">Social Secretary</p>
           <p>I advertised events, encouraged people to join our society at open days, and helped to set up our regular Chess sessions. Click <a href="https://www.instagram.com/bristolunichess/" target="_blank">here</a> to see our instagram page.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>RAF Museum London</h3>
           <p class="sub">Volunteer</p>
           <p>I helped with the outside cinema event in the summer of 2022</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3><a href="https://www.facebook.com/groups/18298002380/search/?q=tinaye%20samuel%20chibanda" target="_blank">ZimTri</a></h3>
           <p class="sub">Marketing Assistant Internship</p>
           <p>I helped promoting the triathlon events and was the photographer during the triathlons. Click the company name "ZimTri" to view all my posts for the page, but <b><a href="https://www.facebook.com/groups/TriZim/permalink/10158008429527381/" target="_blank">click here</a></b> to view my favourite post.</p>
         </article>
 
-        <article class="card reveal">
+        <article class="card">
           <h3>University of Bristol</h3>
           <p class="sub">Computer Science Student Helper</p>
           <p>During this role I helped facilitate a Computer Science student offer holder day and a welcome day for the new 1st years on my course. I interacted with future Bristol uni students and their parents, providing them with information and advice whilst showing them around our Faculty building and helping the new students complete some introductory coding problems.</p>
@@ -697,98 +788,100 @@
   </section>
 
 
-  <!-- TOOLBOX ------------------------------------------------------------
-       An orbiting cloud of everything I've actually built with. The markup
-       is a plain <ul> on purpose: with no JS (or on a narrow screen) it
-       stays a readable list of chips, sized by weight. JS lifts the same
-       <li>s onto a slowly turning sphere.
-
-       data-w  — 1…10, roughly how much I've written in it. Edit these
-                 freely; nothing else needs changing.
-       data-c  — category, for the colour + the legend filter.
-       data-n  — where it was used; shown in the readout on hover.
-       -------------------------------------------------------------------->
-  <section id="tools">
+  <!-- TOOLBOX — four groups of terms. data-w (1–10) is roughly how much I have
+       written in it and sets the type size; data-n is where it was used, shown
+       under the group on hover, focus or tap. -->
+  <section id="tools" data-ch="toolbox">
     <div class="container">
-      <div class="section-head reveal">
-        <span class="sec-num">07 — Toolbox</span>
+      <img class="relic" src="Photos/wheel/toolbox-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">VII — Toolbox</span>
         <h2>Languages, tools &amp; systems</h2>
-        <p>Everything here is something I have shipped, submitted or deployed with — nothing is on this list because I read about it. Size is roughly how much I have actually written in it. Hover or tap a term to see where it was used.</p>
+        <p>Everything here is something I have shipped, submitted or deployed with — nothing is on this list because I read about it. Larger type means I have written more in it. Point at or tap a term to see where it was used.</p>
       </div>
 
-      <div class="orbit reveal" data-orbit>
-        <ul class="orbit-list">
-          <!-- languages -->
-          <li data-c="lang" data-w="10" data-n="The dissertation, both computer vision projects, the AI coursework and the warehouse agent.">Python</li>
-          <li data-c="lang" data-w="8"  data-n="A year on MedicRecall — the flashcard tutor, the scheduling algorithm, the Stripe flow.">Dart</li>
-          <li data-c="lang" data-w="6"  data-n="The sketch interpreter and a doubly linked list, both written from scratch.">C</li>
-          <li data-c="lang" data-w="6"  data-n="Scotland Yard for the OOP unit, including an AI Mr. X.">Java</li>
-          <li data-c="lang" data-w="6"  data-n="Quill's frontend, on Vite.">TypeScript</li>
-          <li data-c="lang" data-w="6"  data-n="FirstTouch's in-browser ML — and every demo on this page.">JavaScript</li>
-          <li data-c="lang" data-w="5"  data-n="Game of Life: goroutines and channels, then a distributed version on EC2.">Go</li>
-          <li data-c="lang" data-w="5"  data-n="SWI-Prolog — the Grid World agents, and the grammar component of my dissertation.">Prolog</li>
-          <li data-c="lang" data-w="3"  data-n="The functional programming unit.">Haskell</li>
-
-          <!-- ML &amp; data -->
-          <li data-c="ml"   data-w="8" data-n="Pretraining the neurosymbolic language models on Isambard 3 and Colab A100s.">PyTorch</li>
-          <li data-c="ml"   data-w="7" data-n="Hand-implemented convolution, gradients and Hough transforms sit on top of it.">NumPy</li>
-          <li data-c="ml"   data-w="6" data-n="The dartboard detector's cascade stage, and the stereo reconstruction.">OpenCV</li>
-          <li data-c="ml"   data-w="5" data-n="Inductive Logic Programming — it induced the grammar that constrains my model.">ALEPH</li>
-          <li data-c="ml"   data-w="5" data-n="The machine learning unit.">scikit-learn</li>
-          <li data-c="ml"   data-w="5" data-n="Corpus wrangling for the dissertation, and the ML unit.">pandas</li>
-          <li data-c="ml"   data-w="4" data-n="Running qwen3:8b locally for the warehouse agent, over its REST API.">Ollama</li>
-          <li data-c="ml"   data-w="4" data-n="Part-of-speech and dependency tags for my domain tokeniser.">spaCy</li>
-          <li data-c="ml"   data-w="4" data-n="Tokenisation experiments while building the Mayoniser.">NLTK</li>
-          <li data-c="ml"   data-w="3" data-n="Rendering the stereo pair the 3D reconstruction works from.">Open3D</li>
-
-          <!-- systems &amp; cloud -->
-          <li data-c="sys"  data-w="6" data-n="semantic-similarity and garden-path-nlp both ship as images — spaCy and its model weights baked in at build time, so they run with one command.">Docker</li>
-          <li data-c="sys"  data-w="5" data-n="MedicRecall's backend — I wrote the migration scripts that reshaped large parts of it.">Firebase</li>
-          <li data-c="sys"  data-w="5" data-n="Lattice Boltzmann optimisations on Isambard 3, for the HPC unit.">MPI</li>
-          <li data-c="sys"  data-w="5" data-n="Shared-memory parallelism in the same HPC coursework.">OpenMP</li>
-          <li data-c="sys"  data-w="4" data-n="Vectorising the inner loops of the LBM solver.">SIMD</li>
-          <li data-c="sys"  data-w="4" data-n="Bristol's supercomputer: HPC coursework and dissertation training runs.">Isambard 3</li>
-          <li data-c="sys"  data-w="4" data-n="A100 GPUs for the pretraining regimes.">Google Colab</li>
-          <li data-c="sys"  data-w="4" data-n="Hosting the distributed Game of Life.">AWS EC2</li>
-          <li data-c="sys"  data-w="4" data-n="Debugging Stripe's production webhooks from the console.">Google Cloud</li>
-          <li data-c="sys"  data-w="4" data-n="Quill's datastore.">MongoDB</li>
-          <li data-c="sys"  data-w="3" data-n="Where Quill is deployed.">Render</li>
-
-          <!-- frameworks &amp; tools -->
-          <li data-c="tool" data-w="8" data-n="Every project on this page, and two shared boards across a team of six.">Git</li>
-          <li data-c="tool" data-w="7" data-n="Quill was built with it, alongside an Obsidian LLM wiki.">Claude Code</li>
-          <li data-c="tool" data-w="5" data-n="Quill's backend.">FastAPI</li>
-          <li data-c="tool" data-w="7" data-n="MedicRecall's whole UI, across two internships.">Flutter</li>
-          <li data-c="tool" data-w="5" data-n="Quill's frontend.">React</li>
-          <li data-c="tool" data-w="5" data-n="A payments integration built from scratch, webhooks included.">Stripe</li>
-          <li data-c="tool" data-w="5" data-n="The SEP board and the internship board — replayed in the MedicRecall demo above.">GitHub Projects</li>
-          <li data-c="tool" data-w="4" data-n="The bootcamp capstone: three apps, no models, all URLconf.">Django</li>
-          <li data-c="tool" data-w="4" data-n="Quill's build tooling.">Vite</li>
-          <li data-c="tool" data-w="4" data-n="Day to day, alongside Claude Code.">Copilot</li>
-          <li data-c="tool" data-w="3" data-n="The window my sketch interpreter draws into.">SDL</li>
-          <li data-c="tool" data-w="3" data-n="An LLM wiki that kept Quill's development consistent.">Obsidian</li>
-          <li data-c="tool" data-w="2" data-n="Quill's email notifications.">Resend</li>
-        </ul>
-      </div>
-
-      <div class="orbit-foot reveal">
-        <div class="orbit-legend" role="group" aria-label="Filter by category">
-          <button type="button" class="orbit-chip is-on" data-filter="lang">Languages</button>
-          <button type="button" class="orbit-chip is-on" data-filter="ml">ML &amp; data</button>
-          <button type="button" class="orbit-chip is-on" data-filter="sys">Systems &amp; cloud</button>
-          <button type="button" class="orbit-chip is-on" data-filter="tool">Frameworks &amp; tools</button>
+      <div class="tools">
+        <div class="tools-group" data-c="lang">
+          <h3 class="tools-h">Languages</h3>
+          <ul class="tools-list">
+            <li><button type="button" class="tool" style="--w:10" data-n="The dissertation, both computer vision projects, the AI coursework and the warehouse agent.">Python</button></li>
+            <li><button type="button" class="tool" style="--w:8" data-n="A year on MedicRecall — the flashcard tutor, the scheduling algorithm, the Stripe flow.">Dart</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="The sketch interpreter and a doubly linked list, both written from scratch.">C</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="Scotland Yard for the OOP unit, including an AI Mr. X.">Java</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="Quill's frontend, on Vite.">TypeScript</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="FirstTouch's in-browser ML — and every demo on this page.">JavaScript</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Game of Life: goroutines and channels, then a distributed version on EC2.">Go</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="SWI-Prolog — the Grid World agents, and the grammar component of my dissertation.">Prolog</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="The functional programming unit.">Haskell</button></li>
+          </ul>
+          <p class="tools-note" aria-live="polite"></p>
         </div>
-        <p class="orbit-readout" aria-live="polite"><span class="orbit-hint">Drag to spin it. Hover a term for where it was used.</span></p>
+        <div class="tools-group" data-c="ml">
+          <h3 class="tools-h">Machine learning &amp; data</h3>
+          <ul class="tools-list">
+            <li><button type="button" class="tool" style="--w:8" data-n="Pretraining the neurosymbolic language models on Isambard 3 and Colab A100s.">PyTorch</button></li>
+            <li><button type="button" class="tool" style="--w:7" data-n="Hand-implemented convolution, gradients and Hough transforms sit on top of it.">NumPy</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="The dartboard detector's cascade stage, and the stereo reconstruction.">OpenCV</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Inductive Logic Programming — it induced the grammar that constrains my model.">ALEPH</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="The machine learning unit.">scikit-learn</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Corpus wrangling for the dissertation, and the ML unit.">pandas</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Running qwen3:8b locally for the warehouse agent, over its REST API.">Ollama</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Part-of-speech and dependency tags for my domain tokeniser.">spaCy</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Tokenisation experiments while building the Mayoniser.">NLTK</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="Rendering the stereo pair the 3D reconstruction works from.">Open3D</button></li>
+          </ul>
+          <p class="tools-note" aria-live="polite"></p>
+        </div>
+        <div class="tools-group" data-c="sys">
+          <h3 class="tools-h">Systems &amp; cloud</h3>
+          <ul class="tools-list">
+            <li><button type="button" class="tool" style="--w:6" data-n="semantic-similarity and garden-path-nlp both ship as images — spaCy and its model weights baked in at build time, so they run with one command.">Docker</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="MedicRecall's backend — I wrote the migration scripts that reshaped large parts of it.">Firebase</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Lattice Boltzmann optimisations on Isambard 3, for the HPC unit.">MPI</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Shared-memory parallelism in the same HPC coursework.">OpenMP</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Vectorising the inner loops of the LBM solver.">SIMD</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Bristol's supercomputer: HPC coursework and dissertation training runs.">Isambard 3</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="A100 GPUs for the pretraining regimes.">Google Colab</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Hosting the distributed Game of Life.">AWS EC2</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Debugging Stripe's production webhooks from the console.">Google Cloud</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Quill's datastore.">MongoDB</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="Where Quill is deployed.">Render</button></li>
+          </ul>
+          <p class="tools-note" aria-live="polite"></p>
+        </div>
+        <div class="tools-group" data-c="tool">
+          <h3 class="tools-h">Frameworks &amp; tools</h3>
+          <ul class="tools-list">
+            <li><button type="button" class="tool" style="--w:8" data-n="Every project on this page, and two shared boards across a team of six.">Git</button></li>
+            <li><button type="button" class="tool" style="--w:7" data-n="Quill was built with it, alongside an Obsidian LLM wiki.">Claude Code</button></li>
+            <li><button type="button" class="tool" style="--w:7" data-n="MedicRecall's whole UI, across two internships.">Flutter</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Quill's backend.">FastAPI</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Quill's frontend.">React</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="A payments integration built from scratch, webhooks included.">Stripe</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="The SEP board and the internship board — replayed in the MedicRecall demo above.">GitHub Projects</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="The bootcamp capstone: three apps, no models, all URLconf.">Django</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Quill's build tooling.">Vite</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Day to day, alongside Claude Code.">Copilot</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="The window my sketch interpreter draws into.">SDL</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="An LLM wiki that kept Quill's development consistent.">Obsidian</button></li>
+            <li><button type="button" class="tool" style="--w:2" data-n="Quill's email notifications.">Resend</button></li>
+          </ul>
+          <p class="tools-note" aria-live="polite"></p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- CURRENTLY READING -->
-  <section id="cbooks" class="books-section">
-    <div class="container blog-inner reveal">
+  <section id="cbooks" class="books-section" data-ch="library">
+    <div class="container blog-inner">
+      <img class="relic" src="Photos/wheel/library-480.webp" alt="" loading="lazy" decoding="async">
       <div class="section-head">
-        <span class="sec-label">Reading — Current</span>
-        <h2>Currently Reading</h2>
+        <span class="sec-num">VIII — Reading &amp; Writing</span>
+        <h2>Reading &amp; Writing</h2>
+        <p class="sec-sub">What I read, and what I have written</p>
+        <span class="sec-label sec-label-first">Reading — Currently</span>
+        <h3 class="sec-h3">Currently Reading</h3>
       </div>
       <div id="gr_grid_widget_1678610691">
       <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20currently-reading%20book%20montage?cover_size=large&hide_link=&hide_title=true&num_books=20&order=d&shelf=currently-reading&sort=date_added&widget_id=1678610691" type="text/javascript" charset="utf-8"></script>
@@ -796,8 +889,8 @@
   </section>
 
   <!-- FAVORITE BOOKS -->
-  <section id="favorite-books" class="books-section">
-    <div class="container blog-inner reveal">
+  <section id="favorite-books" class="books-section" data-ch="library">
+    <div class="container blog-inner">
       <div class="section-head">
         <span class="sec-label">Reading — Favourites</span>
         <a target="_blank" class="no-underline" href="https://www.goodreads.com/user/show/124010619-tinaye"><h2>My Favorite Books</h2></a>
@@ -807,9 +900,20 @@
     </div>
   </section>
 
+  <!-- FINISHED BOOKS -->
+  <section id="books" class="books-section" data-ch="library">
+    <div class="container blog-inner">
+      <div class="section-head">
+        <span class="sec-label">Reading — Finished</span>
+        <a target="_blank" class="no-underline" href="https://www.goodreads.com/review/list/124010619-tinaye?ref=nav_mybooks&shelf=read"><h2>Finished Books</h2></a>
+      </div>
+      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20bookshelf:%20read?cover_size=medium&hide_link=true&hide_title=true&num_books=200&order=d&shelf=read&sort=date_finished&widget_id=1678281156" type="text/javascript" charset="utf-8"></script>
+    </div>
+  </section>
+
   <!-- BLOG -->
-  <section id="Blog">
-    <div class="container blog-inner reveal">
+  <section id="Blog" data-ch="library">
+    <div class="container blog-inner">
       <div class="section-head">
         <span class="sec-label">Writing — Blog</span>
         <h2>Blog</h2>
@@ -829,8 +933,8 @@
   </section>
 
   <!-- ESSAYS -->
-  <section>
-    <div class="container blog-inner reveal">
+  <section id="essays" data-ch="library">
+    <div class="container blog-inner">
       <div class="section-head">
         <span class="sec-label">Writing — University</span>
         <h2>Essays From University Courses</h2>
@@ -848,39 +952,26 @@
 
   <div id="message"></div>
 
-  <!-- FINISHED BOOKS -->
-  <section id="books" class="books-section">
-    <div class="container blog-inner reveal">
-      <div class="section-head">
-        <span class="sec-label">Reading — Finished</span>
-        <a target="_blank" class="no-underline" href="https://www.goodreads.com/review/list/124010619-tinaye?ref=nav_mybooks&shelf=read"><h2>Finished Books</h2></a>
-      </div>
-      <script src="https://www.goodreads.com/review/grid_widget/124010619.tinaye's%20bookshelf:%20read?cover_size=medium&hide_link=true&hide_title=true&num_books=200&order=d&shelf=read&sort=date_finished&widget_id=1678281156" type="text/javascript" charset="utf-8"></script>
-    </div>
-  </section>
-
   <!-- CONTACT FINALE -->
-  <section id="contact" class="contact-final">
+  <section id="contact" class="contact-final" data-ch="contact">
     <div class="container">
-      <span class="sec-num">08 — Contact</span>
-      <h2 class="word-reveal" data-reveal>Let's build something.</h2>
+      <img class="relic" src="Photos/wheel/contact-480.webp" alt="" loading="lazy" decoding="async">
+      <span class="sec-num">IX — Contact</span>
+      <h2>Let's build something.</h2>
       <p class="lede">Open to graduate and early-career roles in AI, software and research engineering — and always happy to talk about neurosymbolic AI, a good chess game, or an idea worth building.</p>
       <div class="contact-links">
         <a href="https://github.com/TinayeSC" target="_blank">GitHub ↗</a>
         <a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank">LinkedIn ↗</a>
         <a href="Files/cv.pdf" target="_blank">CV (PDF) ↗</a>
       </div>
+      <p class="colophon" id="version">Last updated 07/08/26</p>
     </div>
   </section>
-
-  <!-- VERSION -->
-  <footer id="version" class="version">
-    <p class="meta-line">Last updated 07/08/26</p>
-  </footer>
+  </main>
 
   <script>
     // ---- Progressive disclosure: clamp long card copy behind a quiet toggle ----
-    document.querySelectorAll('.card > p').forEach((p) => {
+    document.querySelectorAll('#Projects .card > p, #Working .card > p').forEach((p) => {
       const txt = (p.textContent || '').trim();
       if (txt.length < 260) return;                 // short enough, leave it
       p.classList.add('clamp');
@@ -892,107 +983,13 @@
         const open = p.classList.toggle('open');
         btn.classList.toggle('open', open);
         btn.textContent = open ? 'Show less' : 'Read more';
-        if (window.ScrollTrigger) ScrollTrigger.refresh();
       });
       p.insertAdjacentElement('afterend', btn);
     });
 
-    // ---- Reveal on scroll via GSAP (deferred lib → wait for DOMContentLoaded).
-    //      Content is visible by default; it's only animated if GSAP is present. ----
-    document.addEventListener('DOMContentLoaded', () => {
-      const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!window.gsap || rm) {
-        document.documentElement.classList.remove('gsap-ready'); // guarantee visible
-        return;
-      }
-      // IntersectionObserver reliably fires for in-view elements on load AND on
-      // scroll; GSAP just does the animation. (ScrollTrigger.batch could leave
-      // in-view content hidden until a scroll event — avoided here.)
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e, i) => {
-          if (!e.isIntersecting) return;
-          gsap.to(e.target, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: (i % 6) * 0.06, overwrite: true });
-          io.unobserve(e.target);
-        });
-      }, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
-      const reveals = document.querySelectorAll('.reveal');
-      reveals.forEach((el) => io.observe(el));
-      // Fail-safe: if anything is still hidden shortly after load (e.g. a
-      // direct #anchor jump that skips past unobserved elements), reveal it.
-      addEventListener('load', () => setTimeout(() => {
-        reveals.forEach((el) => {
-          if (getComputedStyle(el).opacity !== '1') gsap.to(el, { opacity: 1, y: 0, duration: 0.4, overwrite: 'auto' });
-        });
-      }, 1800));
-    });
-
-    // ---- Word-by-word heading reveal (editorial). JS builds the spans, so
-    //      with no JS the heading just shows as plain text. ----
-    (function () {
-      const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.querySelectorAll('.word-reveal').forEach((el) => {
-        const text = el.textContent.trim();
-        el.setAttribute('aria-label', text);
-        el.innerHTML = text.split(/\s+/).map((w, i) =>
-          '<span class="wr-word" aria-hidden="true" style="transition-delay:' + (i * 0.07).toFixed(2) + 's">' + w + '</span>'
-        ).join(' ');
-        if (rm) { el.classList.add('play'); return; }
-        const io = new IntersectionObserver((es) => {
-          es.forEach((e) => { if (e.isIntersecting) { el.classList.add('play'); io.disconnect(); } });
-        }, { threshold: 0.25 });
-        io.observe(el);
-      });
-    })();
-
-    // (Smooth-scroll library removed — native scrolling only, which is
-    //  reliable and doesn't hijack the wheel. Anchor jumps stay smooth via CSS.)
-
-    // Active nav link on scroll
-    const navLinks = document.querySelectorAll('.topnav a');
-    const sections = Array.from(navLinks)
-      .map((a) => document.querySelector(a.getAttribute('href')))
-      .filter(Boolean);
-
-    const navObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.getAttribute('id');
-          navLinks.forEach((a) => {
-            a.classList.toggle('is-active', a.getAttribute('href') === '#' + id);
-          });
-        }
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-
-    sections.forEach((s) => navObserver.observe(s));
-
     /* ---------- Enhancements ---------- */
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-    // Scroll progress bar
-    const bar = document.querySelector('.scroll-progress');
-    if (bar) {
-      const onScroll = () => {
-        const h = document.documentElement;
-        const max = h.scrollHeight - h.clientHeight;
-        bar.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
-      };
-      document.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll);
-      onScroll();
-    }
-
-    // (Cursor spotlight and 3D card tilt removed — calmer, more editorial feel.)
-
-    // Staggered reveal within each grid
-    document.querySelectorAll('.grid').forEach((grid) => {
-      Array.from(grid.children).forEach((child, i) => {
-        if (child.classList.contains('reveal')) {
-          child.style.transitionDelay = Math.min(i * 70, 350) + 'ms';
-        }
-      });
-    });
 
     // Animated progress meters
     const meterObs = new IntersectionObserver((entries) => {
@@ -1005,31 +1002,6 @@
     }, { threshold: 0.4 });
     document.querySelectorAll('.work-card').forEach((c) => meterObs.observe(c));
 
-    // Count-up stats
-    const countObs = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target;
-        const target = parseFloat(el.getAttribute('data-target'));
-        const pre = el.getAttribute('data-prefix') || '';
-        const suf = el.getAttribute('data-suffix') || '';
-        if (reduceMotion) {
-          el.textContent = pre + target + suf;
-        } else {
-          const dur = 1200, start = performance.now();
-          const tick = (now) => {
-            const t = Math.min((now - start) / dur, 1);
-            const eased = 1 - Math.pow(1 - t, 3);
-            el.textContent = pre + Math.round(target * eased) + suf;
-            if (t < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }
-        countObs.unobserve(el);
-      });
-    }, { threshold: 0.6 });
-    document.querySelectorAll('.stat .num').forEach((el) => countObs.observe(el));
-
     // Lazy-load live demo embeds — only when clicked (keeps the page fast)
     document.querySelectorAll('.demo-play').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1038,744 +1010,14 @@
         const f = document.createElement('iframe');
         f.src = url;
         f.loading = 'lazy';
-        f.title = 'FirstTouch live demo';
+        f.title = btn.getAttribute('aria-label') || 'Live demo';
+        if (wrap.dataset.frameId) f.id = wrap.dataset.frameId;
         f.setAttribute('allow', 'camera; fullscreen; autoplay');
         wrap.classList.add('loaded');
         wrap.innerHTML = '';
         wrap.appendChild(f);
       });
     });
-
-    // ---- THE SPATIAL CAROUSEL --------------------------------------------
-    //  "What I'm Working On" reads as a ring of panes rather than a list: the
-    //  active one square to the camera, its neighbours turned away and set
-    //  back in depth. The document holds the plain list; everything here is
-    //  built at runtime, so with no JS the section stays that list. Below
-    //  820px (see the media query in the stylesheet) the ring lies back down.
-    //  Any container marked [data-spatial] gets one, built from its direct
-    //  <article class="card"> children; data-spatial="wide" gives a wider
-    //  pane, for cards carrying pipelines and playgrounds.
-    document.querySelectorAll('[data-spatial]').forEach(function (grid) {
-      const cards = Array.prototype.filter.call(
-        grid.children, (el) => el.matches && el.matches('article.card')
-      );
-      if (cards.length < 3) return;                 // a ring needs a ring
-
-      // -- structure ------------------------------------------------------
-      const stage = document.createElement('div');
-      stage.className = 'spatial-stage reveal';     // the whole rig fades in as one
-
-      const track = document.createElement('div');
-      track.className = 'spatial' + (grid.dataset.spatial === 'wide' ? ' is-wide' : '');
-      track.setAttribute('role', 'group');
-      track.setAttribute('aria-roledescription', 'carousel');
-      const heading = grid.closest('section').querySelector('h2');
-      track.setAttribute('aria-label', heading ? heading.textContent.trim() : 'Projects');
-
-      const slots = cards.map((card) => {
-        const slot = document.createElement('div');
-        slot.className = 'spatial-slot';
-        card.classList.remove('reveal');            // the stage reveals instead
-        card.style.opacity = '';
-        card.style.transform = '';
-        slot.appendChild(card);
-        track.appendChild(slot);
-        return slot;
-      });
-      grid.parentNode.insertBefore(stage, grid);
-      grid.remove();
-      stage.appendChild(track);
-
-      const chevron = (back) =>
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" ' +
-        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-        (back ? 'M15 4 L7 12 L15 20' : 'M9 4 L17 12 L9 20') + '"/></svg>';
-      const arrow = (back, label) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sp-arrow';
-        b.innerHTML = chevron(back);
-        b.setAttribute('aria-label', label);
-        return b;
-      };
-      const prev = arrow(true, 'Previous project');
-      const next = arrow(false, 'Next project');
-      const rail = document.createElement('div');
-      rail.className = 'spatial-rail';
-      rail.appendChild(prev);
-      rail.appendChild(next);
-      stage.appendChild(rail);
-
-      const dots = document.createElement('div');
-      dots.className = 'sp-dots';
-      //  data-spatial-name lets a card give the counter a short label, for
-      //  titles that would otherwise run the foot off the end of the row
-      const names = cards.map((c, i) => {
-        const h = c.querySelector('h3');
-        return c.dataset.spatialName || (h ? h.textContent.trim() : 'Project ' + (i + 1));
-      });
-      const dotEls = names.map((name, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sp-dot';
-        b.setAttribute('aria-label', name);
-        b.addEventListener('click', () => go(i));
-        dots.appendChild(b);
-        return b;
-      });
-      const count = document.createElement('p');
-      count.className = 'sp-count';
-      const countName = document.createElement('b');
-      const hint = document.createElement('p');
-      hint.className = 'sp-hint';
-      hint.textContent = 'drag · ← →';
-      const foot = document.createElement('div');
-      foot.className = 'spatial-foot';
-      foot.appendChild(dots);
-      foot.appendChild(count);
-      foot.appendChild(hint);
-      stage.appendChild(foot);
-
-      // -- the ring -------------------------------------------------------
-      const n = cards.length;
-      const wide = matchMedia('(min-width: 820px)');
-      const pad = (i) => (i < 10 ? '0' : '') + i;
-      let active = 0;
-
-      //  Depth per step out from the camera. Beyond two the pane is gone —
-      //  with five cards nothing ever is, but the ring doesn't assume five.
-      const RING = [
-        { x: '0%',    z: '0px',    ry: '0deg',  o: 1 },
-        { x: '60%',   z: '-300px', ry: '20deg', o: 0.45 },
-        { x: '100%',  z: '-600px', ry: '26deg', o: 0.18 },
-        { x: '124%',  z: '-800px', ry: '30deg', o: 0 }
-      ];
-
-      function render() {
-        const stacked = !wide.matches;
-        for (let i = 0; i < n; i++) {
-          const slot = slots[i];
-          // the short way round the ring: −2 −1 0 1 2 for five cards
-          let d = ((i - active) % n + n) % n;
-          if (d > n / 2) d -= n;
-          const away = Math.min(Math.abs(d), RING.length - 1);
-          const step = RING[away];
-          const sign = d < 0 ? '-' : '';
-          slot.style.setProperty('--x', d === 0 ? '0%' : sign + step.x);
-          slot.style.setProperty('--z', step.z);
-          slot.style.setProperty('--ry', (d < 0 ? '-' : '') + step.ry);
-          slot.style.setProperty('--o', String(step.o));
-          slot.style.zIndex = String(10 - away);
-          slot.style.visibility = step.o === 0 && !stacked ? 'hidden' : '';
-          slot.classList.toggle('is-active', d === 0);
-          slot.setAttribute('aria-hidden', d === 0 || stacked ? 'false' : 'true');
-          // keep the tab order inside the pane you can actually read
-          slot.querySelectorAll('a[href], button, iframe, input, textarea, select')
-            .forEach((el) => {
-              if (d === 0 || stacked) el.removeAttribute('tabindex');
-              else el.setAttribute('tabindex', '-1');
-            });
-        }
-        dotEls.forEach((b, i) => {
-          b.classList.toggle('is-active', i === active);
-          b.setAttribute('aria-current', i === active ? 'true' : 'false');
-        });
-        count.textContent = pad(active + 1) + ' / ' + pad(n);
-        countName.textContent = names[active];
-        count.appendChild(countName);
-        // the meter observer keys off visibility, which a receded pane never
-        // reliably reaches — fill the active card's meter directly
-        const fill = cards[active].querySelector('.meter > span');
-        if (fill && !fill.style.width) {
-          fill.style.width = (cards[active].getAttribute('data-progress') || 0) + '%';
-        }
-      }
-
-      //  Panes are absolutely positioned, so the stage carries the height of
-      //  whichever card is at the camera — including one that just grew a
-      //  live demo inside it.
-      function measure() {
-        if (!wide.matches) { stage.style.removeProperty('--sp-h'); return; }
-        const cs = getComputedStyle(slots[active]);
-        const chrome = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) +
-                       parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-        stage.style.setProperty('--sp-h', Math.ceil(cards[active].offsetHeight + chrome) + 'px');
-      }
-
-      function go(i) {
-        active = ((i % n) + n) % n;
-        render();
-        measure();
-      }
-
-      // -- driving it -----------------------------------------------------
-      prev.addEventListener('click', () => go(active - 1));
-      next.addEventListener('click', () => go(active + 1));
-      slots.forEach((slot, i) => slot.addEventListener('click', () => {
-        if (i !== active && wide.matches) go(i);
-      }));
-      stage.addEventListener('keydown', (e) => {
-        if (!wide.matches) return;
-        if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); }
-        else if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
-      });
-
-      //  Drag, and horizontal trackpad flicks. Neither preventDefaults a
-      //  vertical gesture, so the page still scrolls over the carousel.
-      let down = null, dragged = false;
-      track.addEventListener('pointerdown', (e) => {
-        if (!wide.matches || e.button !== 0) return;
-        down = { x: e.clientX, y: e.clientY, t: Date.now() };
-        dragged = false;
-      });
-      addEventListener('pointermove', (e) => {
-        if (!down) return;
-        const dx = e.clientX - down.x;
-        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - down.y)) dragged = true;
-      });
-      addEventListener('pointerup', (e) => {
-        if (!down) return;
-        const dx = e.clientX - down.x;
-        const flick = Date.now() - down.t < 450;
-        down = null;
-        if (dragged && Math.abs(dx) > (flick ? 40 : 90)) go(active + (dx < 0 ? 1 : -1));
-      });
-      // a drag that ends on a link shouldn't also follow it
-      track.addEventListener('click', (e) => {
-        if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
-      }, true);
-
-      let wheelLock = 0;
-      track.addEventListener('wheel', (e) => {
-        if (!wide.matches) return;
-        if (Math.abs(e.deltaX) < 12 || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.4) return;
-        const now = Date.now();
-        if (now < wheelLock) return;
-        wheelLock = now + 420;
-        e.preventDefault();
-        go(active + (e.deltaX > 0 ? 1 : -1));
-      }, { passive: false });
-
-      wide.addEventListener('change', () => { render(); measure(); });
-      addEventListener('resize', measure);
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(() => measure());
-        cards.forEach((c) => ro.observe(c));
-      }
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-      //  Some cards grow their own controls later in this script (the pipeline
-      //  steppers, the dissertation playground). Re-render once everything has
-      //  been built so those late buttons land in the right tab order too.
-      addEventListener('load', function () { render(); measure(); });
-
-      render();
-      requestAnimationFrame(() => {
-        measure();
-        requestAnimationFrame(() => track.classList.add('is-ready'));
-      });
-    });
-
-    // ---- STACKED SECTIONS ------------------------------------------------
-    //  Education, Events and Work are long lists that used to run the page
-    //  on for screens. Each one is held in a fixed-height panel instead: put
-    //  the pointer inside and the wheel walks the entries; reach the end and
-    //  the page carries on, because nothing here touches the wheel event —
-    //  it is the browser's own scroll chaining doing the work. The panel is
-    //  built around any grid marked [data-stack], so with no JS the section
-    //  is the plain list it reads as in the document.
-    document.querySelectorAll('[data-stack]').forEach(function (grid) {
-      const cards = Array.prototype.filter.call(
-        grid.children, (el) => el.matches && el.matches('article, .card')
-      );
-      if (cards.length < 3) return;                // short lists stay as they are
-
-      const section = grid.closest('section');
-      const heading = section && section.querySelector('h2');
-      //  data-stack may carry its own label, for a panel that is only part of
-      //  the section it sits in
-      const label = grid.dataset.stack ||
-        (heading ? heading.textContent.trim() : 'Entries');
-
-      // -- structure -------------------------------------------------------
-      const stack = document.createElement('div');
-      stack.className = 'stack';
-      const body = document.createElement('div');
-      body.className = 'stack-body';
-      const view = document.createElement('div');
-      view.className = 'stack-view';
-      //  a scroll region needs to be reachable and operable from the keyboard
-      view.tabIndex = 0;
-      view.setAttribute('role', 'group');
-      view.setAttribute('aria-label', label + ' — ' + cards.length + ' entries, scrollable');
-      const rail = document.createElement('div');
-      rail.className = 'stack-rail';
-      const thumb = document.createElement('span');
-      rail.appendChild(thumb);
-
-      grid.parentNode.insertBefore(stack, grid);
-      view.appendChild(grid);
-      body.appendChild(view);
-      body.appendChild(rail);
-      stack.appendChild(body);
-
-      const pad = (i) => (i < 10 ? '0' : '') + i;
-      const foot = document.createElement('div');
-      foot.className = 'stack-foot';
-      const hint = document.createElement('p');
-      hint.className = 'stack-hint';
-      hint.textContent = 'scroll inside to browse';
-      const count = document.createElement('p');
-      count.className = 'stack-count';
-      foot.appendChild(hint);
-      foot.appendChild(count);
-      stack.appendChild(foot);
-
-      // -- state -----------------------------------------------------------
-      //  Content height moves under us — the reveal animation settles the
-      //  cards, a "Read more" expands a paragraph, fonts land — so the
-      //  extent is re-read on every update rather than cached from measure().
-      let railH = 0, thumbH = 0, range = 0;
-
-      function measure() {
-        const loose = view.scrollHeight <= view.clientHeight + 4;
-        stack.classList.toggle('is-loose', loose);
-        if (loose) return;
-        railH = rail.clientHeight;
-        thumbH = Math.max(30, Math.round(railH * (view.clientHeight / view.scrollHeight)));
-        thumb.style.height = thumbH + 'px';
-        update();
-      }
-
-      function update() {
-        if (stack.classList.contains('is-loose')) return;
-        range = Math.max(0, view.scrollHeight - view.clientHeight);
-        const top = view.scrollTop;
-        const p = range > 0 ? top / range : 0;
-        thumb.style.transform = 'translateY(' + (p * (railH - thumbH)) + 'px)';
-        view.classList.toggle('can-up', top > 6);
-        view.classList.toggle('can-down', top < range - 6);
-        //  which entry is at the top of the panel — the first card whose
-        //  foot is still below the fold
-        const edge = view.getBoundingClientRect().top + 24;
-        let at = cards.length;
-        for (let i = 0; i < cards.length; i++) {
-          if (cards[i].getBoundingClientRect().bottom > edge) { at = i + 1; break; }
-        }
-        count.textContent = pad(at) + ' / ' + pad(cards.length);
-      }
-
-      //  one update per frame: update() reads layout and then writes to the
-      //  thumb, so running it raw on every scroll event thrashes
-      let queued = false;
-      view.addEventListener('scroll', function () {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => { queued = false; update(); });
-      }, { passive: true });
-
-      // -- dragging the rail ------------------------------------------------
-      let dragging = false;
-      const seek = (clientY) => {
-        const r = rail.getBoundingClientRect();
-        const p = (clientY - r.top - thumbH / 2) / Math.max(1, r.height - thumbH);
-        view.scrollTop = Math.max(0, Math.min(1, p)) * range;
-      };
-      rail.addEventListener('pointerdown', (e) => {
-        if (stack.classList.contains('is-loose')) return;
-        dragging = true;
-        rail.classList.add('is-dragging');
-        rail.setPointerCapture(e.pointerId);
-        seek(e.clientY);
-        e.preventDefault();
-      });
-      rail.addEventListener('pointermove', (e) => { if (dragging) seek(e.clientY); });
-      const endDrag = (e) => {
-        if (!dragging) return;
-        dragging = false;
-        rail.classList.remove('is-dragging');
-        if (rail.hasPointerCapture && rail.hasPointerCapture(e.pointerId)) rail.releasePointerCapture(e.pointerId);
-      };
-      rail.addEventListener('pointerup', endDrag);
-      rail.addEventListener('pointercancel', endDrag);
-
-      // -- keep the measurements honest --------------------------------------
-      addEventListener('resize', measure);
-      if (window.ResizeObserver) new ResizeObserver(measure).observe(grid);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-      //  the reveal animation settles the cards into place after load, which
-      //  changes the content height
-      addEventListener('load', () => setTimeout(measure, 2200));
-      measure();
-    });
-
-    // ---- THE PHONE -------------------------------------------------------
-    //  "What I'm Working On" is a phone: each project is an app on the home
-    //  screen, and tapping one opens it inside the screen. The document holds
-    //  the plain list of .work-card rows; everything below is built at runtime
-    //  and the cards are *moved* (never cloned), so listeners already bound to
-    //  them — the click-to-load demos above — survive the trip. Below 900px
-    //  the cards move back into their original grid and the phone stands down.
-    (function () {
-      const grid = document.querySelector('.grid[data-phone]');
-      if (!grid) return;
-      const cards = Array.prototype.filter.call(
-        grid.children, (el) => el.matches && el.matches('article.work-card')
-      );
-      if (!cards.length) return;
-
-      // -- glyphs ----------------------------------------------------------
-      const svg = (d, extra) =>
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" ' +
-        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d +
-        (extra || '') + '</svg>';
-      const ICONS = {
-        // a quill nib trailing a stroke of ink
-        quill:    svg('<path d="M4 20c6-1 9-4 11-8s2-7 2-7-4 1-7 3-5 5-6 8z"/><path d="M4 20l5-5"/><path d="M11 15h4"/>'),
-        // a ball and the arc of its bounce
-        ball:     svg('<circle cx="12" cy="12" r="8.6"/><path d="m12 7.4 3.6 2.6-1.4 4.3H9.8L8.4 10z"/><path d="M12 3.4v4M19.9 9.3l-4.3.7M16.9 18.6l-2.7-3.3M7.1 18.6l2.7-3.3M4.1 9.3l4.3.7"/>'),
-        // an open book throwing light
-        filmbook: svg('<path d="M3 6.5c3-1.4 6-1.4 9 0 3-1.4 6-1.4 9 0v11c-3-1.4-6-1.4-9 0-3-1.4-6-1.4-9 0z"/><path d="M12 6.5v11"/><path d="M12 3.6V5"/><path d="M8.6 4.6l.7 1.1"/><path d="M15.4 4.6l-.7 1.1"/>'),
-        // a needle drawing thread
-        needle:   svg('<path d="M20 4L9.5 14.5"/><path d="M18.2 3.1a2 2 0 1 1 2.7 2.7"/><path d="M9.5 14.5L6 18l-2.4.9.9-2.4z"/><path d="M13 8.5c-3 .6-5.6 2.4-6.6 5.5"/>'),
-        // three ideas, wired together
-        graph:    svg('<circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="17.5" r="2.4"/><circle cx="19" cy="17.5" r="2.4"/><path d="M10.5 7.2 6.4 15.4"/><path d="M13.5 7.2l4.1 8.2"/><path d="M7.4 17.5h9.2"/>'),
-        app:      svg('<rect x="4" y="4" width="16" height="16" rx="4"/>')
-      };
-      const chevron = svg('<path d="M14.5 5 8 12l6.5 7"/>');
-
-      // -- the rig ---------------------------------------------------------
-      const el = (tag, cls, html) => {
-        const n = document.createElement(tag);
-        if (cls) n.className = cls;
-        if (html != null) n.innerHTML = html;
-        return n;
-      };
-
-      const stage = el('div', 'phone-stage reveal');
-
-      //  The aside has two faces: the index you see with the phone on its home
-      //  screen, and — once an app is open — that project's writing, its
-      //  progress and its links. The phone screen itself is then given over
-      //  entirely to the thing running inside it.
-      const aside = el('div', 'phone-aside');
-      const intro = el('div', 'aside-face aside-intro is-on',
-        '<h3>Five apps, one of them nearly shipping.</h3>' +
-        '<p>Everything I have open at the moment, laid out the way I actually ' +
-        'think about it. Tap an app to open it — two of them run live inside ' +
-        'the screen.</p>');
-      const key = el('ul', 'phone-key');
-      intro.appendChild(key);
-      aside.appendChild(intro);
-
-      const phone = el('div', 'phone');
-      phone.appendChild(el('span', 'phone-vol'));
-      const screen = el('div', 'phone-screen');
-      phone.appendChild(screen);
-      screen.appendChild(el('div', 'phone-wall'));
-
-      // status bar: a real clock, and the usual glyphs at the right
-      const status = el('div', 'phone-status');
-      const clock = el('span', 'st-time');
-      const right = el('div', 'st-right',
-        // cellular
-        '<svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">' +
-        '<rect x="0" y="7.5" width="3" height="3.5" rx="1"/><rect x="4.6" y="5.5" width="3" height="5.5" rx="1"/>' +
-        '<rect x="9.2" y="3" width="3" height="8" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1" opacity="0.4"/></svg>' +
-        // wifi
-        '<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' +
-        '<path d="M1.2 3.6a10 10 0 0 1 13.6 0"/><path d="M3.8 6.5a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.3a2.5 2.5 0 0 1 3.2 0"/></svg>' +
-        // battery
-        '<svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true">' +
-        '<rect x="0.6" y="0.6" width="20" height="10.8" rx="3" stroke="currentColor" stroke-opacity="0.5"/>' +
-        '<rect x="2.4" y="2.4" width="13" height="7.2" rx="1.8" fill="currentColor"/>' +
-        '<path d="M22.6 4.2v3.6a2 2 0 0 0 0-3.6z" fill="currentColor" fill-opacity="0.5"/></svg>');
-      status.appendChild(clock);
-      status.appendChild(right);
-      screen.appendChild(status);
-
-      const island = el('div', 'phone-island', '<span class="isl-label"></span>');
-      const islLabel = island.querySelector('.isl-label');
-      screen.appendChild(island);
-
-      const home = el('div', 'phone-home');
-      const apps = el('div', 'phone-apps');
-      home.appendChild(apps);
-      screen.appendChild(home);
-
-      // -- one app per card -------------------------------------------------
-      const views = cards.map((card, i) => {
-        const h3   = card.querySelector('h3');
-        const name = card.dataset.appName || (h3 ? h3.textContent.trim() : 'Project ' + (i + 1));
-        const tag  = card.querySelector('.lang-tag');
-        const stg  = card.querySelector('.meter-labels .stage');
-        const pct  = parseInt(card.getAttribute('data-progress') || '0', 10);
-        const tint = (card.dataset.tint || '#6b6459,#221e18').split(',');
-        const glyph = ICONS[card.dataset.icon] || ICONS.app;
-
-        // home-screen icon
-        const btn = el('button', 'phone-app');
-        btn.type = 'button';
-        btn.innerHTML =
-          '<span class="ico-wrap"><span class="ico">' + glyph + '</span>' +
-          '<span class="badge">' + pct + '%</span></span>' +
-          '<span class="name">' + name + '</span>';
-        const ico = btn.querySelector('.ico');
-        ico.style.setProperty('--t1', tint[0]);
-        ico.style.setProperty('--t2', tint[1] || tint[0]);
-        btn.setAttribute('aria-label', 'Open ' + name + ' — ' +
-          (stg ? stg.textContent.trim() + ', ' : '') + pct + '% complete');
-        apps.appendChild(btn);
-
-        //  The card is split in two. What can *run* — a live embed, a
-        //  click-to-load demo — is given the whole phone screen; the writing,
-        //  the progress meter and the links go to the panel beside it. The
-        //  original child order is kept so the ≤900px fallback can put the
-        //  card back exactly as the document wrote it.
-        const order = Array.prototype.slice.call(card.children);
-        const media = order.filter((n) => n.matches('.embed-frame, .demo'));
-        const copy  = order.filter((n) => !n.matches('.embed-frame, .demo, .work-head'));
-
-        //  Leaving an app has to actually stop it — Filmbook narrates, and a
-        //  hidden pane is still a running one. Keep a reference to each demo's
-        //  original play button: the loader replaces it with an iframe, and
-        //  putting the very same element back on exit restores its listener
-        //  along with it.
-        const demos = media
-          .filter((n) => n.classList.contains('demo'))
-          .map((n) => ({ wrap: n, play: n.querySelector('.demo-play') }))
-          .filter((d) => d.play);
-
-        // the app itself — the screen, and nothing but what is running on it
-        const view = el('div', 'phone-appview');
-        view.setAttribute('role', 'region');
-        view.setAttribute('aria-label', name);
-        view.tabIndex = -1;
-        view.style.setProperty('--t1', tint[0]);
-        view.style.setProperty('--t2', tint[1] || tint[0]);
-        const screenStage = el('div', 'appview-stage');
-        view.appendChild(screenStage);
-        //  nothing to run yet: the phone shows the app's launch screen, which
-        //  is the honest answer rather than an empty pane
-        if (!media.length) {
-          const splash = el('div', 'appview-splash',
-            '<span class="sp-ico">' + glyph + '</span>' +
-            '<p class="sp-name">' + name + '</p>' +
-            '<p class="sp-stage">' + (stg ? stg.textContent.trim() : '') + '</p>' +
-            '<p class="sp-note">nothing to run yet</p>');
-          splash.querySelector('.sp-ico').style.setProperty('--t1', tint[0]);
-          splash.querySelector('.sp-ico').style.setProperty('--t2', tint[1] || tint[0]);
-          screenStage.appendChild(splash);
-        }
-        screen.appendChild(view);
-
-        // the panel beside the phone: this project, in words
-        const panel = el('div', 'aside-face aside-panel');
-        const backLink = el('button', 'aside-back',
-          chevron + '<span>All apps</span>');
-        backLink.type = 'button';
-        backLink.addEventListener('click', () => close());
-        panel.appendChild(backLink);
-        const head = el('div', 'ap-head');
-        const apIco = el('span', 'ap-ico', glyph);
-        apIco.style.setProperty('--t1', tint[0]);
-        apIco.style.setProperty('--t2', tint[1] || tint[0]);
-        head.appendChild(apIco);
-        const headText = el('div', 'ap-head-text');
-        headText.appendChild(el('h3', 'ap-name', name));
-        if (tag) headText.appendChild(el('p', 'ap-tag', tag.textContent.trim()));
-        head.appendChild(headText);
-        panel.appendChild(head);
-        const body = el('div', 'ap-body');
-        panel.appendChild(body);
-        aside.appendChild(panel);
-
-        // the index in the aside, a second way into the same app
-        const row = el('li', null,
-          '<b>' + name + '</b><span>' + (stg ? stg.textContent.trim() : '') + '</span>');
-        row.addEventListener('click', () => open(i));
-        key.appendChild(row);
-
-        btn.addEventListener('click', () => open(i));
-        return { card, view, screenStage, panel, body, order, media, copy, demos,
-                 btn, row, name, pct, stage: stg, tint };
-      });
-
-      // widget: whatever is furthest along
-      const lead = views.reduce((a, b) => (b.pct > a.pct ? b : a), views[0]);
-      const widget = el('button', 'phone-widget',
-        '<span class="w-kicker">Closest to shipping</span>' +
-        '<span class="w-title">' + lead.name + '</span>' +
-        '<span class="w-sub">' + (lead.stage ? lead.stage.textContent.trim() : '') + '</span>' +
-        '<span class="w-meter"><span style="width:' + lead.pct + '%"></span></span>');
-      widget.type = 'button';
-      widget.setAttribute('aria-label', 'Open ' + lead.name);
-      widget.addEventListener('click', () => open(views.indexOf(lead)));
-      home.appendChild(widget);
-
-      const dock = el('div', 'phone-dock',
-        '<a href="https://github.com/TinayeSC" target="_blank" rel="noopener" aria-label="GitHub">' +
-        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.5 9.5 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8z"/></svg></a>' +
-        '<a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank" rel="noopener" aria-label="LinkedIn">' +
-        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM3 8.5h3v12H3zM9 8.5h2.9v1.6h.1c.4-.8 1.4-1.7 3-1.7 3.2 0 3.8 2 3.8 4.7v7.4h-3v-6.6c0-1.6 0-3.6-2.2-3.6s-2.5 1.7-2.5 3.5v6.7H9z"/></svg></a>' +
-        '<a href="Files/cv.pdf" target="_blank" rel="noopener" aria-label="CV as a PDF">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></a>');
-      home.appendChild(el('div', 'phone-pager', '<i></i><i></i>'));
-      home.appendChild(dock);
-
-      const indicator = el('button', 'phone-indicator', '<i></i>');
-      indicator.type = 'button';
-      indicator.setAttribute('aria-label', 'Back to home screen');
-      indicator.addEventListener('click', () => close());
-      screen.appendChild(indicator);
-
-      //  The way back, said out loud. The home indicator, Escape and a swipe
-      //  up all do this too, but none of them are visible instructions — an
-      //  open app needs one control you can simply see. Sits under the status
-      //  bar, over whatever is running, and is dark-on-blur so it reads on a
-      //  cream booking form and a black canvas alike.
-      const homeBtn = el('button', 'phone-homebtn', chevron + '<span>Home</span>');
-      homeBtn.type = 'button';
-      homeBtn.setAttribute('aria-label', 'Back to the home screen');
-      homeBtn.addEventListener('click', () => close());
-      screen.appendChild(homeBtn);
-
-      stage.appendChild(aside);
-      stage.appendChild(phone);
-      grid.parentNode.insertBefore(stage, grid);
-
-      // -- opening and closing ---------------------------------------------
-      let openIdx = -1;
-
-      //  Ending an app means ending it. Dropping the iframe destroys its
-      //  document outright — narration, timers, WebGL loop and all — which
-      //  pausing from out here could not do across a frame boundary. The
-      //  demo returns to the play button it started as, so re-entering the
-      //  app offers it again from the top rather than resuming half-done.
-      function stop(v) {
-        v.demos.forEach((d) => {
-          if (!d.wrap.classList.contains('loaded')) return;
-          d.wrap.classList.remove('loaded');
-          d.wrap.textContent = '';
-          d.wrap.appendChild(d.play);
-        });
-      }
-
-      //  The app grows out of its own icon, the way iOS does it: the view's
-      //  transform-origin is the icon's centre, in screen coordinates.
-      function open(i) {
-        const v = views[i];
-        if (openIdx === i) return;
-        if (openIdx > -1) {
-          stop(views[openIdx]);                 // leaving one app for another
-          views[openIdx].view.classList.remove('is-open');
-        }
-        const r = v.btn.querySelector('.ico').getBoundingClientRect();
-        const s = screen.getBoundingClientRect();
-        v.view.style.setProperty('--ox', ((r.left + r.width / 2 - s.left) / s.width * 100) + '%');
-        v.view.style.setProperty('--oy', ((r.top + r.height / 2 - s.top) / s.height * 100) + '%');
-        v.view.classList.add('is-open');
-        phone.classList.add('is-open');
-        stage.classList.add('is-running');
-        islLabel.textContent = v.name + ' · ' + v.pct + '%';
-        openIdx = i;
-        views.forEach((o, j) => {
-          o.row.classList.toggle('is-open', j === i);
-          o.view.inert = j !== i;
-          o.panel.classList.toggle('is-on', j === i);
-          o.panel.inert = j !== i;
-        });
-        intro.classList.remove('is-on');
-        intro.inert = true;
-        home.inert = true;
-        // the meter observer keys off visibility, which a closed panel never
-        // reaches — fill it here instead (the meter lives in the panel now,
-        // not in the card shell, which is emptied when the phone is armed)
-        const fill = v.panel.querySelector('.meter > span');
-        if (fill && !fill.style.width) fill.style.width = v.pct + '%';
-        v.view.focus({ preventScroll: true });
-      }
-
-      function close() {
-        if (openIdx < 0) return;
-        const v = views[openIdx];
-        stop(v);
-        v.view.classList.remove('is-open');
-        v.view.inert = true;
-        v.row.classList.remove('is-open');
-        v.panel.classList.remove('is-on');
-        v.panel.inert = true;
-        intro.classList.add('is-on');
-        intro.inert = false;
-        phone.classList.remove('is-open');
-        stage.classList.remove('is-running');
-        home.inert = false;
-        const btn = v.btn;
-        openIdx = -1;
-        btn.focus({ preventScroll: true });
-      }
-
-      screen.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && openIdx > -1) { e.stopPropagation(); close(); }
-      });
-
-      //  Flick the open app upward — the swipe-to-home gesture. Only a clear
-      //  upward drag counts, so scrolling inside the app is untouched.
-      let start = null;
-      screen.addEventListener('pointerdown', (e) => {
-        if (openIdx < 0 || e.button !== 0) return;
-        start = { x: e.clientX, y: e.clientY, t: Date.now() };
-      });
-      screen.addEventListener('pointerup', (e) => {
-        if (!start) return;
-        const dy = e.clientY - start.y;
-        const dx = Math.abs(e.clientX - start.x);
-        const quick = Date.now() - start.t < 500;
-        start = null;
-        if (quick && dy < -70 && dx < Math.abs(dy)) close();
-      });
-
-      // -- the clock ---------------------------------------------------------
-      function tick() {
-        const d = new Date();
-        clock.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      }
-      tick();
-      setInterval(tick, 20000);
-
-      // -- phone above 900px, plain list below --------------------------------
-      const big = matchMedia('(min-width: 901px)');
-      let mounted = null;
-      function mount() {
-        const want = big.matches;
-        if (want === mounted) return;
-        mounted = want;
-        if (want) {
-          views.forEach((v) => {
-            v.card.classList.remove('reveal');   // the stage reveals instead
-            v.card.style.opacity = '';
-            v.card.style.transform = '';
-            v.media.forEach((n) => v.screenStage.appendChild(n));
-            v.copy.forEach((n) => v.body.appendChild(n));
-            v.card.remove();                     // the shell has nothing left in it
-            v.view.inert = true;
-            v.panel.inert = true;
-          });
-          grid.classList.add('is-parked');
-          stage.classList.add('is-armed');
-        } else {
-          close();
-          views.forEach((v) => {
-            //  reassemble the card in the order the document wrote it
-            v.order.forEach((n) => v.card.appendChild(n));
-            grid.appendChild(v.card);
-          });
-          grid.classList.remove('is-parked');
-          stage.classList.remove('is-armed');
-        }
-      }
-      big.addEventListener('change', mount);
-      mount();
-    })();
 
     // Dissertation checkpoint-comparison demo
     (function () {
@@ -2077,452 +1319,30 @@
       });
     })();
 
-    // ---- Alchemical spatial layer ------------------------------------------
-    //  Chapter glyphs + every parallax channel the CSS reads. One rAF loop
-    //  drives all of them so the depth field, the sigil, the cursor light and
-    //  the progress bar can never drift out of sync with each other.
-    (function () {
-      const root = document.documentElement;
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      // The seven chapters live in ONE place. The glyph beside each heading,
-      // the node on the athanor's spine and the gate in the descent are all
-      // built from this, so they can never disagree about what chapter 03 is.
-      const CHAPTERS = [
-        { n: '01', name: 'About',     glyph: 'sol',     href: '#About' },
-        { n: '02', name: 'Building',  glyph: 'fire',    href: '#Working' },
-        { n: '03', name: 'Projects',  glyph: 'sulphur', href: '#Projects' },
-        { n: '04', name: 'Education', glyph: 'air',     href: '#Education' },
-        { n: '05', name: 'Events',    glyph: 'mercury', href: '#Events' },
-        { n: '06', name: 'Work',      glyph: 'earth',   href: '#work' },
-        { n: '07', name: 'Toolbox',   glyph: 'salt',    href: '#tools' },
-        { n: '08', name: 'Contact',   glyph: 'luna',    href: '#contact' }
-      ];
-      const glyphSVG = (id) => '<svg viewBox="0 0 24 24"><use href="#glyph-' + id + '"/></svg>';
-      // A drafted ring, not an emblem: two hairline circles and a tick band.
-      // Deliberately not spinning — the gate is already moving toward you, and
-      // rotation on top of that is the difference between depth and spectacle.
-      const ringSVG = '<svg viewBox="0 0 200 200" fill="none" stroke="currentColor">' +
-        '<circle cx="100" cy="100" r="96" stroke-width="0.9" stroke-dasharray="1.5 12"/>' +
-        '<circle cx="100" cy="100" r="78" stroke-width="0.8" opacity="0.7"/>' +
-        '<circle cx="100" cy="100" r="52" stroke-width="0.6" opacity="0.45"/></svg>';
-
-      // Chapter marks beside each numbered heading. Keyed off the chapter
-      // number so the mapping survives sections being reordered.
-      document.querySelectorAll('.sec-num').forEach((el, i) => {
-        const n = parseInt((el.textContent || '').trim(), 10);
-        const c = CHAPTERS[(Number.isFinite(n) && n >= 1 ? n - 1 : i) % CHAPTERS.length];
-        const span = document.createElement('span');
-        span.className = 'sec-glyph';
-        span.setAttribute('aria-hidden', 'true');
-        span.innerHTML = glyphSVG(c.glyph);
-        el.insertBefore(span, el.firstChild);
-      });
-
-      // ---- THE ATHANOR: the spine's seven nodes ----
-      const spine = document.querySelector('.ath-spine');
-      const spineNodes = [];
-      if (spine) {
-        CHAPTERS.forEach((c) => {
-          const node = document.createElement('div');
-          node.className = 'ath-node';
-          node.innerHTML = glyphSVG(c.glyph);
-          spine.appendChild(node);
-          spineNodes.push(node);
-        });
-        root.classList.add('athanor-on');
-      }
-      // The chapter each spine node watches. Missing ids are tolerated.
-      const chapterEls = CHAPTERS.map((c) => document.querySelector(c.href));
-
-      const bar = document.querySelector('.scroll-progress');
-      let lastActive = -1;
-      const setProgress = () => {
-        const max = document.documentElement.scrollHeight - innerHeight;
-        const p = max > 0 ? Math.min(Math.max(scrollY / max, 0), 1) : 0;
-        if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-        root.style.setProperty('--prog', p.toFixed(4));
-
-        // mark the chapter that holds the sightline
-        const mid = innerHeight * 0.45;
-        let active = -1;
-        for (let i = 0; i < chapterEls.length; i++) {
-          const el = chapterEls[i];
-          if (!el) continue;
-          const r = el.getBoundingClientRect();
-          if (r.top <= mid && r.bottom > mid) { active = i; break; }
-        }
-        if (active !== lastActive) {
-          spineNodes.forEach((n, i) => n.classList.toggle('is-active', i === active));
-          lastActive = active;
-        }
+    // ---- TOOLBOX: where each term was used ---------------------------------
+    //  Point at, focus or tap a term: its note appears under its group.
+    document.querySelectorAll('.tools-group').forEach((g) => {
+      const note = g.querySelector('.tools-note');
+      const tools = Array.from(g.querySelectorAll('.tool'));
+      let pinned = null;
+      const say = (t) => {
+        note.textContent = '';
+        if (!t) return;
+        const b = document.createElement('b');
+        b.textContent = t.textContent;
+        note.append(b, ' — ' + t.dataset.n);
       };
-      setProgress();
-      addEventListener('scroll', setProgress, { passive: true });
-      addEventListener('resize', setProgress, { passive: true });
-
-      // ---- THE TUNNEL ----
-      //  Needs GSAP, ScrollTrigger, room to work and permission to move. If
-      //  any of those is missing the page stays an ordinary document.
-      //  GSAP is a deferred <script>, so it does not exist yet while this
-      //  inline block is parsing — the check has to wait for DOMContentLoaded,
-      //  which fires after deferred scripts have run.
-      const buildTunnel = () => {
-        const canTunnel = !reduce && window.gsap && window.ScrollTrigger &&
-                          innerWidth >= 820 && innerHeight >= 560;
-        if (!canTunnel) return;
-        gsap.registerPlugin(ScrollTrigger);
-
-        /* -- THE DESCENT: parked, not deleted (Aug 2026) --------------------
-           The pinned corridor of seven chapter gates. It's a nice piece of
-           machinery looking for a better job than gatekeeping a CV, so it is
-           switched off rather than thrown away — its markup is commented out
-           near the top of the body and its CSS is still in the stylesheet.
-           Uncomment both to bring it back.
-
-        const descent = document.querySelector('.descent');
-        const stage = descent && descent.querySelector('.descent-stage');
-        if (stage) {
-          root.classList.add('tunnel-on');       // must precede any measuring
-
-          const GAP = 1000;                      // z between gates
-          const CAM = 1000;                      // matches .descent perspective
-          const gates = CHAPTERS.map((c, i) => {
-            const a = document.createElement('a');
-            a.className = 'gate';
-            a.href = c.href;
-            a.style.transform = 'translateZ(' + (-(i + 1) * GAP) + 'px)';
-            a.innerHTML =
-              '<span class="gate-ring" aria-hidden="true">' + ringSVG + '</span>' +
-              '<span class="gate-glyph" aria-hidden="true">' + glyphSVG(c.glyph) + '</span>' +
-              '<span class="gate-label">' + c.n + '<b>' + c.name + '</b></span>';
-            stage.appendChild(a);
-            return a;
-          });
-
-          const travel = CHAPTERS.length * GAP + 900;   // far gate clears the camera
-          const clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
-
-          ScrollTrigger.create({
-            trigger: descent,
-            start: 'top top',
-            // ~2.6 viewports, down from 4.2: enough to feel the depth, short
-            // enough that nobody is held away from the actual CV. Any shorter
-            // and seven gates go past too fast to read.
-            // Recomputed on refresh/resize.
-            end: () => '+=' + Math.round(innerHeight * 2.6),
-            pin: true,
-            scrub: 0.7,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const z = self.progress * travel;
-              stage.style.transform = 'translateZ(' + z.toFixed(1) + 'px)';
-              for (let i = 0; i < gates.length; i++) {
-                const wz = -(i + 1) * GAP + z;     // this gate's depth right now
-                // rise out of the dark, hold, then blow past the camera
-                const o = Math.min(clamp01((wz + 3400) / 1300), clamp01((CAM * 0.86 - wz) / 380));
-                gates[i].style.opacity = o.toFixed(3);
-                gates[i].style.visibility = o < 0.004 ? 'hidden' : 'visible';
-                // Captions get a much tighter window than the rings do — a
-                // little narrower than the gate spacing, so you read one
-                // chapter name at a time instead of a pile of them.
-                gates[i].style.setProperty('--lo',
-                  Math.min(clamp01((wz + 1050) / 320), clamp01((120 - wz) / 280)).toFixed(3));
-              }
-              // the light at the end of it, and the prompt that fades on entry
-              descent.style.setProperty('--core', clamp01((self.progress - 0.72) / 0.28).toFixed(3));
-              descent.style.setProperty('--hint', clamp01(1 - self.progress / 0.12).toFixed(3));
-            }
-          });
-        }
-        -------------------------------------------------------------------- */
-
-        // -- every chapter arrives out of a little depth ----------------------
-        const secs = Array.prototype.filter.call(
-          document.querySelectorAll('section'),
-          (s) => !s.classList.contains('descent')
-        );
-        //  Shallow on purpose. A deep swoop on every chapter of a CV reads as
-        //  a showreel; a short one just gives the page a sense of space.
-        secs.forEach((s) => {
-          s.classList.add('tunnel-sec');
-          gsap.fromTo(s,
-            { transformPerspective: 1600, z: -340, opacity: 0.55 },
-            {
-              z: 0, opacity: 1, ease: 'none',
-              scrollTrigger: { trigger: s, start: 'top 92%', end: 'top 52%', scrub: 0.7 }
-            }
-          );
-        });
-
-        addEventListener('load', () => ScrollTrigger.refresh());
-      };
-      if (document.readyState === 'loading') addEventListener('DOMContentLoaded', buildTunnel);
-      else buildTunnel();
-
-      if (reduce) return;                       // depth stays, motion stops
-
-      let tx = 0, ty = 0, cx = 0, cy = 0;       // pointer target → damped value
-      let mx = 50, my = 30;                     // key light, in %
-      let running = false;
-
-      function tick() {
-        cx += (tx - cx) * 0.06;
-        cy += (ty - cy) * 0.06;
-        root.style.setProperty('--px', cx.toFixed(4));
-        root.style.setProperty('--py', cy.toFixed(4));
-        root.style.setProperty('--sy', scrollY.toFixed(0) + 'px');
-        root.style.setProperty('--mx', mx.toFixed(2) + '%');
-        root.style.setProperty('--my', my.toFixed(2) + '%');
-        // keep going only while the damping is still visibly moving
-        if (Math.abs(tx - cx) > 0.0015 || Math.abs(ty - cy) > 0.0015) requestAnimationFrame(tick);
-        else running = false;
-      }
-      function start() { if (!running) { running = true; requestAnimationFrame(tick); } }
-
-      addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;  // no parallax off a finger
-        tx = (e.clientX / innerWidth) * 2 - 1;
-        ty = (e.clientY / innerHeight) * 2 - 1;
-        mx = (e.clientX / innerWidth) * 100;
-        my = (e.clientY / innerHeight) * 100;
-        document.body.classList.add('has-cursor');
-        start();
-
-        // Specular highlight on the row under the cursor: the slab lights up
-        // where the light meets it. Rect is only measured for the hovered row.
-        const card = e.target.closest && e.target.closest('.card');
-        if (card && !card._sheenPending) {
-          card._sheenPending = true;
-          const px = e.clientX, py = e.clientY;
-          requestAnimationFrame(() => {
-            card._sheenPending = false;
-            const r = card.getBoundingClientRect();
-            if (!r.width || !r.height) return;
-            card.style.setProperty('--cx', (((px - r.left) / r.width) * 100).toFixed(1) + '%');
-            card.style.setProperty('--cy', (((py - r.top) / r.height) * 100).toFixed(1) + '%');
-          });
-        }
-      }, { passive: true });
-
-      addEventListener('scroll', start, { passive: true });
-      start();
-    })();
-
-    /* ------------------------------------------------------------------
-       THE TOOLBOX ORBIT
-       Lifts the plain <ul> of terms onto a slowly turning sphere. Points
-       come from a Fibonacci lattice (even spacing, no clustering at the
-       poles); each term's size is its data-w, then scaled again by how
-       near the front of the sphere it currently sits, so depth reads.
-
-       It stays the readable list it is in the markup when: there is no
-       JS, the viewport is too narrow for a sphere to mean anything, or
-       the reader has asked for reduced motion.
-       ------------------------------------------------------------------ */
-    (() => {
-      const stage = document.querySelector('[data-orbit]');
-      if (!stage) return;
-      const list = stage.querySelector('.orbit-list');
-      const items = Array.from(list.querySelectorAll('li'));
-      if (!items.length) return;
-
-      const readout = document.querySelector('.orbit-readout');
-      const chips   = Array.from(document.querySelectorAll('.orbit-chip'));
-      const hintHTML = readout ? readout.innerHTML : '';
-      const reduce  = matchMedia('(prefers-reduced-motion: reduce)');
-      const narrow  = matchMedia('(max-width: 700px)');
-
-      // --- one Fibonacci point per term, shuffled so the categories are
-      //     mixed through the sphere rather than banded by source order ---
-      const N = items.length;
-      const GOLDEN = Math.PI * (1 + Math.sqrt(5));
-      const order = items.map((_, i) => i);
-      for (let i = order.length - 1; i > 0; i--) {          // deterministic-ish
-        const j = (i * 7 + 3) % (i + 1);                    // no Math.random:
-        [order[i], order[j]] = [order[j], order[i]];        // same every load
-      }
-      const pts = items.map((el, i) => {
-        const k   = order[i] + 0.5;
-        const phi = Math.acos(1 - 2 * k / N);
-        const th  = GOLDEN * k;
-        return {
-          el,
-          x: Math.sin(phi) * Math.cos(th),
-          y: Math.sin(phi) * Math.sin(th),
-          z: Math.cos(phi),
-          w: Math.max(1, Math.min(10, parseFloat(el.dataset.w) || 5))
-        };
-      });
-
-      // weight → base type size. The range is deliberately narrow: the
-      // depth scale multiplies it again by up to 1.5×, and past that the
-      // small terms stop being legible at the back of the sphere.
-      pts.forEach((p) => {
-        p.size = 0.82 + (p.w - 1) / 9 * 0.70;               // rem, 0.82…1.52
-        p.el.style.fontSize = p.size.toFixed(3) + 'rem';
-      });
-
-      let R = 0, cx = 0, cy = 0, raf = 0, on = false;
-      // Camera distance in sphere radii. Nearer than ~2.5 and the front
-      // terms balloon; further and the sphere flattens into a disc.
-      const PERSP = 3.0;
-
-      // rotation state, and the velocity the pointer steers
-      let ax = -0.22, ay = 0.4;
-      let vx = 0, vy = 0.0022;
-      const IDLE_Y = 0.0022, IDLE_X = 0.00035;
-      let tx = IDLE_X, ty = IDLE_Y;
-      let hovered = null, dragging = false, lastX = 0, lastY = 0, moved = false;
-
-      function measure() {
-        const w = stage.clientWidth;
-        R = Math.min(w * 0.40, 300);
-        // Terms reach ~1.06 R from centre (the silhouette sits at z≈0, where
-        // the perspective scale is ~1), so the box is sized off that, not R.
-        const h = Math.round(R * 2.2);
-        stage.style.setProperty('--orbit-h', h + 'px');
-        cx = w / 2;
-        cy = h / 2;
-      }
-
-      function draw() {
-        const cosY = Math.cos(ay), sinY = Math.sin(ay);
-        const cosX = Math.cos(ax), sinX = Math.sin(ax);
-        for (const p of pts) {
-          const x1 =  p.x * cosY + p.z * sinY;
-          const z1 = -p.x * sinY + p.z * cosY;
-          const y2 =  p.y * cosX + z1 * sinX;
-          const z2 = -p.y * sinX + z1 * cosX;
-
-          const k = PERSP / (PERSP - z2);                   // 0.75 … 1.50
-          const near = (z2 + 1) / 2;                        // 0 back → 1 front
-          const st = p.el.style;
-          st.transform =
-            'translate3d(' + (cx + x1 * R * k).toFixed(1) + 'px,' +
-                             (cy + y2 * R * k).toFixed(1) + 'px,0) ' +
-            'translate(-50%,-50%) scale(' + k.toFixed(3) + ')';
-          st.opacity = (0.32 + near * 0.68).toFixed(3);
-          st.zIndex  = (100 + Math.round(z2 * 100)).toString();
-        }
-      }
-
-      function tick() {
-        vx += (tx - vx) * 0.06;
-        vy += (ty - vy) * 0.06;
-        ax += vx;
-        ay += vy;
-        ax = Math.max(-0.62, Math.min(0.62, ax));           // never tips past
-        draw();                                             // a readable tilt
-        raf = requestAnimationFrame(tick);
-      }
-
-      function say(el) {
-        if (!readout) return;
-        if (!el) { readout.innerHTML = hintHTML; return; }
-        readout.innerHTML =
-          '<b>' + el.textContent + '</b> — ' +
-          (el.dataset.n || '').replace(/[<>]/g, '');
-      }
-
-      function enter(el) { hovered = el; el.classList.add('is-lit'); tx = ty = 0; say(el); }
-      function leave(el) {
-        if (hovered !== el) return;
-        hovered = null; el.classList.remove('is-lit');
-        tx = IDLE_X; ty = IDLE_Y; say(null);
-      }
-
-      items.forEach((el) => {
-        el.tabIndex = 0;
-        el.addEventListener('pointerenter', () => enter(el));
-        el.addEventListener('pointerleave', () => leave(el));
-        el.addEventListener('focus', () => enter(el));
-        el.addEventListener('blur',  () => leave(el));
-        // touch: a tap is the only way in, so make it read the term out —
-        // but a tap that was really the end of a spin is not a tap
-        el.addEventListener('click', (e) => {
-          e.preventDefault();
-          if (!moved) enter(el);
+      tools.forEach((t) => {
+        t.addEventListener('mouseenter', () => say(t));
+        t.addEventListener('mouseleave', () => say(pinned));
+        t.addEventListener('focus', () => say(t));
+        t.addEventListener('click', () => {
+          pinned = pinned === t ? null : t;
+          tools.forEach((x) => x.classList.toggle('is-on', x === pinned));
+          say(pinned || t);
         });
       });
-
-      // --- drag to spin ---------------------------------------------------
-      stage.addEventListener('pointerdown', (e) => {
-        if (!on) return;
-        dragging = true; moved = false;
-        lastX = e.clientX; lastY = e.clientY;
-        stage.setPointerCapture(e.pointerId);
-        stage.classList.add('is-dragging');
-      });
-      stage.addEventListener('pointermove', (e) => {
-        if (!on || !dragging) return;
-        const dx = e.clientX - lastX, dy = e.clientY - lastY;
-        if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-        lastX = e.clientX; lastY = e.clientY;
-        ay += dx * 0.006;
-        ax = Math.max(-0.62, Math.min(0.62, ax + dy * 0.004));
-        vy = dx * 0.006; vx = dy * 0.004;                   // carry the throw
-      });
-      const endDrag = () => {
-        if (!dragging) return;
-        dragging = false;
-        stage.classList.remove('is-dragging');
-        if (!hovered) { tx = IDLE_X; ty = IDLE_Y; }
-      };
-      stage.addEventListener('pointerup', endDrag);
-      stage.addEventListener('pointercancel', endDrag);
-
-      // --- category filter -------------------------------------------------
-      chips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-          chip.classList.toggle('is-on');
-          const live = chips.filter((c) => c.classList.contains('is-on'))
-                            .map((c) => c.dataset.filter);
-          // all off reads as a broken widget, not a filter — put it back
-          if (!live.length) { chips.forEach((c) => c.classList.add('is-on')); }
-          const shown = chips.filter((c) => c.classList.contains('is-on'))
-                             .map((c) => c.dataset.filter);
-          items.forEach((el) => {
-            el.classList.toggle('is-dim', !shown.includes(el.dataset.c));
-          });
-        });
-      });
-
-      // --- turn the sphere on only where it earns its space ---------------
-      function apply(force) {
-        const want = !narrow.matches;
-        if (want === on && !force) { if (on) { measure(); draw(); } return; }
-        on = want;
-        stage.classList.toggle('is-orbiting', on);
-        cancelAnimationFrame(raf);
-        if (!on) {
-          items.forEach((el) => {
-            el.style.transform = el.style.opacity = el.style.zIndex = '';
-          });
-          stage.style.removeProperty('--orbit-h');
-          return;
-        }
-        measure();
-        if (reduce.matches) { draw(); return; }             // one still frame
-        raf = requestAnimationFrame(tick);
-      }
-
-      addEventListener('resize', () => apply(), { passive: true });
-      narrow.addEventListener('change', () => apply());
-      reduce.addEventListener('change', () => apply(true));
-
-      // pause off-screen — 42 transforms a frame is not worth paying for
-      // while the reader is three sections away
-      new IntersectionObserver((es) => {
-        es.forEach((en) => {
-          if (!on || reduce.matches) return;
-          cancelAnimationFrame(raf);
-          if (en.isIntersecting) raf = requestAnimationFrame(tick);
-        });
-      }, { rootMargin: '120px' }).observe(stage);
-
-      apply();
-    })();
+    });
 
     // ---- ANIMATION BUDGET -------------------------------------------------
     //  Nothing runs while the tab is in the background. Chrome largely does
@@ -2554,5 +1374,9 @@
       else f.style.height = e.data.height + 'px';
     });
   </script>
+
+  <script src="scenes.js"></script>
+  <script src="chamber.js"></script>
+  <script src="wheel.js"></script>
 </body>
 </html>

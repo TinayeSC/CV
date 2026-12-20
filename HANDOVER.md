@@ -337,3 +337,74 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
      after scrolling the live page.
 - There's a stale `Old CV/` folder and `oracle-run-demo/` (its card is commented out in the
   Projects section) — leave unless asked.
+
+---
+
+## 10. The painting is the site (Nov 2026)
+
+**Read this before §2–§9: it supersedes the page chrome they describe.** The nav pill,
+glyph rail, depth field, tunnel, hero and stats strip are gone or parked. Not committed
+or deployed at the time of writing. The previous iteration is kept as
+`index.html.bak-scene-20261116` / `scene.css.bak-scene-20261116`.
+
+### What it is
+One oil painting of Samuel as an alchemist sits behind the whole site. At rest the page
+is that painting and nothing else. Each object in it is a chapter of the CV.
+
+- **Point at an object:** the room goes dark around it and its title shows. Hold for
+  `DWELL` (900 ms) or click, and the chapter's page is set in the dark beside the object.
+- **Scroll:** every title shows, then the chapters follow in order. Between two chapters
+  the window is empty and dark, and one object gives way to the next.
+- **The frame (top left, only inside a chapter):** a miniature of the painting. Hover it
+  to open a map; click an object to go there, or the picture to go back. `Esc` also goes
+  back; `←` / `→` step between chapters.
+- **Under 1160px wide, or with no script:** the painting is just the first screen, and
+  each section opens with its object's cut-out (`.relic`).
+
+### Where it lives
+- `scene.css` — everything: tokens and type, the painting, chapter layout, the frame,
+  and the retune of the older components. Its header comment explains the model.
+- `index.html` — `<nav class="atelier" id="scene">` at the top of `<body>`; sections
+  carry `data-ch="…"`; the script at the very bottom ("THE PAINTING") runs it.
+- `Photos/scene/` — `scene.webp`, `scene-1600.webp`, `mask-*.webp` (cut-out alphas),
+  `relic-*.webp` (the cut-outs as images).
+- `cvsheetcss.css` is untouched; `scene.css` overrides it.
+
+### Things that will bite
+- **All coordinates are generated.** `--cl/--ct/--cw/--ch` (mask box) and `--hl…` (hit
+  box) on each `.spot` are percentages of the painting, derived from the masks. `--tx/--ty`
+  (title position) are hand-placed. A new painting means new masks and new numbers.
+  The masks were made with OpenCV GrabCut plus hand-placed hints; the brazier is drawn
+  by hand because the wall behind it is the same colour.
+- **Layout is computed, not declared.** The script measures where each object is on
+  screen, decides where it rests (`REST` table: dock side, page side, scale) and writes
+  `--zx/--zw` (and `--zgap/--z2w` for About) on each section. About is the only chapter
+  whose object stays exactly where it is in the painting, with text on both sides.
+- **Sections must stay `position: relative`** or the fixed painting paints over them.
+- **The old "Alchemical spatial layer" script is parked** with an early `return`
+  (glyph rail, tunnel, pointer parallax). Its markup is deleted. Do not remove the
+  `return` without restoring the markup.
+- **The smoke** over the brazier is an SVG displacement filter (`#smoke`, `.scene-smoke`).
+  Delete the `.scene-smoke` div to make the painting perfectly still.
+- **The bird and the writing hand move** (`.scene-live`). They are not video: each is the
+  painting's own pixels cut into pieces (`Photos/scene/live-*.webp`: bird body, two wings,
+  hand-with-quill) and moved a few pixels by CSS keyframes over a painted-in background
+  ("plate"). The user supplied an AI video clip for this, but the model had redrawn the
+  room (16:9, a different white dove, 864x496), so it was used only as a reference for
+  the motion. The live layers fade out whenever the room darkens or the titles are up,
+  because the lit cut-outs are still images. Delete the two `.scene-live` divs to stop them.
+
+### What the user asked for (do not undo)
+- At rest: just a photo. No nav, buttons, markers or credits.
+- Hover effects must be believable: object-shaped masks and light, never a box that grows.
+- Labels are his own section headings with a plain subtitle. He rejected invented
+  alchemical titles ("The Great Work").
+- He wanted the page rendered in the blank space around the object, and a site that
+  does not look like other portfolio or big-tech sites.
+
+### Content moved, not removed
+- The hero (tagline, "now / building / interning / modules", links, photo) and the stats
+  strip now live inside `#About`.
+- "Finished Books" moved up beside the other two shelves. The footer's "Last updated"
+  line is the last line of `#contact`.
+- Section numbers are roman (I–X); Reading and Writing became chapters VIII and IX.
