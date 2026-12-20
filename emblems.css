@@ -1,0 +1,26 @@
+/* ==========================================================================
+   PLATES  (Dec 2026)
+   A small engraved plate beside each entry in II · Building, printed onto
+   the page: multiply lets the plate's own paper sink into the vellum, so
+   only the ink shows. Images: Photos/emblems/<project>(-480).webp.
+   Kept in its own file so it doesn't tangle with scene.css.
+   ========================================================================== */
+.card > .plate {
+  float: right;
+  width: clamp(104px, 16vw, 160px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 2px 0 12px clamp(14px, 2.4vw, 28px);
+  border-radius: 50%;
+  mix-blend-mode: multiply;
+  shape-outside: circle(50%);
+  pointer-events: none;
+}
+/* the ledger grid (cvsheetcss.css, ≥900px) puts every child in column 2;
+   the plate floats inside that measure like the rest */
+@media (min-width: 900px) {
+  .card > .plate { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+}
+@media (max-width: 520px) {
+  .card > .plate { width: 92px; margin-left: 12px; }
+}
