@@ -29,7 +29,7 @@
   function travel() { return sheet.offsetHeight - SHUT; }
   //  The paper wound on the foot rod, as a solid thing: a cylinder of vellum
   //  with its layers showing at both ends as a spiral, and the curl where the
-  //  sheet bends round onto it. Its diameter (--d) shrinks as it unwinds and
+  //  sheet bends round onto it. Its diameter (--roll-d) shrinks as it unwinds and
   //  its surface turns with it (see .roll3d in illuminate.css).
   const roll = document.createElement('span');
   roll.className = 'roll3d';
@@ -38,7 +38,7 @@
   foot.appendChild(roll);
   root.classList.add('roll3d-on');
   const D0 = 78, D1 = 22;               // the roll's diameter, shut and spent
-  roll.style.setProperty('--d', D0 + 'px');
+  roll.style.setProperty('--roll-d', D0 + 'px');
 
   function rollUp() {
     foot.style.transform = 'translateY(' + (-travel()) + 'px)';
@@ -80,7 +80,7 @@
     //  face travels the length of paper paid out; its ends turn through the
     //  same arc
     const slim = 'cubic-bezier(.3, .2, .3, 1)';
-    roll.animate([{ '--d': D0 + 'px' }, { '--d': D1 + 'px' }], { duration, easing: slim, fill: 'forwards' });
+    roll.animate([{ '--roll-d': D0 + 'px' }, { '--roll-d': D1 + 'px' }], { duration, easing: slim, fill: 'forwards' });
     roll.querySelector('.r-body').animate(
       [{ backgroundPosition: '0 0, 0 0' }, { backgroundPosition: '0 ' + h + 'px, 0 0' }],
       { duration, easing: ease, fill: 'forwards' });
