@@ -56,6 +56,13 @@
     return (sec && CH.find((c) => c.id === sec.dataset.ch)) || null;
   };
 
+  //  The page keeps its own place: a chapter is a layer over the front page,
+  //  so going back never needs the window's scroll put back. Left to the
+  //  browser, Safari waits on Back to restore it, while the page is still
+  //  locked (html.chamber-open has overflow: hidden), and can show a blank
+  //  view for seconds before it gives up (seen with the Mac trackpad swipe).
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
   root.classList.add('chamber-on');
   //  chapters animate in here, so the page-wide scroll reveal leaves them alone
   chamber.querySelectorAll('.reveal').forEach((el) => el.classList.remove('reveal'));
