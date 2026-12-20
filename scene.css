@@ -622,7 +622,6 @@ form#subscribeForm button { color: var(--vermilion) !important; background: tran
   visibility: hidden; contain: strict;
 }
 .scene.is-on { visibility: visible; }
-.sc-frame { position: absolute; inset: 0; overflow: hidden; }
 .sc-room { position: absolute; will-change: transform; }
 .sc-drift { position: absolute; inset: 0; transform-origin: var(--fx) var(--fy); }
 /* a slow push in while you read, out again, never still */
@@ -722,34 +721,44 @@ form#subscribeForm button { color: var(--vermilion) !important; background: tran
 @keyframes fx-cloud { from { transform: translateX(-80%); } to { transform: translateX(160%); } }
 
 
-/* The page laid over the scene. The room stays alive on the other side, framed
-   by the page's burnt edge and a vermilion rule, like an illustration beside
-   the text in a manuscript. (scenes.js animates these as the "shades".) */
-.sc-shade {
-  position: absolute; top: 0; bottom: 0; opacity: 0;
-  background: var(--paper);
-  transition: transform 1.1s cubic-bezier(.2, .7, .1, 1);
+/* The page laid over the front page, and the plate on the half the text is
+   not on (scenes.js places .sc-frame). The plate is framed like an
+   illustration in a manuscript: a fall of shadow from the page's edge, and
+   the scribe's margin rule down the seam, ink then vermilion. */
+.sc-paper { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
+.sc-frame { position: absolute; overflow: hidden; background: #2a2118; }
+.sc-frame::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  box-shadow: inset 0 0 60px -10px rgba(30, 18, 6, .55);
 }
-.sc-shade[data-for="l"] { left: 0; width: 56%; transform: translateX(-4%); }
-.sc-shade[data-for="r"] { right: 0; width: 56%; transform: translateX(4%); }
-.sc-shade[data-for="b"] { left: 0; right: 0; top: 40%; transform: translateY(4%); }
-.scene.lamps-down .sc-shade { transform: none; }
-/* the page's edge: darker, a little burnt, then a fall of shadow on the room */
-.sc-shade[data-for="l"] { box-shadow: inset -34px 0 46px -30px rgba(120, 80, 34, .55), 18px 0 40px -6px rgba(40, 26, 12, .55); }
-.sc-shade[data-for="r"] { box-shadow: inset 34px 0 46px -30px rgba(120, 80, 34, .55), -18px 0 40px -6px rgba(40, 26, 12, .55); }
-.sc-shade[data-for="b"] { box-shadow: inset 0 34px 46px -30px rgba(120, 80, 34, .5), 0 -18px 40px -6px rgba(40, 26, 12, .5); }
-/* the rule a scribe draws down the margin, ink then vermilion */
-.sc-shade::after { content: ''; position: absolute; top: 5%; bottom: 5%; width: 6px; border-left: 1px solid rgba(42, 33, 24, .5); border-right: 1px solid rgba(168, 52, 31, .55); }
-.sc-shade[data-for="l"]::after { right: 4.2%; }
-.sc-shade[data-for="r"]::after { left: 4.2%; }
-.sc-shade[data-for="b"]::after { display: none; }
+.scene[data-side="l"] .sc-frame::after { box-shadow: inset 26px 0 34px -22px rgba(30, 18, 6, .7), inset 0 0 60px -10px rgba(30, 18, 6, .45); }
+.scene[data-side="r"] .sc-frame::after { box-shadow: inset -26px 0 34px -22px rgba(30, 18, 6, .7), inset 0 0 60px -10px rgba(30, 18, 6, .45); }
+.scene[data-side="b"] .sc-frame::after { box-shadow: inset 0 -26px 34px -22px rgba(30, 18, 6, .7); }
+.sc-seam {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 7px; margin-left: -10px; z-index: 3;
+  border-left: 1px solid rgba(42, 33, 24, .6); border-right: 1.5px solid rgba(168, 52, 31, .75);
+  transform-origin: 50% 0; transform: scale(0);
+}
+.scene[data-side="b"] .sc-seam {
+  left: 0; right: 0; width: auto; margin: 0; top: 44vh; top: 44svh; bottom: auto; height: 6px; margin-top: -3px;
+  border: 0; border-top: 1px solid rgba(42, 33, 24, .6); border-bottom: 1.5px solid rgba(168, 52, 31, .75);
+  transform-origin: 0 50%;
+}
+/* About keeps its roundel: the square painting set whole on the page */
+.sc-frame:has(.sc-room.is-whole) { background: var(--paper); }
+.sc-room.is-whole { clip-path: inset(0 21.875%); }
+.sc-room.is-whole::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 21.875%; right: 21.875%; pointer-events: none;
+  outline: 1.5px solid var(--ink); outline-offset: -1px;
+}
+.sc-frame:has(.sc-room.is-whole)::after { box-shadow: none; }
 /* a long chapter: the room fades under the paper as you read down */
 .sc-dim { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
 
 /* --- the chapter, set on the page --- */
 @media (min-width: 761px) and (min-aspect-ratio: 1/1) {
   html.chamber-on .chamber[data-side] > section > .container,
-  html.chamber-on .chamber[data-side] > .chamber-foot { max-width: min(44vw, 700px); }
+  html.chamber-on .chamber[data-side] > .chamber-foot { max-width: min(calc(50vw - clamp(28px, 5vw, 84px) - 36px), 720px); }
   html.chamber-on .chamber[data-side="l"] > section > .container,
   html.chamber-on .chamber[data-side="l"] > .chamber-foot { margin-left: 0; margin-right: auto; }
   html.chamber-on .chamber[data-side="r"] > section > .container,
@@ -759,8 +768,8 @@ form#subscribeForm button { color: var(--vermilion) !important; background: tran
   html.chamber-on .chamber[data-side] > .chamber-foot { padding-left: 0; padding-right: 0; }
   html.chamber-on .chamber[data-side="l"] > .chamber-foot { margin-left: clamp(28px, 5vw, 84px); }
   html.chamber-on .chamber[data-side="r"] > .chamber-foot { margin-right: clamp(28px, 5vw, 84px); }
-  html.chamber-on .chamber[data-side="l"] .chamber-bar { right: 44%; }
-  html.chamber-on .chamber[data-side="r"] .chamber-bar { left: 44%; }
+  html.chamber-on .chamber[data-side="l"] .chamber-bar { right: 50%; }
+  html.chamber-on .chamber[data-side="r"] .chamber-bar { left: 50%; }
   html.chamber-on .chamber[data-side] #About > .container { display: block; }
   html.chamber-on .chamber[data-side] .about-side { margin-top: 44px; }
 }
@@ -779,7 +788,6 @@ html.chamber-on .chamber[data-side] .relic { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .sc-room.is-drifting .sc-drift, .sc-room.is-alive .sc-fx > i, .sc-room.is-alive .sc-fx > i::before,
   .sc-room.is-alive .fx-window b { animation: none !important; }
-  .sc-shade { transition: none; }
 }
 html.anim-hidden .sc-drift, html.anim-hidden .sc-fx > i, html.anim-hidden .sc-fx > i::before,
 html.anim-hidden .fx-window b { animation-play-state: paused !important; }

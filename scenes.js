@@ -1,23 +1,21 @@
 // ---- THE SCENES ----------------------------------------------------------
-//  Every medallion on the wheel is a window onto a larger painting. Opening a
-//  chapter, the circle opens outwards onto that room: the wide picture's
-//  centre square is the medallion's own picture (same pixels, same framing —
-//  Photos/wheel/<id>-wide.webp, centre square at x 420–1500 of 1920), so the
-//  scene is laid exactly over the medallion first and then grows to fill the
-//  window. The room comes alive for a moment, then the lamps turn down on one
-//  side and the chapter rises there (chamber.js decides when).
+//  Each chapter opens as a page laid over the front page: the text on one
+//  half, and on the other a plate showing the chapter's painting, alive
+//  (flames, embers, motes). The paintings are roundels on parchment
+//  (Photos/wheel/<id>-wide.webp); a plate shows only what is inside the ring,
+//  so no circle shows, except About, which keeps its roundel whole.
 //
-//    Scenes.has(id)                    is there a scene for this chapter
-//    Scenes.side(id)                   'l' | 'r' | 'b' — where the text goes
-//    Scenes.enter(id, originEl, opts)  → promise, resolves once the room is open
-//    Scenes.lampsDown()                → promise, the text side darkens
-//    Scenes.swap(id)                   → promise, crossfade to another room
-//    Scenes.leave(originEl)            → promise, back into the medallion
-//    Scenes.dim(p)                     extra dark, 0..1, as a long chapter scrolls
+//    Scenes.has(id)        is there a scene for this chapter
+//    Scenes.side(id)       'l' | 'r' | 'b' — where the text goes ('b': phones,
+//                          the plate across the top)
+//    Scenes.enter(id)      → promise, resolves as the plate starts to open
+//    Scenes.swap(id)       → promise, the next chapter's picture
+//    Scenes.leave()        → promise, the plate shuts and the page lifts
+//    Scenes.dim(p)         the plate fades a little as a long chapter scrolls
 //
 //  Everything that moves is opacity / transform / clip-path, or a small
 //  canvas of particles. Nothing runs while no scene is shown or the tab is
-//  hidden. With reduced motion the room simply appears, still.
+//  hidden. With reduced motion the page simply appears, still.
 (function () {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -82,7 +80,9 @@
   const has = (id) => !!ROOMS[id];
   const sideOf = (id) => (narrow.matches ? 'b' : (ROOMS[id] && ROOMS[id].side) || 'l');
   const src = (id) => {
-    const big = Math.min(2, devicePixelRatio || 1) * innerWidth > 1500;
+    //  the plate shows a small part of the picture, so it wants the large copy
+    //  on anything bigger than a small phone
+    const big = Math.min(2, devicePixelRatio || 1) * Math.max(innerWidth, innerHeight) > 1000;
     return 'Photos/wheel/' + id + (big ? '-wide.webp' : '-wide-1280.webp');
   };
 
@@ -100,7 +100,7 @@
   //  a phone has its room ready; the full ones on hover or focus
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
   addEventListener('load', () => idle(() => Object.keys(ROOMS).forEach((id) => {
-    const i = new Image(); i.decoding = 'async'; i.src = 'Photos/wheel/' + id + '-wide-1280.webp';
+    const i = new Image(); i.decoding = 'async'; i.src = src(id);
   })));
   document.addEventListener('pointerover', (e) => {
     const m = e.target.closest && e.target.closest('.medal');
@@ -112,26 +112,34 @@
   });
 
   // -- the layer ---------------------------------------------------------------
+  //  .sc-paper  the page itself, over the whole window, under the chapter
+  //  .sc-frame  the plate: the half of the window the text is not on (the top
+  //             of it on a phone), where the room is shown
+  //  .sc-seam   the margin rule between the two, ink then vermilion
   const scene = document.createElement('div');
   scene.className = 'scene';
   scene.setAttribute('aria-hidden', 'true');
   scene.innerHTML =
-    '<div class="sc-frame">' +
-      '<div class="sc-shade" data-for="l"></div><div class="sc-shade" data-for="r"></div><div class="sc-shade" data-for="b"></div>' +
-      '<div class="sc-dim"></div>' +
-    '</div>' +
-    '';
+    '<div class="sc-paper"></div>' +
+    '<div class="sc-frame"><div class="sc-dim"></div></div>' +
+    '<div class="sc-seam"></div>';
+  const paper = scene.querySelector('.sc-paper');
   const frame = scene.querySelector('.sc-frame');
-  const shades = Array.from(scene.querySelectorAll('.sc-shade'));
+  const seam = scene.querySelector('.sc-seam');
   const dimEl = scene.querySelector('.sc-dim');
   const chamberEl = document.getElementById('chamber');
   document.body.insertBefore(scene, chamberEl || null);
 
   let room = null;          // { id, el, life }
   let running = [];
-  const stopAll = () => { running.forEach((a) => { try { a.stop(); } catch (e) {} }); running = []; };
+  const stopAll = () => { running.forEach((a) => { try { a.stop ? a.stop() : a.cancel(); } catch (e) {} }); running = []; };
+  //  Motion when it has loaded, else the browser's own animations: the opening
+  //  never depends on the CDN. Keyframes are written Motion's way.
+  const EASE = { easeIn: 'ease-in', easeOut: 'ease-out', easeInOut: 'ease-in-out', linear: 'linear' };
+  const css = (e) => (Array.isArray(e) ? 'cubic-bezier(' + e.join(',') + ')' : EASE[e] || 'cubic-bezier(.2,.7,.1,1)');
   function anim(el, kf, opt) {
-    if (!motionOK()) {
+    opt = opt || {};
+    if (reduce.matches) {
       for (const k in kf) {
         const v = Array.isArray(kf[k]) ? kf[k][kf[k].length - 1] : kf[k];
         if (k === 'opacity') el.style.opacity = v;
@@ -140,41 +148,55 @@
       }
       return Promise.resolve();
     }
-    const a = M.animate(el, kf, opt);
+    if (M) {
+      const a = M.animate(el, kf, opt);
+      running.push(a);
+      return a.finished || a;
+    }
+    const frames = [];
+    const n = Math.max(...Object.values(kf).map((v) => (Array.isArray(v) ? v.length : 1)));
+    for (let i = 0; i < Math.max(2, n); i++) {
+      const f = {};
+      for (const k in kf) {
+        const v = Array.isArray(kf[k]) ? kf[k] : [getComputedStyle(el)[k], kf[k]];
+        f[k] = v[Math.min(i, v.length - 1)];
+      }
+      frames.push(f);
+    }
+    const dur = opt.visualDuration || opt.duration || 0.5;
+    const a = el.animate(frames, { duration: dur * 1000, delay: (opt.delay || 0) * 1000, easing: css(opt.ease), fill: 'both' });
     running.push(a);
-    return a.finished || a;
+    return a.finished.then(() => {
+      const last = frames[frames.length - 1];
+      for (const k in last) el.style[k] = last[k];
+      a.cancel();
+    }, () => {});
   }
 
-  //  Where the picture rests: big enough to cover the window, with the room's
-  //  focus on the lit side (a third of the way in), never showing an edge.
+  //  The plate: which part of the window the room is shown in.
+  function plate(side) {
+    const vw = innerWidth, vh = innerHeight;
+    if (side === 'b') return { x: 0, y: 0, w: vw, h: Math.round(vh * 0.44) };
+    const half = Math.round(vw / 2);
+    return side === 'l' ? { x: half, y: 0, w: vw - half, h: vh } : { x: 0, y: 0, w: half, h: vh };
+  }
+  //  Where the picture rests, in the plate's own pixels. Each wide picture is
+  //  a roundel on parchment; the plate shows only what is inside its ring (the
+  //  largest rectangle of the plate's shape that fits in the painted disc), so
+  //  no circle shows. About keeps its roundel: the whole square, set whole in
+  //  the plate on the page.
+  const INNER = 0.415;       // radius of the painted disc, as a share of the picture's height
   function rest(id) {
-    const r = ROOMS[id], vw = innerWidth, vh = innerHeight, side = sideOf(id);
-    const fx = r.focus[0] / 100, fy = r.focus[1] / 100;
-    const tx = side === 'b' ? .5 : (r.at != null ? (side === 'l' ? 1 - r.at : r.at) : (side === 'l' ? .7 : .3));
-    const ty = side === 'b' ? .27 : .5;
-    let s = Math.max(vw / W, vh / H);
-    s = Math.max(s, (tx * vw / fx) / W, ((1 - tx) * vw / (1 - fx)) / W);
-    if (side === 'b') s = Math.max(s, (ty * vh / fy) / H * 0.9);
-    const w = W * s, h = H * s;
-    const left = Math.min(0, Math.max(vw - w, tx * vw - fx * w));
-    const top = Math.min(0, Math.max(vh - h, ty * vh - fy * h));
-    return { left, top, w, h, side };
-  }
-
-  //  Where the medallion's picture is now: the scene starts as exactly that.
-  function medalBox(originEl) {
-    if (!originEl || !originEl.isConnected) return null;
-    const medal = originEl.closest('.medal') || originEl;
-    const img = medal.querySelector('img');
-    const disc = medal.querySelector('.medal-disc') || medal;
-    if (!img) return null;
-    const ir = img.getBoundingClientRect(), dr = disc.getBoundingClientRect();
-    if (!ir.width || ir.bottom < 0 || ir.top > innerHeight) return null;
-    const w = ir.width / SQW;
-    return {
-      left: ir.left - SQ0 * w, top: ir.top, w, h: ir.height,
-      cx: dr.left + dr.width / 2, cy: dr.top + dr.height / 2, r: dr.width / 2, disc: dr
-    };
+    const side = sideOf(id), P = plate(side);
+    if (id === 'about') {
+      const side2 = Math.min(P.w, P.h) * (side === 'b' ? 0.92 : 0.82);
+      const s = side2 / H, w = W * s, h = H * s;
+      return { left: (P.w - w) / 2, top: (P.h - h) / 2, w, h, side, P, whole: true };
+    }
+    const a = P.w / P.h;
+    const ch = 2 * INNER * H / Math.sqrt(1 + a * a);
+    const s = P.h / ch, w = W * s, h = H * s;
+    return { left: (P.w - w) / 2, top: (P.h - h) / 2, w, h, side, P };
   }
 
   // -- one room --------------------------------------------------------------
@@ -234,7 +256,8 @@
     cv.className = 'sc-canvas';
     drift.appendChild(cv);
     el.appendChild(drift);
-    frame.insertBefore(el, shades[0]);
+    frame.insertBefore(el, dimEl);
+    if (box.whole) el.classList.add('is-whole');
     return { id, el, drift, canvas: cv, box, life: null };
   }
 
@@ -351,196 +374,134 @@
     if (rm.life) rm.life.stop();
   }
 
-  function setSide(side, instant) {
+
+  //  Lay the plate out for a side: 'l' text on the left, picture on the right;
+  //  'r' the other way; 'b' (phones) the picture across the top.
+  function setSide(side) {
     scene.dataset.side = side;
-    shades.forEach((s) => {
-      const on = s.dataset.for === side && scene.classList.contains('lamps-down');
-      if (instant || !motionOK()) s.style.opacity = on ? '1' : '0';
-    });
+    const P = plate(side);
+    Object.assign(frame.style, { left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.h + 'px' });
+  }
+  function place(rm) {
+    const b = rm.box;
+    Object.assign(rm.el.style, { left: b.left + 'px', top: b.top + 'px', width: b.w + 'px', height: b.h + 'px' });
+    rm.el.classList.toggle('is-whole', !!b.whole);
   }
 
-  // -- the wheel behind ---------------------------------------------------------
+  // -- the front page behind ---------------------------------------------------
   const wheel = document.getElementById('wheel');
   const wheelTo = (o, opt) => (wheel ? anim(wheel, { opacity: o }, opt) : Promise.resolve());
 
   // -- open --------------------------------------------------------------------
-  //  The scene simply grows out of the medallion. Only transform and opacity
-  //  move, so the whole opening runs on the compositor: three copies of the
-  //  picture ride one transform —
-  //    core  the medallion's own picture, already decoded: frame one is exactly
-  //          the medallion, so nothing jumps;
-  //    soft  the whole scene with its edges feathered away, fading in first, so
-  //          the room appears around the medallion from the middle outwards;
-  //    full  the whole scene, fading in last to fill the corners.
-  //  Once the full scene is opaque the other two are identical pixels and go.
-  const OPEN = { type: 'spring', visualDuration: 0.7, bounce: 0 };
-  const CLOSE = { type: 'spring', visualDuration: 0.55, bounce: 0 };
-  const startOf = (from, F) => 'translate(' + (from.left - F.left).toFixed(2) + 'px, ' +
-    (from.top - F.top).toFixed(2) + 'px) scale(' + (from.w / F.w).toFixed(5) + ')';
-  const REST = 'translate(0px, 0px) scale(1)';
+  //  A chapter is a page laid down over the front page, with its picture as a
+  //  plate on the half the text is not on. The paper comes down first; the
+  //  margin rule is drawn; then the plate is uncovered from the rule outwards
+  //  while its picture settles, and the text rises on the other half
+  //  (chamber.js). Closing runs it backwards. Only opacity, transform and
+  //  clip-path move.
+  //  The plate, shut against the rule and open.
+  const SHUT = { l: 'inset(0% 100% 0% 0%)', r: 'inset(0% 0% 0% 100%)', b: 'inset(0% 0% 100% 0%)' };
+  const OPEN = 'inset(0% 0% 0% 0%)';
+  const UNCOVER = { duration: 0.9, ease: [0.65, 0, 0.25, 1] };
+  const SETTLE = { duration: 1.5, ease: [0.16, 1, 0.3, 1] };
+  const wait = (s) => new Promise((res) => setTimeout(res, reduce.matches ? 0 : s * 1000));
 
-  //  Where the medallion's circle sits inside the room, in the room's own pixels.
-  function disc(from, F) {
-    const k = from.w / F.w;
-    return { x: (from.cx - from.left) / k, y: (from.cy - from.top) / k, r: from.r / k };
-  }
-  function layers(rm, originEl, from) {
-    const F = rm.box, d = disc(from, F), drift = rm.el.querySelector('.sc-drift');
-    const full = drift.querySelector('.sc-pic');
-    const soft = full.cloneNode(false);
-    soft.className = 'sc-soft';
-    //  Feathered on all four sides, inside the picture: solid across the
-    //  medallion's own square, dissolving to nothing before any edge, so no
-    //  straight line of the picture can ever show while it is smaller than the
-    //  window. Two gradients, intersected.
-    const x0 = Math.max(0, d.x - d.r) / F.w * 100, x1 = Math.min(F.w, d.x + d.r) / F.w * 100;
-    const across = 'linear-gradient(to right, transparent 0%, #000 ' + (x0 * 0.55).toFixed(1) + '%, #000 ' +
-      x0.toFixed(1) + '%, #000 ' + x1.toFixed(1) + '%, #000 ' + (x1 + (100 - x1) * 0.45).toFixed(1) + '%, transparent 100%)';
-    const down = 'linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%)';
-    soft.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' +
-      '-webkit-mask-image:' + across + ',' + down + ';-webkit-mask-composite:source-in;' +
-      'mask-image:' + across + ',' + down + ';mask-composite:intersect;';
-    drift.appendChild(soft);
-    let core = null;
-    const pic = originEl && originEl.querySelector && originEl.querySelector('img');
-    if (pic && pic.complete && pic.naturalWidth) {
-      core = document.createElement('img');
-      core.className = 'sc-core'; core.alt = ''; core.decoding = 'sync';
-      core.src = pic.currentSrc || pic.src;
-      core.style.cssText = 'position:absolute;left:' + (d.x - d.r) + 'px;top:' + (d.y - d.r) + 'px;width:' + (2 * d.r) + 'px;height:' + (2 * d.r) + 'px;border-radius:50%;object-fit:cover;';
-      drift.appendChild(core);
-    }
-    return { full, soft, core };
+  function uncover(rm, delay) {
+    const side = rm.box.side;
+    frame.style.clipPath = SHUT[side];
+    return Promise.all([
+      anim(frame, { clipPath: [SHUT[side], OPEN] }, { ...UNCOVER, delay }),
+      anim(rm.el, { transform: ['scale(1.08)', 'scale(1)'] }, { ...SETTLE, delay })
+    ]).then(() => { if (room === rm) { rm.el.style.transform = ''; frame.style.clipPath = ''; } });
   }
 
-  async function enter(id, originEl, opts) {
-    opts = opts || {};
+  async function enter(id) {
     stopAll();
-    const from = !opts.fade && medalBox(originEl);
     const ready = load(id);
-    //  From the wheel the medallion stands in, so there is nothing to wait for.
-    //  Without it, wait briefly for the picture so a fade doesn't show paper.
-    const img = from ? null : await Promise.race([ready, new Promise((res) => setTimeout(res, 450))]);
     if (room) { sleep(room); room.el.remove(); room = null; }
-    const rm = room = build(id, img || { src: src(id) });
+    const side = sideOf(id);
+    setSide(side);
+    frame.style.clipPath = SHUT[side];
     scene.classList.add('is-on');
-    scene.classList.remove('lamps-down');
-    setSide(rm.box.side, true);
     dimEl.style.opacity = '0';
-    scene.style.opacity = '1';
-    if (from && motionOK()) {
-      const F = rm.box, L = layers(rm, originEl, from);
-      rm.el.style.transformOrigin = '0 0';
-      rm.el.style.transform = startOf(from, F);
-      L.full.style.opacity = '0';
-      L.soft.style.opacity = '0';
-      wake(rm);
-      wheelTo(0, { duration: 0.4, ease: 'easeOut', delay: 0.1 });
-      const grow = anim(rm.el, { transform: [startOf(from, F), REST] }, OPEN);
-      //  the room is decoded before its copies fade in, so they never flash paper
-      const shown = (L.full.decode ? L.full.decode().catch(() => {}) : ready).then(() => {
-        if (room !== rm) return;
-        return Promise.all([
-          anim(L.soft, { opacity: [0, 1] }, { duration: 0.4, ease: 'easeOut' }),
-          //  the hard-edged copy only once the scene has reached the window's edges
-          anim(L.full, { opacity: [0, 1] }, { duration: 0.3, ease: 'easeInOut', delay: 0.48 })
-        ]);
-      });
-      Promise.all([grow, shown]).then(() => {
-        if (room !== rm) return;
-        L.soft.remove(); if (L.core) L.core.remove();
-        rm.el.style.transform = '';
-        rm.el.classList.add('is-drifting');
-      });
-      //  let the page start rising while the last of the growth settles
-      await new Promise((res) => setTimeout(res, 480));
-      return;
-    } else {
-      frame.style.clipPath = '';
-      rm.el.style.transform = '';
-      wake(rm);
-      if (motionOK()) {
-        anim(scene, { opacity: [0, 1] }, { duration: 0.7, ease: 'easeOut' });
-        await wheelTo(0, { duration: 0.5 });
-      } else if (wheel) wheel.style.opacity = '0';
-    }
-    if (room !== rm) return;
-    rm.el.style.clipPath = '';
-    rm.el.style.transform = '';
-    rm.el.classList.add('is-drifting');
-  }
-
-  //  The lamps go down on the text side. The room goes on living on the other.
-  function lampsDown() {
-    if (!room) return Promise.resolve();
-    scene.classList.add('lamps-down');
-    const side = scene.dataset.side;
-    const ps = shades.map((s) => anim(s, { opacity: s.dataset.for === side ? 1 : 0 }, { duration: 1.1, ease: [0.4, 0, 0.2, 1] }));
-    return Promise.all(ps);
-  }
-
-  async function swap(id) {
-    if (!room) return enter(id, null, { fade: true });
-    const old = room;
-    const img = await Promise.race([load(id), new Promise((res) => setTimeout(res, 700))]) || { src: src(id) };
-    const rm = room = build(id, img);
-    rm.el.style.opacity = '0';
+    //  the paper comes down over the front page, and the rule is drawn
+    paper.style.opacity = '0';
+    seam.style.transform = 'scale(0)';
+    wheelTo(0, { duration: 0.45, ease: 'easeOut' });
+    anim(paper, { opacity: [0, 1] }, { duration: 0.45, ease: 'easeOut' });
+    anim(seam, { transform: ['scale(0)', 'scale(1)'] }, { duration: 0.7, ease: [0.65, 0, 0.25, 1], delay: 0.15 });
+    //  the picture, decoded before it is uncovered so the plate never shows paper
+    const img = await Promise.race([ready, wait(0.6)]);
+    const rm = room = build(id, img || { src: src(id) });
     wake(rm);
     rm.el.classList.add('is-drifting');
-    const side = rm.box.side;
-    scene.dataset.side = side;
-    await Promise.all([
-      anim(rm.el, { opacity: [0, 1] }, { duration: 0.75, ease: [0.4, 0, 0.2, 1] }),
-      ...shades.map((s) => anim(s, { opacity: s.dataset.for === side ? 1 : 0 }, { duration: 0.75 }))
-    ]);
-    sleep(old); old.el.remove();
+    uncover(rm, 0.3);
+    //  the text starts to rise as the plate opens
+    await wait(0.55);
   }
 
-  async function leave(originEl) {
+  //  (the page used to darken one side of a full-window room; the plate needs nothing)
+  function lampsDown() { return Promise.resolve(); }
+
+  async function swap(id) {
+    if (!room) return enter(id);
+    const old = room, side = sideOf(id);
+    const img = await Promise.race([load(id), wait(0.7)]) || { src: src(id) };
+    if (side === old.box.side) {
+      //  the same plate: the next picture comes up over the last
+      const rm = room = build(id, img);
+      rm.el.style.opacity = '0';
+      wake(rm);
+      rm.el.classList.add('is-drifting');
+      await Promise.all([
+        anim(rm.el, { opacity: [0, 1], transform: ['scale(1.05)', 'scale(1)'] }, { duration: 0.8, ease: [0.4, 0, 0.2, 1] })
+      ]);
+      rm.el.style.transform = '';
+      sleep(old); old.el.remove();
+      return;
+    }
+    //  the plate moves across: it shuts against the rule, then opens on the other side
+    await anim(frame, { clipPath: [OPEN, SHUT[old.box.side]] }, { duration: 0.35, ease: 'easeIn' });
+    sleep(old); old.el.remove();
+    setSide(side);
+    const rm = room = build(id, img);
+    wake(rm);
+    rm.el.classList.add('is-drifting');
+    await uncover(rm, 0);
+  }
+
+  async function leave() {
     if (!room) return;
     stopAll();
     const rm = room;
-    scene.classList.remove('lamps-down');
-    const to = medalBox(originEl);
-    const lift = shades.map((s) => anim(s, { opacity: 0 }, { duration: 0.45, ease: 'easeOut' }));
-    anim(dimEl, { opacity: 0 }, { duration: 0.4 });
-    if (to && motionOK()) {
-      const F = rm.box, L = layers(rm, originEl, to);
-      rm.el.classList.remove('is-drifting');
-      rm.el.style.transformOrigin = '0 0';
-      //  the scene folds back into the medallion: the corners go first, then
-      //  the feathered room, leaving only the medallion's own picture to land
-      wheelTo(1, { duration: 0.4, ease: 'easeOut', delay: 0.12 });
-      anim(L.full, { opacity: [1, 0] }, { duration: 0.28, ease: 'easeOut' });
-      anim(L.soft, { opacity: [1, 0] }, { duration: 0.34, ease: 'easeIn', delay: 0.14 });
-      await anim(rm.el, { transform: [REST, startOf(to, F)] }, CLOSE);
-    } else if (motionOK()) {
-      wheelTo(1, { duration: 0.6, delay: 0.2 });
-      await anim(scene, { opacity: 0 }, { duration: 0.6, ease: 'easeOut' });
-    } else if (wheel) wheel.style.opacity = '1';
+    const side = rm.box.side;
+    anim(dimEl, { opacity: 0 }, { duration: 0.3 });
+    anim(seam, { transform: ['scale(1)', 'scale(0)'] }, { duration: 0.45, ease: 'easeIn', delay: 0.1 });
+    await anim(frame, { clipPath: [OPEN, SHUT[side]] }, { duration: 0.5, ease: [0.5, 0, 0.75, 0] });
+    wheelTo(1, { duration: 0.45, ease: 'easeOut' });
+    await anim(paper, { opacity: [1, 0] }, { duration: 0.45, ease: 'easeOut' });
     if (room !== rm) return;
     sleep(rm); rm.el.remove(); room = null;
     scene.classList.remove('is-on');
-    scene.style.opacity = '';
-    if (wheel) wheel.style.removeProperty('opacity');
+    frame.style.clipPath = '';
+    if (wheel) { wheel.style.removeProperty('opacity'); }
   }
 
   function dim(p) {
     if (!room) return;
-    dimEl.style.opacity = (Math.max(0, Math.min(1, p)) * 0.62).toFixed(3);
+    dimEl.style.opacity = (Math.max(0, Math.min(1, p)) * 0.5).toFixed(3);
   }
 
-  //  The window changes size: put the room where it rests now.
+  //  The window changes size: lay the plate and its picture out again.
   let rz = 0;
   addEventListener('resize', () => {
     cancelAnimationFrame(rz);
     rz = requestAnimationFrame(() => {
       if (!room) return;
-      const b = rest(room.id);
-      room.box = b;
-      Object.assign(room.el.style, { left: b.left + 'px', top: b.top + 'px', width: b.w + 'px', height: b.h + 'px' });
+      room.box = rest(room.id);
+      setSide(room.box.side);
+      place(room);
       if (room.life) room.life.resize();
-      setSide(b.side, true);
     });
   });
 
