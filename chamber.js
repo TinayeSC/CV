@@ -105,12 +105,19 @@
   chamber.tabIndex = -1;
 
   // -- animation helpers -----------------------------------------------------
-  const motionOK = () => M && !reduce.matches;
+  //  Motion when it has loaded; otherwise the browser's own animations, so
+  //  nothing waits on the CDN. Only reduced motion makes every change instant.
+  const motionOK = () => !reduce.matches;
   let running = [];
-  function stopAll() { running.forEach((a) => { try { a.stop(); } catch (e) {} }); running = []; }
+  function stopAll() { running.forEach((a) => { try { a.stop ? a.stop() : a.cancel(); } catch (e) {} }); running = []; }
   const list = (el) => (el instanceof Element ? [el] : Array.from(el));
+  const EASE = { easeIn: 'ease-in', easeOut: 'ease-out', easeInOut: 'ease-in-out', linear: 'linear' };
+  const css = (e) => (Array.isArray(e) ? 'cubic-bezier(' + e.join(',') + ')' : EASE[e] || 'cubic-bezier(.2,.7,.1,1)');
+  const stagger = (step, o) => (M ? M.stagger(step, o) : (i) => ((o && o.startDelay) || 0) + i * step);
+  const prop = (k, v) => (k === 'y' ? ['transform', v ? 'translateY(' + v + 'px)' : 'none'] : [k, v]);
   function run(el, kf, opt) {
-    if (!motionOK()) {
+    opt = opt || {};
+    if (reduce.matches) {
       list(el).forEach((e) => {
         for (const k in kf) {
           const v = Array.isArray(kf[k]) ? kf[k][kf[k].length - 1] : kf[k];
@@ -121,9 +128,35 @@
       });
       return Promise.resolve();
     }
-    const a = M.animate(el, kf, opt);
-    running.push(a);
-    return a.finished || a;
+    if (M) {
+      const a = M.animate(el, kf, opt);
+      running.push(a);
+      return a.finished || a;
+    }
+    const els = list(el);
+    return Promise.all(els.map((e, i) => {
+      const n = Math.max(2, ...Object.values(kf).map((v) => (Array.isArray(v) ? v.length : 1)));
+      const frames = [];
+      for (let j = 0; j < n; j++) {
+        const f = {};
+        for (const k in kf) {
+          const v = Array.isArray(kf[k]) ? kf[k] : [null, kf[k]];
+          let x = v[Math.min(j, v.length - 1)];
+          if (x == null) x = k === 'y' ? 0 : getComputedStyle(e)[k];
+          const [pk, pv] = prop(k, x);
+          f[pk] = pv;
+        }
+        frames.push(f);
+      }
+      const delay = typeof opt.delay === 'function' ? opt.delay(i, els.length) : (opt.delay || 0);
+      const a = e.animate(frames, { duration: (opt.visualDuration || opt.duration || 0.5) * 1000, delay: delay * 1000, easing: css(opt.ease), fill: 'both' });
+      running.push(a);
+      return a.finished.then(() => {
+        const last = frames[frames.length - 1];
+        for (const k in last) e.style[k] = last[k] === 'none' ? '' : last[k];
+        a.cancel();
+      }, () => {});
+    }));
   }
   const BLACK_IN = { duration: 0.55, ease: [0.4, 0, 0.2, 1] };
   const BLACK_OUT = { duration: 0.7, ease: [0.22, 0.61, 0.2, 1] };
@@ -187,7 +220,7 @@
       const h2 = scened(c) && c.secs[0].querySelector('.section-head h2, .contact-final h2');
       if (h2) ps.push(run(h2, { clipPath: ['inset(-12% 100% -24% 0)', 'inset(-12% 0% -24% 0)'] }, { duration: 1.15, ease: [0.45, 0, 0.15, 1], delay: 0.2 })
         .then(() => { h2.style.clipPath = ''; }));
-      ps.push(run(head, { opacity: [0, 1], y: [18, 0] }, { ...RISE, delay: M.stagger(0.055, { startDelay: 0.08 }) }));
+      ps.push(run(head, { opacity: [0, 1], y: [18, 0] }, { ...RISE, delay: stagger(0.055, { startDelay: 0.08 }) }));
       if (rest.length) ps.push(run(rest, { opacity: [0, 1], y: [18, 0] }, { ...RISE, delay: 0.08 + 11 * 0.055 }));
       ps.push(run([bar, foot], { opacity: [0, 1] }, { duration: 0.4, delay: 0.2 }));
     } else {
