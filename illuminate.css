@@ -148,9 +148,57 @@
   text-shadow: .035em .035em 0 #c3202b;
 }
 
-/* the front page's name: the same Gothic hand, its first letter in red */
-.banderole-band { font-family: 'Grenze Gotisch', var(--fell) !important; font-weight: 500 !important; letter-spacing: .02em !important; }
-.rb-cap { color: #c3202b; font-size: 1.18em; line-height: 0; text-shadow: .02em .03em 0 #5a0a0e; }
+/* -- the front page, as the Red Book's first folio ---------------------------
+   A painted initial at the left, gold-framed; beside it the name in blue
+   Gothic capitals on two red panels, then the motto in red and the line
+   under it in black, both in the Gothic hand. */
+.scroll-head.rb-folio {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr;
+  column-gap: clamp(10px, 1.6vw, 18px); align-items: start;
+  width: min(100%, 860px); text-align: left;
+  padding: clamp(8px, 1.2vw, 12px);
+  background: linear-gradient(#f3ead6, #efe4cc);
+  box-shadow: 0 0 0 2px #b8892f, 0 0 0 4px #f3ead6, 0 0 0 5px #8a6420, 0 10px 22px -14px rgba(60, 40, 20, .55);
+}
+.rb-folio .rb-folio-initial {
+  grid-column: 1; grid-row: 1 / 5; float: none; margin: 0;
+  width: clamp(120px, 21vw, 210px); height: auto; aspect-ratio: 1;
+  font-size: clamp(120px, 21vw, 210px);
+  box-shadow: 0 0 0 2px #b8892f, 0 0 0 3px #0b0a0c;
+}
+.rb-folio .rb-folio-initial .rb-letter { font-size: 1em; line-height: 1; translate: 0 .03em; }
+.rb-folio .banderole {
+  grid-column: 2; grid-row: 1; display: grid; gap: clamp(6px, 1vw, 10px);
+  justify-content: stretch; justify-items: stretch; align-items: stretch;
+  margin: 0; font: 500 clamp(1.7rem, 4.4vw, 3.2rem)/1 'Grenze Gotisch', var(--fell);
+}
+.rb-folio .bd-tail { display: none; }
+.rb-panel {
+  display: block; padding: .1em .3em .14em;
+  background: linear-gradient(180deg, #b52a2c, #9a1d22);
+  color: #3352c4; -webkit-text-fill-color: #3352c4;
+  -webkit-text-stroke: .012em #13205a;
+  text-shadow: 0 .02em 0 rgba(255, 220, 160, .35);
+  letter-spacing: .06em; text-transform: none; white-space: nowrap;
+  box-shadow: inset 0 0 0 2px #c9a14a, inset 0 0 0 3px #5a0a0e;
+}
+.rb-folio .motto-ribbon { grid-column: 2; grid-row: 2; margin: clamp(10px, 1.4vw, 14px) 0 0; }
+.rb-folio .motto-ribbon span {
+  display: inline; padding: 0; border: 0;
+  font: 500 clamp(1.3rem, 2.8vw, 2rem)/1.1 'Grenze Gotisch', var(--fell); color: #c3202b;
+}
+.rb-folio .scroll-motto {
+  grid-column: 2; grid-row: 3; margin: 8px 0 0; max-width: none;
+  font: 400 clamp(.95rem, 1.7vw, 1.2rem)/1.35 'Grenze Gotisch', var(--fell); letter-spacing: .02em;
+  color: #17120d;
+}
+.rb-rub { color: #c3202b; font-weight: 600; }
+@media (max-width: 560px) {
+  .scroll-head.rb-folio { grid-template-columns: auto 1fr; }
+  .rb-folio .rb-folio-initial { width: 96px; font-size: 96px; grid-row: 1 / 2; }
+  .rb-folio .motto-ribbon, .rb-folio .scroll-motto { grid-column: 1 / 3; }
+  .rb-panel { white-space: normal; }
+}
 
 /* -- section numbers: a vermilion rubric with a gilt lozenge -- */
 .chamber .sec-num { position: relative; }
