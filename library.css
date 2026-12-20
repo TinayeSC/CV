@@ -1,0 +1,169 @@
+/* ==========================================================================
+   THE LIBRARY — the Reading chapter's shelves (library.js builds them)
+   --------------------------------------------------------------------------
+   Three pieces of furniture in the alchemist's study:
+     .lib-lectern   reading stands for the books in hand
+     .lib-cabinet   a glazed cabinet of dark wood for the favourites
+     .lib-stacks    long oak shelves for everything read
+   Each book (.vol) is a volume in the round: its cover, a spine on the left,
+   the edge of its pages on the right, a shadow on the shelf. It leans a
+   little; pointed at, it straightens, comes forward and shows its title on a
+   paper tag.
+   ========================================================================== */
+
+.lib { --oak: #6b4423; --oak-hi: #a06a3a; --oak-lo: #3d2410; --gilt: #c9a14a; margin: 18px 0 10px; }
+.lib-count {
+  margin: 0 0 12px; font: 400 .95rem/1 var(--fell-sc); letter-spacing: .12em; color: var(--ink-3);
+}
+.lib-count b { font: 500 1.25rem/1 'Grenze Gotisch', var(--fell); color: #c3202b; letter-spacing: 0; margin-right: .15em; }
+
+.lib-shelf { display: flex; flex-wrap: wrap; align-items: flex-end; position: relative; }
+
+/* -- a volume -------------------------------------------------------------- */
+.vol {
+  --h: 132px;
+  position: relative; display: block; flex: none;
+  padding: 14px 7px 0; text-decoration: none !important; border: 0 !important;
+  perspective: 700px; outline: none;
+}
+.vol-body {
+  position: relative; display: block; height: var(--h);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--lean, 0deg));
+  transition: transform .45s cubic-bezier(.22, .61, .2, 1), filter .45s;
+  filter: drop-shadow(3px 4px 3px rgba(20, 10, 0, .45));
+}
+.vol img, .vol-plain { display: block; height: 100%; width: auto; border-radius: 1px 3px 3px 1px; }
+.vol-plain {
+  width: calc(var(--h) * .66); padding: 10px 8px; box-sizing: border-box;
+  background: linear-gradient(90deg, #5a1a14, #8a2a20); color: #f3dc9a;
+  font: 500 .85rem/1.15 'Grenze Gotisch', var(--fell); text-align: center;
+  display: grid; place-items: center;
+}
+/* the spine: a darker band down the left, with the hinge's crease */
+.vol-body::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7%; z-index: 1;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .45), rgba(255, 255, 255, .18) 55%, rgba(0, 0, 0, .25));
+  border-radius: 1px 0 0 1px; pointer-events: none;
+}
+/* the page block's edge, glimpsed on the right */
+.vol-body::after {
+  content: ''; position: absolute; top: 2px; bottom: 2px; right: -4px; width: 4px;
+  background: repeating-linear-gradient(180deg, #f4ead2 0 1px, #d9c9a4 1px 2px);
+  transform: skewY(-30deg); transform-origin: 0 0; border-radius: 0 2px 2px 0;
+  box-shadow: inset -1px 0 0 rgba(60, 40, 20, .35);
+}
+.vol:hover .vol-body, .vol:focus-visible .vol-body {
+  transform: translateY(-10px) rotate(0deg) rotateY(-14deg) scale(1.05);
+  filter: drop-shadow(8px 12px 8px rgba(20, 10, 0, .5));
+  z-index: 2;
+}
+.vol:hover, .vol:focus-visible { z-index: 20; }
+.vol:focus-visible .vol-body { outline: 2px solid var(--gilt); outline-offset: 3px; }
+
+/* its title, on a paper tag tied below it */
+.vol-tag {
+  position: absolute; left: 50%; top: 100%; z-index: 5; translate: -50% 6px;
+  width: max-content; max-width: 220px; padding: 5px 10px 6px;
+  font: 400 .9rem/1.2 var(--fell); color: var(--ink); text-align: center;
+  background: #f6eedb; border: 1px solid rgba(42, 33, 24, .45);
+  box-shadow: 0 6px 12px -6px rgba(40, 25, 10, .6);
+  opacity: 0; pointer-events: none; transition: opacity .25s, translate .3s;
+}
+.vol:hover .vol-tag, .vol:focus-visible .vol-tag { opacity: 1; translate: -50% 0; }
+
+/* -- arriving on the shelf -------------------------------------------------- */
+html.lib-on .vol:not(.lib-in) .vol-body { opacity: 0; transform: translateY(-24px) rotate(calc(var(--lean, 0deg) * 3)); }
+html.lib-on .vol .vol-body {
+  transition: transform .7s cubic-bezier(.22, .61, .2, 1), opacity .5s, filter .45s;
+  transition-delay: calc(mod(var(--i, 0), 14) * 35ms);
+}
+html.lib-on .vol:hover .vol-body, html.lib-on .vol:focus-visible .vol-body { transition-delay: 0s; }
+
+/* -- the shelves: oak planks under each row ---------------------------------- */
+.lib-cabinet .lib-shelf, .lib-stacks .lib-shelf {
+  --row: calc(var(--h) + 14px + 14px);     /* top space, the book, the plank */
+  padding: 0 14px;
+  background:
+    repeating-linear-gradient(180deg,
+      transparent 0 calc(var(--row) - 14px),
+      var(--oak-hi) calc(var(--row) - 14px) calc(var(--row) - 12px),
+      var(--oak) calc(var(--row) - 12px) calc(var(--row) - 4px),
+      var(--oak-lo) calc(var(--row) - 4px) var(--row));
+}
+.lib-cabinet .vol, .lib-stacks .vol { padding-bottom: 14px; }
+.lib-stacks { --h: 132px; }
+.lib-stacks .vol { --h: 132px; }
+.lib-cabinet .vol { --h: 170px; }
+.lib-cabinet .lib-shelf { --h: 170px; }
+.lib-stacks .lib-shelf { --h: 132px; }
+
+/* the stacks: an open case of oak against the parchment */
+.lib-stacks .lib-shelf {
+  background-color: rgba(70, 45, 20, .08);
+  border: 10px solid var(--oak); border-top-width: 14px; border-bottom: 0;
+  border-image: linear-gradient(180deg, var(--oak-hi), var(--oak) 40%, var(--oak-lo)) 1;
+  box-shadow: inset 0 10px 18px -8px rgba(40, 20, 5, .45);
+}
+
+/* the cabinet: dark wood behind glass, a gilt line round its door */
+.lib-cabinet .lib-shelf {
+  padding: 6px 18px 0;
+  background-color: #2a1b10;
+  background-image:
+    linear-gradient(115deg, rgba(255, 255, 255, .07) 0 18%, transparent 18% 30%, rgba(255, 255, 255, .04) 30% 34%, transparent 34%),
+    repeating-linear-gradient(180deg,
+      transparent 0 calc(var(--row) - 14px),
+      var(--oak-hi) calc(var(--row) - 14px) calc(var(--row) - 12px),
+      var(--oak) calc(var(--row) - 12px) calc(var(--row) - 4px),
+      var(--oak-lo) calc(var(--row) - 4px) var(--row)),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 210, 140, .18), transparent 70%);
+  border: 12px solid var(--oak);
+  border-image: linear-gradient(180deg, var(--oak-hi), var(--oak) 30%, var(--oak-lo)) 1;
+  box-shadow: inset 0 0 0 2px var(--gilt), inset 0 0 0 4px #2a1b10, inset 0 0 26px 6px rgba(0, 0, 0, .6), 0 12px 22px -12px rgba(40, 20, 5, .6);
+}
+.lib-cabinet .lib-shelf { background-position: 0 6px, 0 6px, 0 0; }
+
+/* the lectern: a few books in hand, larger, each on a slanted stand, a
+   vermilion ribbon hanging from the pages to mark the place */
+.lib-lectern .lib-shelf { gap: 10px 26px; padding: 6px 4px 24px; }
+.lib-lectern .vol { --h: 210px; padding-bottom: 26px; }
+.lib-lectern .vol-body { transform: rotate(0deg) rotateX(8deg); width: fit-content; margin: 0 auto; }
+.lib-lectern .vol::before {
+  /* the stand */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 20px;
+  background: linear-gradient(180deg, var(--oak-hi), var(--oak) 40%, var(--oak-lo));
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+  box-shadow: 0 6px 10px -4px rgba(40, 20, 5, .5);
+}
+.lib-lectern .vol-body > img + i, .lib-lectern .vol .vol-body { overflow: visible; }
+.lib-lectern .vol-body img { box-shadow: 0 0 0 2px var(--gilt), 0 0 0 3px #3a2410; }
+.lib-lectern .vol .vol-tag { opacity: 1; translate: none; position: static; display: block; margin: 8px auto 0; max-width: calc(var(--h) * .75); background: none; border: 0; box-shadow: none; font-style: italic; color: var(--ink-2); }
+.lib-lectern .vol::after {
+  /* the ribbon */
+  content: ''; position: absolute; left: 62%; top: 10px; width: 7px; height: calc(var(--h) + 14px);
+  background: linear-gradient(90deg, #8a1a16, #c3302a 50%, #8a1a16);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 92%, 0 100%);
+  z-index: 3; pointer-events: none;
+  transform-origin: 50% 0; animation: lib-ribbon 6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.3s);
+}
+@keyframes lib-ribbon { 0%, 100% { rotate: 0deg; } 50% { rotate: 2.5deg; } }
+html.lib-on .lib-lectern .vol:not(.lib-in) .vol-body { transform: translateY(-24px) rotateX(8deg); }
+
+@media (max-width: 640px) {
+  .lib-stacks .vol, .lib-stacks .lib-shelf { --h: 96px; }
+  .lib-cabinet .vol, .lib-cabinet .lib-shelf { --h: 120px; }
+  .lib-lectern .vol { --h: 150px; }
+  .lib-lectern .lib-shelf { gap: 10px 14px; justify-content: center; }
+  .vol { padding-left: 5px; padding-right: 5px; }
+}
+@media (hover: none) { .vol-tag { display: none; } .lib-lectern .vol-tag { display: block; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vol-body, .vol-tag { transition: none !important; }
+  .lib-lectern .vol::after { animation: none; }
+}
+html.anim-hidden .lib-lectern .vol::after { animation-play-state: paused; }
+
+/* the old Goodreads widget's leftovers, in case its styles linger */
+.books-section .gr_grid_container { display: none !important; }
