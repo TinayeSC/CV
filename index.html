@@ -207,7 +207,7 @@
             <span class="lang-tag">Contract · Aug – Nov 2026</span>
           </div>
           <p>As a contract developer for <b>Feather</b>, an independent restaurant in Bristol, I built both its <b>marketing website</b> and <b>Quill</b>, its booking system (TypeScript · React). Both are live. Customers book through Quill; behind the scenes the restaurant runs an admin dashboard with analytics and reports, a reservations calendar, a waitlist, table &amp; floor-plan management, and automated customer emails.</p>
-          <div class="demo demo-tall" data-demo="https://www.featherbristol.co.uk/" data-frame-id="feather-booking">
+          <div class="demo demo-tall" data-demo="https://www.featherbristol.co.uk/">
             <button class="demo-play" type="button" aria-label="Open Feather’s website">
               <span class="demo-ico">▶</span>
               <span>Open Feather’s website</span>
@@ -406,14 +406,14 @@
         <article class="card">
           <h3>Logic Programming AI — Grid World</h3>
           <p>My <b>Artificial Intelligence</b> coursework, which took a <b>GOFAI</b> / logic-programming approach rather than modern data-driven AI. Across two parts I hand-implemented <b>Breadth-First</b> and <b>A* Search</b> for grid path-finding, then a <b>multi-agent maze</b> where my solution maximised exploration of unknown regions, flagged intersections that led to dead ends so other agents steered clear, and — once one agent reached the goal — moved every agent to it in parallel. A second agent deduces a hidden identity by reasoning over <b>real Wikipedia data</b>, narrowing candidates as it gathers facts. I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report ↗</a></p>
-          <div class="demo" data-demo="multi-agent-maze-demo/index.html">
+          <div class="demo" data-demo="multi-agent-maze-demo/index.html" data-title="Grid World, part 1: the maze">
             <button class="demo-play" type="button" aria-label="Load the Multi-Agent Grid World demo">
               <span class="demo-ico">▶</span>
               <span>Part 1 — watch the agents solve a real maze</span>
               <span class="demo-note">scripted replay of an actual run · press Run once it loads</span>
             </button>
           </div>
-          <div class="demo" data-demo="wikipedia-identity-demo/index.html">
+          <div class="demo" data-demo="wikipedia-identity-demo/index.html" data-title="Grid World, part 2: the secret identity">
             <button class="demo-play" type="button" aria-label="Load the identity deduction demo">
               <span class="demo-ico">▶</span>
               <span>Part 2 — watch it deduce the secret identity</span>
@@ -908,21 +908,58 @@
     }, { threshold: 0.4 });
     document.querySelectorAll('.work-card').forEach((c) => meterObs.observe(c));
 
-    // Lazy-load live demo embeds — only when clicked (keeps the page fast)
+    // Live demos open in place, in a small window on the page, only when
+    // clicked (keeps the page fast). The bar names the project, opens the
+    // demo full size in a new tab, and closes the window again.
     document.querySelectorAll('.demo-play').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const wrap = btn.closest('.demo');
-        const url = wrap.getAttribute('data-demo');
+      const wrap = btn.closest('.demo');
+      const card = wrap.closest('article, .card, section');
+      const h = card && card.querySelector('h3');
+      const url = wrap.getAttribute('data-demo');
+      const name = (wrap.dataset.title || (h ? h.textContent : (btn.getAttribute('aria-label') || 'Live demo'))).trim();
+      const openWin = () => {
+        const bar = document.createElement('div');
+        bar.className = 'demo-bar';
+        const dots = document.createElement('span');
+        dots.className = 'demo-dots';
+        dots.setAttribute('aria-hidden', 'true');
+        dots.innerHTML = '<i></i><i></i><i></i>';
+        const title = document.createElement('span');
+        title.className = 'demo-title';
+        title.textContent = name;
+        const full = document.createElement('a');
+        full.className = 'demo-full';
+        const u = new URL(url, location.href);
+        u.searchParams.delete('embed');
+        full.href = u.href;
+        full.target = '_blank';
+        full.rel = 'noopener';
+        full.textContent = 'Full size ↗';
+        const shut = document.createElement('button');
+        shut.type = 'button';
+        shut.className = 'demo-close';
+        shut.setAttribute('aria-label', 'Close the ' + name + ' demo');
+        shut.textContent = '×';
+        bar.append(dots, title, full, shut);
+        const view = document.createElement('div');
+        view.className = 'demo-view';
         const f = document.createElement('iframe');
         f.src = url;
-        f.loading = 'lazy';
-        f.title = btn.getAttribute('aria-label') || 'Live demo';
+        f.title = name + ' — live demo';
         if (wrap.dataset.frameId) f.id = wrap.dataset.frameId;
         f.setAttribute('allow', 'camera; fullscreen; autoplay');
+        f.setAttribute('allowfullscreen', '');
+        view.appendChild(f);
         wrap.classList.add('loaded');
-        wrap.innerHTML = '';
-        wrap.appendChild(f);
-      });
+        wrap.replaceChildren(bar, view);
+        shut.addEventListener('click', () => {
+          wrap.classList.remove('loaded');
+          wrap.replaceChildren(btn);
+          btn.focus();
+        });
+        f.focus({ preventScroll: true });
+      };
+      btn.addEventListener('click', openWin);
     });
 
     // Dissertation checkpoint-comparison demo
@@ -1267,18 +1304,6 @@
       document.addEventListener('visibilitychange', vis);
       vis();
     })();
-
-    // Auto-resize the Feather (Quill) booking iframe to its content — but only
-    // where growing to fit is the right answer. On the phone the booking page
-    // *is* the app, and an app fills the screen; taking the reported content
-    // height there leaves a band of dead space under it instead.
-    window.addEventListener('message', (e) => {
-      if (!e || !e.data || e.data.type !== 'quill-embed-height') return;
-      const f = document.getElementById('feather-booking');
-      if (!f) return;
-      if (f.closest('.appview-stage')) f.style.removeProperty('height');
-      else f.style.height = e.data.height + 'px';
-    });
   </script>
 
   <script src="scenes.js"></script>
