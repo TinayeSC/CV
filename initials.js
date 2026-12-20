@@ -47,11 +47,10 @@
     toolbox:   { sky: 'night', moon: [24, 18, 'crescent'], stars: 10, hills: [[72, 2, 4]], feature: 'flask' },
     library:   { sky: 'dusk', sun: [32, 24, 'full'], moon: [68, 24, 'crescent'], hills: [[74, 2, 3]], feature: 'spires' },
     contact:   { sky: 'dawn', sun: [70, 58, 'rising'], hills: [[64, 3, 1]], water: 70, feature: 'bird' },
-    //  the front page: after the Red Book's first folio. A star over the
-    //  clouds, blue mountains and a town of spires above the sea, a boat on
-    //  the water, and red coral in the deep below.
-    folio:     { sky: 'night', moon: [16, 10, 'crescent'], stars: 8, bigstar: [62, 13], clouds: true,
-                 hills: [[50, 7, 2, 'peaks']], town: true, water: 60, waves: true, feature: 'boat', deep: 80 },
+    //  the front page: home. Jacarandas in flower over red earth strewn with
+    //  their fallen blossom, granite balancing rocks on a kopje and the
+    //  conical tower of Great Zimbabwe on the hills, under a warm dawn.
+    folio:     { sky: 'dawn', hills: [[58, 4, 3]], feature: 'zimbabwe' },
   };
 
   const el = (name, attrs, parent) => {
@@ -108,6 +107,40 @@
       el('path', { d: 'M44 82 L46 44 L42 44 L50 32 L58 44 L54 44 L56 82 Z', fill: C.stone }, g);
       el('rect', { x: 49, y: 50, width: 2, height: 3.4, fill: C.gold }, g);
       el('rect', { x: 49, y: 62, width: 2, height: 3.4, fill: C.gold }, g);
+    },
+    zimbabwe(g) {
+      const R = rng('zimbabwe');
+      //  red earth, and the blossom fallen on it
+      el('path', { d: 'M-4 74 Q30 70 52 73 T104 72 L104 104 L-4 104 Z', fill: '#9a3b22' }, g);
+      el('path', { d: 'M-4 82 Q40 78 104 83 L104 104 L-4 104 Z', fill: '#7a2c1a' }, g);
+      for (let i = 0; i < 70; i++) {
+        el('circle', { cx: f(R() * 100), cy: f(74 + R() * 26), r: f(0.5 + R() * 0.9), fill: R() < 0.5 ? '#8f6fd1' : '#b49ae6', opacity: 0.9 }, g);
+      }
+      //  the kopje: granite boulders balanced one on another
+      el('path', { d: 'M60 72 Q62 62 70 62 Q78 62 80 72 Z', fill: '#6d6a78' }, g);
+      el('ellipse', { cx: 71, cy: 58, rx: 5.5, ry: 4.2, fill: '#8a8794' }, g);
+      el('ellipse', { cx: 72, cy: 51.4, rx: 3.6, ry: 2.8, fill: '#a3a0ab' }, g);
+      el('ellipse', { cx: 71.2, cy: 46.8, rx: 2.4, ry: 2, fill: '#b7b4bd' }, g);
+      //  the conical tower of Great Zimbabwe and a run of its dry-stone wall
+      el('path', { d: 'M22 72 L23.5 56 Q26 52 28.5 56 L30 72 Z', fill: '#b9a27a' }, g);
+      for (let y = 58; y < 72; y += 2.2) el('path', { d: 'M' + f(23.4 - (y - 56) * 0.09) + ' ' + f(y) + ' L' + f(28.6 + (y - 56) * 0.09) + ' ' + f(y), stroke: '#7d6a4c', 'stroke-width': 0.4 }, g);
+      el('path', { d: 'M8 72 Q10 66 18 65 L34 65 Q40 66 42 72 Z', fill: '#a58d66' }, g);
+      for (let y = 67; y < 72; y += 1.8) el('path', { d: 'M10 ' + f(y) + ' L41 ' + f(y), stroke: '#7d6a4c', 'stroke-width': 0.35 }, g);
+      //  two jacarandas in flower, framing the letter
+      const tree = (x, y, w, flip) => {
+        const s = flip ? -1 : 1;
+        el('path', { d: 'M' + f(x) + ' 90 Q' + f(x + s * 1.5) + ' 74 ' + f(x - s * 1) + ' ' + f(y + 6) +
+          ' M' + f(x + s * 0.2) + ' 78 Q' + f(x + s * 5) + ' 70 ' + f(x + s * 9) + ' ' + f(y + 8) +
+          ' M' + f(x - s * 0.5) + ' 74 Q' + f(x - s * 5) + ' 68 ' + f(x - s * 8) + ' ' + f(y + 9),
+          stroke: '#2a1a14', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' }, g);
+        for (let i = 0; i < 60; i++) {
+          const a = R() * Math.PI * 2, d = Math.sqrt(R());
+          el('ellipse', { cx: f(x + Math.cos(a) * d * w), cy: f(y + Math.sin(a) * d * w * 0.55), rx: f(2.2 + R() * 2.4), ry: f(1.6 + R() * 1.6),
+            fill: ['#6a4fb8', '#7e62cc', '#9a7fe0', '#b39bf0'][Math.floor(R() * 4)], opacity: 0.95 }, g);
+        }
+      };
+      tree(11, 34, 21, false);
+      tree(90, 30, 20, true);
     },
     sage(g) {
       const robe = '#2f7a5a', robeLo = '#1f5642', wood = '#6b3d1c';
