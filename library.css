@@ -139,6 +139,8 @@ html.lib-on .vol:hover .vol-body, html.lib-on .vol:focus-visible .vol-body { tra
 .lib-lectern .vol-body > img + i, .lib-lectern .vol .vol-body { overflow: visible; }
 .lib-lectern .vol-body img { box-shadow: 0 0 0 2px var(--gilt), 0 0 0 3px #3a2410; }
 .lib-lectern .vol .vol-tag { opacity: 1; translate: none; position: static; display: block; margin: 8px auto 0; max-width: calc(var(--h) * .75); background: none; border: 0; box-shadow: none; font-style: italic; color: var(--ink-2); }
+/* the titles under the stands: one size, at most two lines, all the same height */
+.lib-lectern .vol .vol-tag { width: auto; padding: 0; font-size: .78rem; line-height: 1.25; min-height: 2.5em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .lib-lectern .vol::after {
   /* the ribbon */
   content: ''; position: absolute; left: 62%; top: 10px; width: 7px; height: calc(var(--h) + 14px);

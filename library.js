@@ -16,7 +16,7 @@
   if (!data) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function book(b, i, size) {
+  function book(b, i, size, short) {
     const a = document.createElement('a');
     a.className = 'vol';
     a.href = b.u;
@@ -46,7 +46,11 @@
     const tag = document.createElement('span');
     tag.className = 'vol-tag';
     tag.setAttribute('aria-hidden', 'true');
-    tag.textContent = b.t.replace(/\s*\(.*?\)\s*$/, '');
+    //  the series note in brackets goes; on the reading stands the subtitle
+    //  after a colon goes too, so the titles there read alike
+    let title = b.t.replace(/\s*\(.*?\)\s*$/, '');
+    if (short) title = title.replace(/\s*:.*$/, '');
+    tag.textContent = title;
     a.appendChild(tag);
     return a;
   }
@@ -57,12 +61,13 @@
     const size = el.classList.contains('lib-lectern') ? 240 : el.classList.contains('lib-cabinet') ? 170 : 132;
     const shelf = document.createElement('div');
     shelf.className = 'lib-shelf';
-    list.forEach((b, i) => shelf.appendChild(book(b, i, size)));
-    //  a rubric: how many volumes stand here
+    const short = el.classList.contains('lib-lectern');
+    list.forEach((b, i) => shelf.appendChild(book(b, i, size, short)));
+    //  a rubric: how many books stand here
     const count = document.createElement('p');
     count.className = 'lib-count';
     const n = list.length;
-    count.innerHTML = '<b>' + n + '</b> ' + (n === 1 ? 'volume' : 'volumes');
+    count.innerHTML = '<b>' + n + '</b> ' + (n === 1 ? 'book' : 'books');
     el.append(count, shelf);
   });
 
