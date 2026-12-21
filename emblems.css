@@ -7,10 +7,10 @@
    ========================================================================== */
 .card > .plate {
   float: right;
-  width: clamp(104px, 16vw, 160px);
+  width: clamp(6.1176rem, 16vw, 9.4118rem);
   height: auto;
   aspect-ratio: 1;
-  margin: 2px 0 12px clamp(14px, 2.4vw, 28px);
+  margin: 2px 0 0.7059rem clamp(0.8235rem, 2.4vw, 1.6471rem);
   border-radius: 50%;
   mix-blend-mode: multiply;
   shape-outside: circle(50%);
@@ -22,5 +22,5 @@
   .card > .plate { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
 }
 @media (max-width: 520px) {
-  .card > .plate { width: 92px; margin-left: 12px; }
+  .card > .plate { width: 5.4118rem; margin-left: 0.7059rem; }
 }
