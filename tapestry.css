@@ -4,12 +4,12 @@
    marks each; pointed at or focused, the scene is ringed in vermilion and its
    ribbon shows. Phones: the plate is wider than the screen and pans sideways,
    with every ribbon shown. */
-.tapestry { position: relative; margin: clamp(8px, 2vw, 18px) auto 0; width: min(100%, 940px); }
+.tapestry { position: relative; margin: clamp(0.4706rem, 2vw, 1.0588rem) auto 0; width: min(100%, 55.2941rem); }
 .tapestry-plate { position: relative; }
 .tapestry-pic {
   display: block; width: 100%; height: auto; aspect-ratio: 1392 / 752;
-  border: 1.5px solid var(--ink); outline: 1px solid rgba(42, 33, 24, .35); outline-offset: 5px;
-  box-shadow: 0 14px 26px -18px rgba(60, 40, 20, .6);
+  border: 1.5px solid var(--ink); outline: 1px solid rgba(42, 33, 24, .35); outline-offset: 0.2941rem;
+  box-shadow: 0 0.8235rem 1.5294rem -1.0588rem rgba(60, 40, 20, .6);
 }
 .tapestry .medal.hot {
   position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h);
@@ -25,10 +25,10 @@
 .hot-seal {                              /* a small wax seal with the chapter's numeral */
   position: absolute; left: 50%; top: 2%; translate: -50% 0; z-index: 1;
   display: grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 .32em;
-  border-radius: 999px; pointer-events: none;
+  border-radius: 58.7647rem; pointer-events: none;
   font: 400 .78rem/1 var(--fell-sc); letter-spacing: .04em; color: #fbf3df;
   background: radial-gradient(circle at 35% 30%, #c4472c, #8e2716 70%);
-  box-shadow: 0 2px 4px rgba(40, 20, 10, .45), inset 0 0 0 1.5px rgba(255, 230, 200, .35);
+  box-shadow: 0 2px 0.2353rem rgba(40, 20, 10, .45), inset 0 0 0 1.5px rgba(255, 230, 200, .35);
 }
 .tapestry .medal-label { bottom: 2%; }
 
@@ -36,7 +36,7 @@
 
 @media (max-width: 640px) {
   .tapestry {
-    width: auto; margin: 6px -22px 0; overflow-x: auto; overflow-y: hidden;
+    width: auto; margin: 0.3529rem -1.2941rem 0; overflow-x: auto; overflow-y: hidden;
     overscroll-behavior-x: contain; scrollbar-width: thin;
   }
   .tapestry-plate { width: 180vw; }
@@ -45,8 +45,8 @@
   .tapestry .medal-label { display: none !important; }
   /* the key under the picture: each numeral and its chapter, on a ribbon */
   .tapestry-key {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px;
-    margin: 18px 0 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.5882rem 0.7059rem;
+    margin: 1.0588rem 0 0; padding: 0; list-style: none;
   }
   .tapestry-key .medal.key {
     position: static; width: auto; aspect-ratio: auto; border-radius: 0; display: block;
