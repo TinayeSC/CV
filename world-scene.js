@@ -158,7 +158,7 @@
     /* The walker is two figures in one pose, flesh and bone, cut by one plane
        (xyz normal, w distance): flesh shows on the near side, bone beyond it.
        The portal and the regrowing are both just this plane moving. */
-    const uFlag = { value: null };                         // the picture on the flag in chapter II
+    const uFlag = { value: null };                         // the picture on the flag in chapter I
     const uCut = { value: new T.Vector4(0, 0, 0, 1) }, uEdge = { value: 0 };
     const ALL_FLESH = [0, 0, 0, 1], ALL_BONE = [0, 0, 0, -1];
     function inkMaterial(kind, part) {
@@ -567,6 +567,7 @@
       for (let k = 0; k < 90; k++) { const a = R() * TAU, r = Math.sqrt(R()) * 2.6, cx = SX(1) + (k % 2 ? -2.6 : 5.6), x = cx + Math.cos(a) * r, z = roadZ(cx) - 3.8 + Math.sin(a) * r * 0.8; b.add(ball(0.06, 6), k % 3 ? C.jac : C.jac2, x, land(x, z) + 0.02, z, { s: [1, 0.4, 1] }); }
       milestone(b, SX(1) - 1.4, roadZ(SX(1) - 1.4) - 1.6, 1);
       b.mesh();
+      const [fx, fy, fz] = place(1, -1.72, -2.2); flag(fx, fy, fz);
     })();
 
     (function building() {                                 // II: the athanor
@@ -587,7 +588,6 @@
       cypress(b, x - 3.4, z - 1.4, 1.2); cypress(b, x + 4.3, z - 2, 1.4);
       b.mesh();
       fire(x, y + 0.36, z + 1.02, 1.05); smoke(x, y + 4.5, z, 1.1, 7);
-      const [fx, fy, fz] = place(2, -1.72, -2.9); flag(fx, fy, fz);
     })();
     /* the flag of Zimbabwe, painted once and hung as cloth */
     function flagPicture() {
