@@ -408,3 +408,17 @@ is that painting and nothing else. Each object in it is a chapter of the CV.
 - "Finished Books" moved up beside the other two shelves. The footer's "Last updated"
   line is the last line of `#contact`.
 - Section numbers are roman (I–X); Reading and Writing became chapters VIII and IX.
+
+## The walking world (`world.html`)
+
+A second way to read the CV: the avatar walks through a 3D woodcut of the chapters.
+Linked from the front page's ribbon row ("Walk it in 3D").
+
+- `world.js` reads the chapter text out of `index.html` on each load, so **edit the CV
+  only in `index.html`**. A new card in an existing section appears by itself. A new
+  section, or images inside a card, need a change in `world.js`.
+- `world-scene.js` draws everything (three.js r160, kept in `vendor/`; no models, no
+  build step). `world.css` styles the sheets.
+- It needs a web server to preview (`python3 -m http.server`), because it fetches
+  `index.html`; opening the file directly will not load the chapters.
+- One scroll walks one chapter. Choosing a chapter two or more away goes by portal.
