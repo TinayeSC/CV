@@ -28,6 +28,7 @@ const js = [
   text("vendor-three.js"),
   `const __CLICK_URI = ${JSON.stringify(uri("click.mp3", "audio/mpeg"))};`,
   `const __ELEMENTS = ${JSON.stringify(elements)};`,
+  `const __WORDS = ${JSON.stringify(JSON.parse(text("narration.json")))};`,
   `const __ASSET = ${JSON.stringify(asset)};`,
   text("app.js"),
 ].join("\n").replaceAll("</script", "<\\/script");

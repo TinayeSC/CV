@@ -248,7 +248,7 @@ Demo asset folders in the repo: `dissertation-demo/`, `ipcv-demo/` (cw1/cw2), `w
 
 
 - **Filmbook demo (`videobook-demo/`):** source is in `videobook-demo/src/` (`page.html`, `app.js`,
-  `elements.json`, images and depth maps); `node videobook-demo/build.mjs` inlines it into
+  `elements.json`, `narration.json` with the word timings, images and depth maps); `node videobook-demo/build.mjs` inlines it into
   `index.html`. The build no longer reads `~/Github/videobook`, so renderer changes made there do
   not arrive here by themselves. `#scene-7` opens the seventh scene; `?embed=1&dwell=8` is the
   silent, self-advancing version the CV card uses.

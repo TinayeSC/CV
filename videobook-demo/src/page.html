@@ -21,8 +21,15 @@
   button{font:inherit;color:inherit}
   :focus-visible{outline:2px solid var(--beam);outline-offset:3px}
 
-  #cap{position:fixed;left:34px;bottom:104px;z-index:5;pointer-events:none;max-width:min(36ch,27vw);
-    transition:opacity .45s}
+  #left{position:fixed;left:34px;top:34px;bottom:104px;z-index:5;pointer-events:none;width:min(24rem,27vw);
+    display:flex;flex-direction:column;justify-content:space-between;gap:20px;transition:opacity .7s}
+  #cap{transition:opacity .45s}
+  /* the passage being read; each word lights as it is spoken */
+  #said{margin:0;font:400 clamp(17px,1.55vw,23px)/1.42 var(--serif);color:rgba(169,188,205,.42);
+    min-height:0;overflow:hidden;text-shadow:0 1px 14px #000}
+  #said span{transition:color .3s}
+  #said .on{color:var(--ink)}
+  body.notext #said{display:none}
   #cap.swap{opacity:0}
   .c-title{font:400 clamp(24px,2.5vw,36px)/1.08 var(--serif);letter-spacing:-.012em;margin:0;
     text-wrap:balance;text-shadow:0 2px 24px #000}
@@ -76,13 +83,16 @@
   #boot b{display:block;font:400 clamp(30px,4.6vw,58px)/1.05 var(--serif);letter-spacing:-.015em;
     text-shadow:0 2px 30px #000}
   #boot span{display:block;margin-top:14px;font-size:15px;color:var(--mid);text-shadow:0 1px 12px #000}
-  body:not(.embed):not(.begun) #cap,body:not(.embed):not(.begun) #bar,
+  body:not(.embed):not(.begun) #left,body:not(.embed):not(.begun) #bar,
   body:not(.embed):not(.begun) #help{opacity:0;pointer-events:none}
   #bar,#help{transition:opacity .7s}
 
   /* embed mode (?embed=1): a work, not an app. No transport, no keys. */
   body.embed #bar,body.embed #help,body.embed #keys{display:none}
-  body.embed #cap{left:22px;bottom:20px;max-width:min(38ch,60vw)}
+  body.embed #left{left:22px;top:18px;bottom:20px;width:min(23rem,34vw)}
+  body.embed #said{font-size:15px}
+  body.embed:not(.begun) #said{display:none}
+  body.embed #cap{margin-top:auto}
   body.embed .c-title{font-size:clamp(19px,2vw,26px)}
   body.embed .c-scene,body.embed .c-prov .desc{display:none}
   body.embed .c-prov{margin-top:.5em;padding-top:.5em}
@@ -92,16 +102,20 @@
     background:rgba(8,14,22,.7);border:1px solid rgba(150,200,240,.2)}
 
   @media(max-width:760px){
-    body:not(.embed) #cap{left:0;right:0;bottom:0;max-width:none;padding:44px 20px 90px;
-      background:linear-gradient(transparent,rgba(2,4,8,.88) 34%)}
-    body:not(.embed) .c-scene{display:none}
-    .c-title{font-size:25px}
+    body:not(.embed) #left{left:0;right:0;top:auto;bottom:0;width:auto;padding:44px 20px 88px;gap:14px;
+      background:linear-gradient(transparent,rgba(2,4,8,.9) 30%)}
+    body:not(.embed) #said{font-size:18px;line-height:1.36;height:5.44em;display:flex;align-items:flex-end}
+    body:not(.embed).notext #said{display:none}
+    body:not(.embed) .c-scene,body:not(.embed):not(.notext) .c-prov .desc{display:none}
+    body:not(.embed) .c-prov{margin-top:5px;padding-top:0;border:0}
+    body:not(.embed) .c-prov .cred{margin:0}
+    .c-title{font-size:19px}
     .c-prov .desc{-webkit-line-clamp:2}
     #bar{bottom:14px;padding-right:12px;gap:0}
     #count{display:none}
     #boot{padding-bottom:20vh}
   }
-  @media(max-height:560px){ .c-scene,.c-prov .desc{display:none} }
+  @media(max-height:680px){ .c-scene,.c-prov .desc{display:none} }
 </style>
 </head>
 <body>
@@ -112,6 +126,7 @@
   <dt>scroll, pinch</dt><dd>move closer</dd>
   <dt>&larr; &rarr;</dt><dd>previous, next scene</dd>
   <dt>space</dt><dd>play, pause</dd>
+  <dt>t</dt><dd>narration text</dd>
   <dt>h</dt><dd>original colour</dd>
   <dt>[ ]</dt><dd>depth</dd>
   <dt>k l</dt><dd>distortion</dd>
@@ -124,10 +139,13 @@
 </dl>
 <div id="hud" role="status"></div>
 
+<div id="left">
+<p id="said"></p>
 <div id="cap">
   <h1 class="c-title"></h1>
   <div class="c-scene"></div>
   <div class="c-prov"></div>
+</div>
 </div>
 
 <div id="bar">

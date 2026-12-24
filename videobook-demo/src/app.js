@@ -464,9 +464,9 @@ function relief(img, dep){
   d = blur(d, w, h, 1);
 
   // Cliffs are measured on the depth alone, before surface detail is added.
-  const cliff = new Float32Array(N);
+  const cliff = new Float32Array(N), step = Math.max(1, Math.max(w, h) / 440);   // same cliff at any resolution
   for(let y = 1; y < h-1; y++) for(let x = 1; x < w-1; x++){ const i = y*w+x;
-    cliff[i] = smooth(Math.hypot(d[i+1]-d[i-1], d[i+w]-d[i-w]), 0.07, 0.16); }
+    cliff[i] = smooth(Math.hypot(d[i+1]-d[i-1], d[i+w]-d[i-w]) * step, 0.07, 0.16); }
 
   // The depth model sees the big forms and misses the carving, so chisel marks
   // and brushwork come from the picture's own fine contrast.
@@ -572,7 +572,7 @@ function caption(e){
     const d = document.createElement("div"); d.className = "desc"; d.textContent = desc; prov.append(d);
     const who = pv.Artist && !/^user:/i.test(pv.Artist) ? pv.Artist.replace(/^(.+) \1$/, "$1") : "";
     const c = document.createElement("span"); c.className = "cred";
-    c.textContent = [who, pv.LicenseShortName].filter(Boolean).join(", ");
+    c.textContent = [who, pv.LicenseShortName || (sr.license ? "CC " + sr.license.toUpperCase() : "")].filter(Boolean).join(", ");
     if(sr.url){ const a = document.createElement("a"); a.href = sr.url; a.target = "_blank"; a.rel = "noopener";
       a.textContent = "source"; c.append(c.textContent ? ", " : "", a); }
     prov.append(c);
@@ -654,6 +654,22 @@ async function ensureSeekable(){
 }
 let want = null;                                   // a seek asked for before the blob is ready
 function seekTo(t){ audio.currentTime = t; if(blobbed && audio.src.startsWith("blob:") === false) want = t; }
+/* ── the words, lit as they are read ──────────────────────────────────── */
+const said = $("#said"); let lineNo = -1;
+function readAlong(t){
+  let n = -1;
+  for(let i = 0; i < __WORDS.length && __WORDS[i].at[0] <= t + 0.15; i++) n = i;
+  if(n >= 0 && t > __WORDS[n].end + 4) n = -1;     // a long silence clears the text
+  if(n !== lineNo){
+    lineNo = n;
+    const body = document.createElement("span");
+    if(n >= 0) __WORDS[n].text.split(" ").forEach(w => {
+      const s = document.createElement("span"); s.textContent = w; body.append(s, " "); });
+    said.replaceChildren(body);
+  }
+  if(n >= 0){ const at = __WORDS[n].at, el = said.firstChild.children;
+    for(let i = 0; i < el.length; i++) el[i].classList.toggle("on", at[i] <= t + 0.1); }
+}
 const ready = () => { dur = audio.duration; buildTicks(); clockText(); ensureSeekable();
   if(idx && !audio.currentTime) seekTo(anchorOf(DATA[idx]) + 0.05); };
 audio.addEventListener("loadedmetadata", ready);
@@ -690,7 +706,7 @@ function fit(){
   const a = innerWidth/innerHeight, half = Math.tan(21*Math.PI/180);
   // widest of: the usual framing, or whatever keeps a wide picture on screen
   home = Math.min(6.2, Math.max(a < 0.8 ? 3.9 : 3.15, U.uAspect.value * HOLO_H * 1.12 / (2 * half * a) + 0.2));
-  lookY = a < 0.8 ? 0.52 : 0.92;                   // on a phone the caption needs the lower half
+  lookY = a < 0.8 ? 0.42 : 0.92;                   // on a phone the caption needs the lower half
 }
 const touches = new Map(); let spread = 0;
 canvas.addEventListener("pointerdown", ev => { canvas.setPointerCapture(ev.pointerId);
@@ -726,6 +742,7 @@ const KEYS = {
   "=":() => tune(U.uGain, 0.05, 0.05, 2, "Brightness"), "-":() => tune(U.uGain, -0.05, 0.05, 2, "Brightness"),
   h:() => { const u = U.uHue; u.value = u.value < 0.2 ? 0.5 : u.value < 0.6 ? 1 : 0;
             say("Original colour " + Math.round(u.value*100) + "%"); },
+  t:() => say("Narration text " + (document.body.classList.toggle("notext") ? "off" : "on")),
   s:() => { const u = U.uSharp; u.value = u.value > 1.5 ? 0 : u.value + 0.35; say("Sharpen " + u.value.toFixed(2)); },
   g:() => { isolate = U.uGate.value > 0.5 ? 0 : 1; U.uGate.value = isolate; say("Isolate " + (isolate ? "on" : "off")); },
   b:() => { const u = U.uBeam; u.value = u.value === 1 ? 2.2 : u.value > 1 ? 0 : 1;
@@ -809,6 +826,7 @@ function frame(now){
   const flick = 1 - 0.05 * Math.min(1, U.uHolo.value) * (Math.sin(time*13) * Math.sin(time*7.3) > 0.72 ? 1 : 0);
   U.uTint.value.lerp(tintT, ease(2.5));
   U.uSide.value = smooth(Math.abs(yaw) + Math.max(0, pitch) * 0.7, 0.10, 0.32);
+  readAlong(audio.currentTime);
   U.uTime.value = lens.uniforms.uTime.value = time;
   bloom.strength = BLOOM * flick;
   composer.render();
