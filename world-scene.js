@@ -1036,9 +1036,13 @@
       }
       const DOWN = V(0, -1, 0), hang = (m, a, b) => { m.position.copy(a); m.quaternion.setFromUnitVectors(DOWN, V(0, 0, 0).subVectors(b, a).normalize()); };
       const fleshy = []; root.traverse((o) => { if (o.isMesh && (o.material === F.ink || o.material === F.two || o.material === F.face)) fleshy.push(o); else if (o.isMesh) for (const k in WHOLE) if (o.material === M[k]) o.material = WHOLE[k]; });      // what he wears as flesh and as bone (the hat) goes through whole
-      let short = false;                                  // true while his free forearm is elsewhere
-      function wear(flesh, bone) { fleshy.forEach((m) => { m.visible = flesh; }); bones.forEach((m) => { m.visible = bone; }); if (short) fore[0].visible = false; }
+      let short = false;                                  // true while his free forearm and its hand are elsewhere
+      function wear(flesh, bone) { fleshy.forEach((m) => { m.visible = flesh; }); bones.forEach((m) => { m.visible = bone; }); if (short) fore[0].visible = handB[0].visible = false; }
       function lack(v) { short = v; }
+      function spareArm() {                                 // a second forearm with its hand on, whole, for Caesar and for the way back
+        const g = new T.Group(), hand = new T.Mesh(handB[0].geometry, WHOLE.face); hand.position.y = -FORE; hand.scale.setScalar(1.25); g.add(new T.Mesh(fore[0].geometry, WHOLE.face), hand);
+        g.children.forEach((m) => { m.castShadow = true; }); return g;
+      }
 
       /* two-bone reach: where the middle joint goes */
       function joint(a, c, l1, l2, pole) {
@@ -1110,7 +1114,7 @@
         hang(humerus[0], sh[0], e0); hang(fore[0], e0, w0); hang(humerus[1], sh[1], e1); hang(fore[1], e1, grip);
         return moving || S.hail > 0 || S.still < 1.6;
       }
-      return { S, step, root, staff, wear, lack, fore: fore[0], joint, foot };
+      return { S, step, root, staff, wear, lack, spareArm, fore: fore[0], joint, foot };
     })();
 
     /* ==== Caesar ============================================================= */
@@ -1118,10 +1122,6 @@
        saddle, rust ears and tail, a black muzzle gone grey at the chin, a brown
        collar. He trots behind, and sits by the staff when the walker stops. He
        takes no part in the portal's joke: he comes through it whole. */
-    const dogBone = (h, q) => {                             // a bone lying along z, half length h
-      const b = new Block(); b.add(tube([[0, 0, -h], [0, 0, -h * 0.6], [0, 0, 0], [0, 0, h * 0.6], [0, 0, h]], [q * 1.25, q, q * 0.86, q, q * 1.25], 10), '#f3e7c6');
-      for (const d of [-1, 1]) for (const e of [-1, 1]) b.add(ball(q * 1.5, 12), '#f3e7c6', 0, e * q * 1.1, d * (h + q * 0.5)); return b;
-    };
     const caesar = (function () {
       const SIZE = 1.36, root = new T.Group(); scene.add(root); root.scale.setScalar(SIZE);
       const TAN = '#cf9250', RUST = '#b4652b', CREAM = '#ecd2a0', DARK = '#40332a', GRIZ = '#8f7b60', MASK = '#2b221d', GREY = '#a39a8b', { joint, foot } = walker;
@@ -1198,7 +1198,7 @@
         b.mesh(WHOLE.face, jaw);
       }
       const tongue = new Block().add(tube(curve([[0.05, 0.0, 0], [0.12, 0.004, 0], [0.172, -0.004, 0.004], [0.192, -0.04, 0.008], [0.192, -0.07, 0.01]], 14), [0.012, 0.016, 0.019, 0.02, 0.021, 0.022, 0.022, 0.022, 0.022, 0.022, 0.022, 0.021, 0.019, 0.015, 0.006], 9), '#d9778c', 0, 0, 0, { s: [1, 1, 1.05] }).mesh(WHOLE.face, jaw);
-      const bone = dogBone(0.125, 0.021).mesh(WHOLE.face, head); bone.position.set(0.17, -0.068, 0); bone.rotation.set(0.12, 0.42, 0); bone.visible = false;
+      const bone = walker.spareArm(); head.add(bone); bone.scale.setScalar(0.9); bone.position.set(0.215, -0.05, -0.12); bone.rotation.set(-Math.PI / 2 + 0.12, 0, 0.42, 'YXZ'); bone.visible = false;      // the walker's forearm, held across, the hand on his right
 
       const D = { x: 0, v: 0, dir: 1, yaw: -0.6, phase: 0, amp: 0, sit: 1, still: 9, wag: 0, look: 0, up: 0, tilt: 0, z: 0.42 };
       const BESIDE = 1.2, BEHIND = 1.35, UP = V(-0.45, 1, 0), v3 = (a, b, t) => V(mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)), Y = V(0, 1, 0), X = V(1, 0, 0);
@@ -1276,7 +1276,7 @@
       for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; b.add(ball(k % 4 ? 0.036 : 0.056, 10), C.gold, Math.cos(a) * 1.045, Math.sin(a) * 1.045, 0.045, { s: [1, 1, 0.8] }); }
       b.mesh(M.ink, hoop);
     }
-    const loose = dogBone(0.18, 0.028).mesh(M.face, scene); loose.visible = false;       // the bone on its way home
+    const loose = walker.spareArm(); scene.add(loose); loose.visible = false;       // the arm on its way home
     const ringB = new Block(); ringB.add(new T.TorusGeometry(1, 0.05, 6, 40), C.gold, 0, 0, 0, { rx: Math.PI / 2 }); const ring = ringB.mesh(M.flat, scene, false); ring.visible = false;
     const L = { on: '', t: 0, dir: 1, px: 0, to: 0, shift: 0, wipe: -1, open: 0, act: -1, grow: -1, hits: 0, ring: 9, cb: null, zo: 0, yo: 0, dz: 0, dy: 0, view: 0, side: 0, bone: 0, fly: 0 };      // side: 0 before the threshold, 1 past it; bone: 1 in Caesar's mouth, 2 on its way back
     const key = (t, ...k) => { for (let j = k.length - 1; j >= 0; j--) if (t >= k[j][0]) { const a = k[j], b = k[j + 1]; return b ? mix(a[1], b[1], smooth(a[0], b[0], t)) : a[1]; } return k[0][1]; };
@@ -1328,9 +1328,9 @@
         if (g >= 1) { L.grow = -1; uEdge.value = 0; setCut(ALL_FLESH); walker.wear(true, false); }
       }
       /* the bone: Caesar gives it up at the first tap, or at once if the reader has moved on */
-      if (L.bone === 1 && !L.on && (L.hits > 0 || L.grow >= 0)) { L.bone = 2; L.fly = 0; L.from = caesar.bone.getWorldPosition(V(0, 0, 0)); loose.visible = true; }
+      if (L.bone === 1 && !L.on && (L.hits > 0 || L.grow >= 0)) { L.bone = 2; L.fly = 0; caesar.bone.matrixWorld.decompose(L.from = V(0, 0, 0), L.turn = new T.Quaternion(), L.size = V(1, 1, 1)); loose.visible = true; }
       if (L.bone === 2) {
-        L.fly += dt / 0.36; const f = Math.min(1, L.fly), a = walker.fore.localToWorld(V(0, -0.145, 0)); loose.position.copy(L.from).lerp(a, f); loose.position.y += 0.75 * Math.sin(f * Math.PI); loose.rotation.set(Math.PI / 2 + (1 - f) * 11, 0, (1 - f) * 2);
+        L.fly += dt / 0.4; const f = Math.min(1, L.fly), a = V(0, 0, 0), q = new T.Quaternion(), z = V(1, 1, 1); walker.fore.updateWorldMatrix(true, false); walker.fore.matrixWorld.decompose(a, q, z); loose.position.copy(L.from).lerp(a, f); loose.position.y += 0.75 * Math.sin(f * Math.PI); loose.scale.copy(L.size).lerp(z, f); loose.quaternion.copy(L.turn).slerp(q, f).premultiply(tmpQ.setFromAxisAngle(V(0, 0, 1), f * TAU));
         if (f >= 1) { L.bone = 0; loose.visible = false; walker.lack(false); if (L.grow < 0 && L.act >= 0) walker.wear(false, true); }
       }
       if (!L.on) caesar.bone.visible = L.bone === 1;
