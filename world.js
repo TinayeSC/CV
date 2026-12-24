@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   const body = document.body, road = document.getElementById('road'), way = document.getElementById('way');
-  const CV = body.dataset.cv, BASE = body.dataset.base || '', PAGE = BASE ? BASE + 'index.html' : CV;
+  const CV = body.dataset.cv, BASE = body.dataset.base || '', PAGE = BASE ? BASE + 'cv.html' : CV;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const CH = [
     ['about', 'I', 'About Me'], ['building', 'II', 'What I’m Working On'], ['projects', 'III', 'Projects'], ['education', 'IV', 'Education'], ['events', 'V', 'Hackathons and Events'],
@@ -79,7 +79,9 @@
       sec.querySelectorAll('.card').forEach((c) => { if (!small && c.closest('.small-builds')) { small = true; const h = el('h3', 'sub'); h.textContent = text(sec.querySelector('.small-builds .sub-head')); sheet.append(h); } sheet.append(entry(c)); });
     });
   }
+  const alias = {};                                         // sections that share a chapter: old links to them still arrive
   function build(doc) {
+    doc.querySelectorAll('section[id][data-ch]').forEach((s) => { alias[s.id] = ANCHOR[s.dataset.ch]; });
     CH.forEach(([id, no, name], k) => {
       const s = el('section', 'stop'); s.id = ANCHOR[id]; s.dataset.stop = k + 1; s.setAttribute('aria-label', name);
       const sheet = el('div', 'sheet'), h = el('div', 'head'), n = el('span', 'no'), t = el('h2'), i = el('img');
@@ -250,7 +252,7 @@
 
   function begin() {
     stops = [...road.querySelectorAll('.stop')]; links = [...way.querySelectorAll('a')]; hat = way.querySelector('i');
-    const named = () => { let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} return Math.max(0, stops.findIndex((s) => s.id === id)); };
+    const named = () => { let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {} return Math.max(0, stops.findIndex((s) => s.id === (alias[id] || id))); };
     try { history.scrollRestoration = 'manual'; } catch (e) {}
     try { world = window.WalkingWorld(document.getElementById('world'), { reduced: reduced.matches }); } catch (err) { console.warn('No 3D here:', err); html.classList.add('no-world'); document.getElementById('hint').textContent = 'This browser can’t draw the 3D world, but the whole CV is below.'; }
     window.world = world; if (!world) { const k = named(); if (k) stops[k].scrollIntoView(); return; }
