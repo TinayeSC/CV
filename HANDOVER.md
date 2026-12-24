@@ -425,4 +425,7 @@ images inside a card, need a change in `world.js`.
   build step). `world.css` styles the sheets.
 - The front page needs a web server to preview (`python3 -m http.server`), because it
   fetches `cv.html`; opening the file directly will not load the chapters.
+- The dog is **Caesar**, the user's late German shepherd (`caesar` in `world-scene.js`). He
+  follows the walker and sits beside them. He is a tribute: keep him out of jokes, and the
+  portal must never turn him into a skeleton.
 - One scroll walks one chapter. Choosing a chapter two or more away goes by portal.

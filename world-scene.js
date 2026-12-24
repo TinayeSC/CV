@@ -162,13 +162,13 @@
     const uCut = { value: new T.Vector4(0, 0, 0, 1) }, uEdge = { value: 0 };
     const ALL_FLESH = [0, 0, 0, 1], ALL_BONE = [0, 0, 0, -1];
     function inkMaterial(kind, part) {
-      const m = new T.MeshLambertMaterial({ vertexColors: true, side: kind === 'two' || kind === 'flag' || kind === 'far' || kind === 'grass' || kind === 'flat' || kind === 'sky' ? T.DoubleSide : T.FrontSide });
+      const m = new T.MeshLambertMaterial({ vertexColors: true, side: kind === 'two' || kind === 'flag' || kind === 'ear' || kind === 'far' || kind === 'grass' || kind === 'flat' || kind === 'sky' ? T.DoubleSide : T.FrontSide });
       m.defines = {};
       if (part) { m.defines.PART = part === 'bone' ? '-1.' : '1.'; if (part === 'bone') m.defines.FACE = ''; if (part === 'flesh') m.side = T.DoubleSide; }
       if (kind === 'portal') { m.defines.PORTAL = ''; m.side = T.DoubleSide; }
       if (kind === 'ground') m.defines.GROUND = '';
       if (kind === 'far') m.defines.FAR = '';
-      if (kind === 'face') m.defines.FACE = '';
+      if (kind === 'face' || kind === 'ear') m.defines.FACE = '';
       if (kind === 'grass') m.defines.GRASS = '';
       if (kind === 'flag') m.defines.FLAG = '';
       if (kind === 'flat' || kind === 'sky') m.defines.FLAT = '';
@@ -196,7 +196,7 @@
       m.customProgramCacheKey = () => 'ink-' + kind + (part || '');
       return m;
     }
-    const M = { ink: inkMaterial('ink'), two: inkMaterial('two'), flat: inkMaterial('flat'), sky: inkMaterial('sky'), ground: inkMaterial('ground'), grass: inkMaterial('grass'), face: inkMaterial('face'), far: inkMaterial('far'), portal: inkMaterial('portal'), flag: inkMaterial('flag') };
+    const M = { ink: inkMaterial('ink'), two: inkMaterial('two'), flat: inkMaterial('flat'), sky: inkMaterial('sky'), ground: inkMaterial('ground'), grass: inkMaterial('grass'), face: inkMaterial('face'), far: inkMaterial('far'), portal: inkMaterial('portal'), flag: inkMaterial('flag'), ear: inkMaterial('ear') };
     const F = { ink: inkMaterial('ink', 'flesh'), two: inkMaterial('two', 'flesh'), face: inkMaterial('face', 'flesh') }, BONE = inkMaterial('ink', 'bone');
 
     /* ==== the block cutter: many small shapes merged into one mesh ========== */
@@ -1101,7 +1101,130 @@
         hang(humerus[0], sh[0], e0); hang(fore[0], e0, w0); hang(humerus[1], sh[1], e1); hang(fore[1], e1, grip);
         return moving || S.hail > 0 || S.still < 1.6;
       }
-      return { S, step, root, staff, wear };
+      return { S, step, root, staff, wear, joint, foot };
+    })();
+
+    /* ==== Caesar ============================================================= */
+    /* The German shepherd who follows the walker: tan and cream, a grizzled dark
+       saddle, rust ears and tail, a black muzzle gone grey at the chin, a brown
+       collar. He trots behind, and sits by the staff when the walker stops. He
+       takes no part in the portal's joke: he comes through it whole. */
+    const caesar = (function () {
+      const SIZE = 1.36, root = new T.Group(); scene.add(root); root.scale.setScalar(SIZE);
+      const TAN = '#cf9250', RUST = '#b4652b', CREAM = '#ecd2a0', DARK = '#40332a', GRIZ = '#8f7b60', MASK = '#2b221d', GREY = '#a39a8b', { joint, foot } = walker;
+      /* a furred tube, refilled each frame; paint(u along, s: 1 top .. -1 under, n: noise) */
+      function hose(rad, seg, shag, paint) {
+        const n = rad.length, g = new T.BufferGeometry(), pos = new Float32Array(n * (seg + 1) * 3), nor = new Float32Array(pos.length), col = [], hc = [], w = [];
+        for (let k = 0; k < n; k++) for (let j = 0; j <= seg; j++) {
+          const a = ((j % seg) / seg) * TAU, u = k / (n - 1), nz = noise(k * 1.7 + rad[0] * 90, (j % seg) * 1.9 + 7); tmpC.set(paint(u, Math.sin(a), nz)); col.push(tmpC.r, tmpC.g, tmpC.b);
+          hc.push((j / seg) * 0.9 + u * 0.22); w.push(1 + shag * (nz - 0.4) * 2);
+        }
+        g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('hc', new T.Float32BufferAttribute(hc, 1)); g.setIndex(tubeIndex(n, seg));
+        const m = new T.Mesh(g, M.two); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; root.add(m);
+        return (pts, ref) => {
+          fillTube(pos, nor, pts, rad, seg, ref);
+          if (shag) for (let k = 0, o = 0; k < n; k++) for (let j = 0; j <= seg; j++, o += 3) { const q = w[o / 3], c = pts[k]; pos[o] = c.x + (pos[o] - c.x) * q; pos[o + 1] = c.y + (pos[o + 1] - c.y) * q; pos[o + 2] = c.z + (pos[o + 2] - c.z) * q; }
+          g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+        };
+      }
+      const smoothPts = (pts, n) => new T.CatmullRomCurve3(pts, false, 'centripetal').getPoints(n - 1);
+      const trunk = hose([0.02, 0.1, 0.148, 0.167, 0.17, 0.168, 0.17, 0.18, 0.192, 0.2, 0.196, 0.172, 0.12, 0.02], 22, 0.07, (u, s, n) => (s > 0.12 + n * 0.35 - (u > 0.3 && u < 0.66 ? 0.32 : 0) && u > 0.14 && u < 0.94 ? (n > 0.6 ? GRIZ : DARK) : s < -0.55 || u > 0.93 ? CREAM : u < 0.2 ? RUST : TAN));
+      const neck = hose([0.15, 0.178, 0.184, 0.174, 0.156, 0.138, 0.122, 0.085], 20, 0.14, (u, s, n) => (s > 0.2 + n * 0.35 && u < 0.6 ? (n > 0.5 ? GRIZ : DARK) : s < -0.1 + n * 0.2 ? CREAM : u > 0.6 ? RUST : TAN));
+      const brush = hose([0.035, 0.055, 0.076, 0.094, 0.104, 0.102, 0.088, 0.06, 0.008], 12, 0.18, (u, s, n) => (s > 0.2 && u < 0.6 && n > 0.35 ? DARK : n > 0.72 ? TAN : RUST));
+      const fronts = [0, 1].map(() => hose([0.088, 0.094, 0.078, 0.058, 0.048, 0.043, 0.041, 0.044], 10, 0.02, (u) => (u < 0.4 ? TAN : CREAM)));
+      const hinds = [0, 1].map(() => hose([0.1, 0.138, 0.13, 0.096, 0.064, 0.05, 0.045, 0.041, 0.04, 0.044], 12, 0.03, (u, s, n) => (u < 0.25 && n > 0.6 ? RUST : u < 0.62 ? TAN : CREAM)));
+      const paws = [0, 1, 2, 3].map(() => {
+        const b = new Block(); b.add(ball(0.048, 12), CREAM, 0.022, 0.0, 0, { s: [1.45, 0.72, 1.02] }); for (let k = 0; k < 4; k++) { const z = (k - 1.5) * 0.024; b.add(ball(0.0165, 8), CREAM, 0.08 - Math.abs(k - 1.5) * 0.008, -0.008, z, { s: [1.2, 0.95, 0.9] }); b.add(ball(0.006, 6), MASK, 0.101 - Math.abs(k - 1.5) * 0.008, -0.013, z); }
+        return b.mesh(M.face, root);
+      });
+      const collar = new Block().add(new T.TorusGeometry(0.163, 0.0145, 7, 26), '#5a3420', 0, 0, 0, { rx: Math.PI / 2 }).add(tube([[0.158, -0.005, 0.02], [0.192, -0.045, 0.035], [0.205, -0.1, 0.04]], [0.012, 0.014, 0.01], 6), '#5a3420').add(box(0.014, 0.032, 0.036), C.brass, 0.174, 0, -0.012).mesh(M.face, root);
+
+      const head = new T.Group(), jaw = new T.Group(); root.add(head); head.scale.setScalar(1.2); head.add(jaw); jaw.position.set(0.045, -0.035, 0);
+      {
+        const b = new Block();
+        const skull = new T.SphereGeometry(0.106, 30, 22), dome = (p) => (p.y > 0.03 && p.x < 0.07 ? RUST : p.x > 0.05 && Math.abs(p.z) < 0.03 && p.y > -0.01 ? '#8a5228' : p.y < -0.015 || Math.abs(p.z) > 0.082 ? CREAM : TAN);
+        b.add(skull, dome, 0, 0, 0, { s: [1.08, 0.9, 0.98] });
+        for (const d of [-1, 1]) { b.add(ball(0.066, 14), CREAM, 0.012, -0.036, d * 0.056, { s: [1.05, 0.9, 0.85] }); b.add(new T.ConeGeometry(0.05, 0.13, 7), CREAM, -0.05, -0.075, d * 0.07, { rz: -0.9, rx: d * 0.25 }); }
+        // the muzzle: black, the chin and lips gone grey
+        b.add(tube([[0.055, -0.008, 0], [0.1, -0.012, 0], [0.16, -0.022, 0], [0.215, -0.03, 0], [0.238, -0.032, 0]], [0.062, 0.057, 0.046, 0.04, 0.022], 14), (p) => (p.x < 0.085 ? TAN : p.y > 0.008 && p.x < 0.13 ? '#6b4426' : MASK));
+        b.add(ball(0.0215, 12), '#0f0b0a', 0.243, -0.014, 0, { s: [0.95, 0.85, 1.15] });
+        for (const d of [-1, 1]) {
+          for (let k = 0; k < 4; k++) b.add(ball(0.0085, 6), GREY, 0.15 + k * 0.02, -0.052 - k * 0.002, d * (0.034 - k * 0.003), { s: [1.4, 0.8, 0.6] });
+          b.add(ball(0.0195, 12), '#1a120e', 0.083, 0.024, d * 0.054, { s: [0.85, 0.82, 1.1] }); b.add(ball(0.0115, 10), '#6d3d1a', 0.094, 0.025, d * 0.058, { s: [0.7, 0.95, 1] }); b.add(ball(0.0045, 6), '#fff6e2', 0.1, 0.031, d * 0.058);
+          b.add(tube(curve([[0.1, 0.047, d * 0.03], [0.088, 0.057, d * 0.05], [0.058, 0.046, d * 0.075]], 6), [0.005, 0.009, 0.01, 0.009, 0.008, 0.007, 0.004], 6), '#7c4a24');
+        }
+        b.mesh(M.face, head).receiveShadow = false;
+      }
+      /* tall ears; the left one folds at its tip */
+      const ears = [-1, 1].map((d) => {
+        const s = new T.Shape(); s.moveTo(-0.062, 0); s.quadraticCurveTo(-0.07, 0.1, -0.006, 0.17); s.quadraticCurveTo(0.062, 0.1, 0.06, 0); s.closePath();
+        const out = new T.ShapeGeometry(s, 10), cup = (g, k, off) => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = off - k * (1 - Math.pow(x / 0.066, 2)) * (1 - y / 0.2); if (d < 0 && y > 0.115) { const q = y - 0.115; y = 0.115 + q * 0.35; z += q * 1.05; } P.setXYZ(i, x, y, z); } g.computeVertexNormals(); return g; };
+        const e = new T.Group(), b = new Block(); b.add(cup(out, 0.032, 0), RUST); b.add(cup(new T.ShapeGeometry(s, 10), 0.03, 0.006), '#e0b595', 0, 0.006, 0.004, { s: [0.72, 0.86, 1] });
+        b.mesh(M.ear, e); e.position.set(-0.03, 0.06, d * 0.06); e.rotation.set(d * 0.16, Math.PI / 2 - d * 0.85, 0, 'YXZ'); head.add(e); return e;
+      });
+      {
+        const b = new Block(); b.add(tube([[0, -0.012, 0], [0.06, -0.024, 0], [0.12, -0.028, 0], [0.165, -0.026, 0]], [0.034, 0.033, 0.027, 0.015], 10), (p) => (p.x > 0.09 ? GREY : MASK));
+        b.add(tube(curve([[0.05, 0.0, 0], [0.12, 0.004, 0], [0.172, -0.004, 0.004], [0.192, -0.04, 0.008], [0.192, -0.07, 0.01]], 14), [0.012, 0.016, 0.019, 0.02, 0.021, 0.022, 0.022, 0.022, 0.022, 0.022, 0.022, 0.021, 0.019, 0.015, 0.006], 9), '#d9778c', 0, 0, 0, { s: [1, 1, 1.05] });
+        b.mesh(M.face, jaw);
+      }
+
+      const D = { x: 0, v: 0, dir: 1, yaw: -0.6, phase: 0, amp: 0, sit: 1, still: 9, wag: 0, look: 0, up: 0, tilt: 0 };
+      const BESIDE = 1.2, BEHIND = 1.35, UP = V(-0.45, 1, 0), v3 = (a, b, t) => V(mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)), Y = V(0, 1, 0), X = V(1, 0, 0);
+      function put(x) { D.x = x + BESIDE; D.v = 0; D.sit = 1; D.amp = 0; D.still = 9; D.dir = 1; D.yaw = -0.6; }
+      /* W: the walker's state; to: where the walker is going; awe: the walker is up to something */
+      function step(dt, W, to, awe, T0) {
+        /* he follows: up when the walker is off, waits to be passed, falls in behind, and comes round to sit alongside */
+        const left = to - W.x, going = Math.abs(left) > 1.3, way = Math.sign(left) || 1;
+        let want = going ? W.x - way * BEHIND : W.x + BESIDE; if (going && (want - D.x) * way < 0) want = D.x;
+        const gap = want - D.x, far = Math.abs(gap);
+        const moving = far > (D.sit > 0.5 ? 0.25 : 0.06); if (far > 0.12) D.dir = Math.sign(gap); else if (going) D.dir = way;
+        const face = moving || going ? (D.dir > 0 ? 0 : -Math.PI) : W.dir > 0 ? -0.62 : -Math.PI + 0.62, turn = face - D.yaw;
+        D.yaw += clamp(turn * Math.min(1, dt * 10), -6.5 * dt, 6.5 * dt); const aligned = clamp(1 - Math.abs((D.dir > 0 ? 0 : -Math.PI) - D.yaw) / 1.3, 0, 1);
+        D.sit += clamp((!moving && !going && D.still > 0.35 ? 1 : 0) - D.sit, -dt * 4.5, dt * 2.6); D.still = moving ? 0 : D.still + dt;
+        const speed = moving ? clamp((going && want !== D.x ? W.v * 0.95 : 0) + far * 2.8, 0.5, 8.4) * aligned * (1 - D.sit) : 0; D.v += (speed - D.v) * Math.min(1, dt * (speed > D.v ? 6 : 10));
+        let dx = Math.min(D.v * dt, far); D.x += dx * Math.sign(gap || 1);
+        const run = smooth(2.2, 5.5, D.v), duty = mix(0.56, 0.4, run), reach = mix(0.17, 0.3, clamp(D.v / 4.5, 0, 1)), sl = roadSlope(D.x); D.phase = (D.phase + (dx * Math.hypot(1, sl) * duty) / (SIZE * 2 * reach) + (moving || going ? 1 - aligned : 0) * dt * 1.4) % 1;
+        D.amp += ((moving ? 1 : 0) - D.amp) * Math.min(1, dt * 9);
+        const A = D.amp, go = A * clamp(D.v / 0.6, 0, 1), s = D.sit * D.sit * (3 - 2 * D.sit), br = Math.sin(T0 * 5.2) * (1 - 0.6 * go), bob = 0.022 * go * Math.cos(D.phase * TAU * 2 + 0.6);
+        const depth = 0.42; root.position.set(D.x, roadY(D.x), roadZ(D.x) + depth); root.rotation.set(0, D.yaw - Math.atan(sl), 0);
+
+        /* the back: level when standing, reared up when sitting */
+        const stand = [[-0.43, 0.55, 0], [-0.33, 0.585, 0], [-0.14, 0.575, 0], [0.06, 0.55, 0], [0.22, 0.555, 0], [0.36, 0.59, 0]], seat = [[-0.3, 0.09, 0], [-0.265, 0.18, 0], [-0.17, 0.32, 0], [-0.05, 0.45, 0], [0.05, 0.56, 0], [0.13, 0.665, 0]];
+        const spine = stand.map((p, k) => { const q = v3(p, seat[k], s); q.y += bob * (k < 3 ? 1 : -0.7) + 0.003 * br * (k > 2 ? 1 : 0); return q; });
+        trunk(smoothPts(spine, 14), UP);
+        const nb = v3([0.24, 0.6, 0], [0.05, 0.58, 0], s), hb = v3([0.5, 0.86, 0], [0.235, 0.96, 0], s); hb.y += -bob * 0.8 + 0.004 * br - 0.05 * run; hb.x += 0.04 * run;
+        const nm = V((nb.x + hb.x) / 2 - 0.015, (nb.y + hb.y) / 2 + 0.03, 0), np = smoothPts([nb, nm, hb], 8); neck(np, UP);
+        const nd = V(0, 0, 0).subVectors(np[5], np[3]).normalize(); collar.position.copy(np[4]); collar.quaternion.setFromUnitVectors(Y, nd);
+
+        /* the head: ahead on the road; at rest at the reader, now and then up at the walker */
+        const beat = (T0 * 0.13) % 1, upAt = awe ? 1 : smooth(0.55, 0.6, beat) * (1 - smooth(0.8, 0.85, beat)), k = Math.min(1, dt * 7), side = W.x < D.x ? 1 : -1;
+        const toWalker = Math.atan2(depth, (W.x - D.x) || 0.01) - D.yaw, yawTo = clamp(Math.atan2(Math.sin(toWalker), Math.cos(toWalker)), -1.35, 1.35);
+        D.look += (s * mix(-0.5 + 0.25 * Math.sin(T0 * 0.31), yawTo, upAt) - D.look) * k; D.up += (s * upAt * 0.42 - D.up) * k; D.tilt += (s * (awe ? 0.34 * side : 0.1 * Math.sin(T0 * 0.23)) - D.tilt) * k;
+        head.position.copy(hb).add(V(0.045, 0.035, 0)); head.rotation.set(D.tilt, D.look, D.up - 0.1 * (1 - s) - 0.02 * br * s, 'YXZ');
+        jaw.rotation.z = -(awe ? 0.08 : 0.3 + 0.05 * br); ears.forEach((e, n) => { e.rotation.x = (n ? 1 : -1) * 0.16 - 0.3 * run + 0.02 * br; });
+
+        /* legs: the diagonal pairs go together */
+        for (let n = 0; n < 2; n++) {
+          const z = n ? -0.095 : 0.095;
+          for (let hind = 0; hind < 2; hind++) {
+            const f = foot((D.phase + (n ^ hind ? 0.5 : 0)) % 1, duty, reach, mix(0.09, 0.15, run)), fx = f.x * go, fy = (f.y + f.heel * 0.5) * A;
+            if (!hind) {
+              const sh = v3([0.23, 0.5, z], [0.07, 0.47, z * 1.05], s), paw = v3([0.25 + fx, 0.036 + fy, z * (1 - 0.25 * go)], [0.19 + (n ? 0.03 : 0), 0.036, z * 0.9], s), wrist = V(paw.x - 0.02 - 0.05 * f.y * 5 * A, paw.y + 0.07, paw.z);
+              const el = joint(sh, wrist, 0.23, 0.215, V(-1, 0.1, 0)); fronts[n](smoothPts([sh, el, wrist, paw], 8), X); paws[n].position.copy(paw); paws[n].rotation.set(0, 0, f.pitch * go * 0.7);
+            } else {
+              const hip = v3([-0.29, 0.5, z * 0.95], [-0.16, 0.2, z * 1.25], s), paw = v3([-0.34 + fx, 0.036 + fy, z * (1 - 0.2 * go)], [0.09, 0.036, z * 1.75], s), hock = V(paw.x + mix(-0.075 - 0.05 * f.y * 5 * A, -0.2, s), paw.y + mix(0.165, 0.035, s), mix(paw.z, z * 1.55, s));
+              const kn = joint(hip, hock, 0.235, 0.235, V(1, 0.35, z * 2.2 * s)); hinds[n](smoothPts([hip, kn, hock, paw], 10), X); paws[2 + n].position.copy(paw); paws[2 + n].rotation.set(0, 0, f.pitch * go * 0.7);
+            }
+          }
+        }
+
+        /* the tail: down in a curve, swinging; swept along the ground when he sits */
+        D.wag += dt * (awe ? 5 : W.hail > 0 ? 15 : 7); const wag = Math.sin(D.wag) * (W.hail > 0 ? 0.13 : 0.07);
+        const down = [[-0.44, 0.575, 0], [-0.55, 0.54, wag * 0.4], [-0.64, 0.43 + 0.13 * run, wag], [-0.71, 0.32 + 0.22 * run, wag * 1.8], [-0.79, 0.27 + 0.27 * run, wag * 2.4]], swept = [[-0.29, 0.1, 0], [-0.42, 0.075, 0.03 + wag * 0.5], [-0.54, 0.08, 0.09 + wag * 1.2], [-0.64, 0.08, 0.17 + wag * 2], [-0.7, 0.085, 0.27 + wag * 2.6]];
+        brush(smoothPts(down.map((p, i) => v3(p, swept[i], s)), 9), UP);
+        return moving || D.sit < 1;
+      }
+      return { D, step, put, root };
     })();
 
     /* ==== the portal ========================================================= */
@@ -1129,7 +1252,7 @@
       else if (L.on === 'walk') {
         S.cap = Math.abs(S.x - L.px) < 0.6 ? 3.2 : 4.6;     // slower across the threshold: this is the moment to see
         if ((S.x - L.px) * L.dir > 0.22) {                 // half in, half out: change places
-          const to = L.to - L.dir * 1.75; L.shift = to - L.px; S.x += L.shift; cam.x += L.shift; L.px = to; goal = L.to; L.on = 'wipe'; L.wipe = 0; if (L.cb.swap) L.cb.swap();
+          const to = L.to - L.dir * 1.75; L.shift = to - L.px; S.x += L.shift; caesar.D.x += L.shift; cam.x += L.shift; L.px = to; goal = L.to; L.on = 'wipe'; L.wipe = 0; if (L.cb.swap) L.cb.swap();
         }
       } else if (L.on === 'wipe') { L.wipe += dt / 0.6; if (L.wipe >= 1) { L.wipe = -1; L.on = ''; L.act = 0; L.open = 0; portal.visible = false; setCut(ALL_BONE); walker.wear(false, true); if (L.cb.arrive) L.cb.arrive(); } }
       if (L.on) standPortal(L.px);
@@ -1260,13 +1383,14 @@
     const lens = () => ({ z: roadZ(cam.x) * 0.6 - roadZ(walker.S.x), y: Math.max(0, roadY(cam.x)) * 0.7 - roadY(walker.S.x) });   // how the walker sits in the frame
     /* one picture; while the portal widens it is two, the old place and the new
        one inside the hole, framed so that the walker lines up across the edge */
+    const heel = (dt, to) => caesar.step(dt, walker.S, to, L.act >= 0 && L.hits < 2, opt && opt.reduced ? 1.3 : time);
     function paint() {
       const t = opt && opt.reduced ? 1.3 : time, hole = post.uniforms.uHole.value; hole.set(0, 0, 0, 0); U.uTime.value = t;
       if (L.wipe >= 0) {
-        const S = walker.S, d = L.shift, here = goal; S.x -= d; cam.x -= d; const a = lens();
-        walker.step(0, here - d, time); aim(0, 0); standPortal(L.px - d); animate(t); draw();
-        S.x += d; cam.x += d; const b = lens(); L.zo = a.z - b.z; L.yo = a.y - b.y;
-        walker.step(0, here, time); aim(L.zo, L.yo); standPortal(L.px);
+        const S = walker.S, d = L.shift, here = goal; S.x -= d; caesar.D.x -= d; cam.x -= d; const a = lens();
+        walker.step(0, here - d, time); heel(0, here - d); aim(0, 0); standPortal(L.px - d); animate(t); draw();
+        S.x += d; caesar.D.x += d; cam.x += d; const b = lens(); L.zo = a.z - b.z; L.yo = a.y - b.y;
+        walker.step(0, here, time); heel(0, here); aim(L.zo, L.yo); standPortal(L.px);
         const w = post.uniforms.uRes.value, c = portal.position.clone().project(camera), u = V(portal.position.x, portal.position.y + PR, portal.position.z).project(camera);
         const r0 = Math.max(4, (u.y - c.y) * 0.5 * w.y), R = Math.hypot(w.x, w.y) * 1.15, e = Math.pow(smooth(0, 1, L.wipe), 1.15);
         hole.set((c.x * 0.5 + 0.5) * w.x, (c.y * 0.5 + 0.5) * w.y, r0 * TILT * Math.pow(R / (r0 * TILT), e), r0 * Math.pow(R / r0, e));
@@ -1281,13 +1405,13 @@
       SPACING, state: walker.S, cam, renderer,
       goTo(x) { if (!L.on) goal = x; },
       leap, get leaping() { return !!L.on; },
-      jump(x) { if (L.on) return; goal = x; walker.S.x = x; cam.x = x; walker.S.v = 0; },
+      jump(x) { if (L.on) return; goal = x; walker.S.x = x; caesar.put(x); cam.x = x; walker.S.v = 0; },
       setPanel(p) { panel = p; },
       look(x, y) { cam.tx = x; cam.ty = y; },
       resize,
       /* advance and draw; returns true while the walker is busy */
       frame(dt, noDraw) {
-        time += dt; leapStep(dt); const busy = walker.step(dt, goal, time); track(dt); if (!noDraw) paint(); return busy || !!L.on || L.act >= 0 || L.grow >= 0 || L.open > 0 || L.view > 0.01;
+        time += dt; leapStep(dt); const busy = walker.step(dt, goal, time), trot = heel(dt, goal); track(dt); if (!noDraw) paint(); return busy || trot || !!L.on || L.act >= 0 || L.grow >= 0 || L.open > 0 || L.view > 0.01;
       },
       /* if frames come slowly, print smaller: fewer pixels, same picture */
       pace(ms) { slow = slow * 0.93 + ms * 0.07; if (++seen > 45 && slow > 25 && budget > 5e5) { budget *= 0.72; seen = 0; resize(); } },
