@@ -38,7 +38,7 @@
 .rb-folio .ribbon-cv:hover, .rb-folio .ribbon-cv:focus-visible { color: #fff; background: #8e2716; }
 .rb-folio .ribbon:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
 @media (max-width: 560px) {
-  .rb-folio .scroll-links { grid-column: 1 / 3; grid-row: auto; justify-content: center; gap: 0.3529rem; flex-wrap: nowrap; }
+  .rb-folio .scroll-links { grid-column: 1 / 3; grid-row: auto; justify-content: center; gap: 0.3529rem; flex-wrap: wrap; }
   .rb-folio .ribbon { padding: .5em .7em .52em; font-size: .86rem; letter-spacing: .03em; white-space: nowrap; }
 }
 
