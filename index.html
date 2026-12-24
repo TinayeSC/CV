@@ -611,6 +611,22 @@
 
       <div class="grid entries">
         <article class="card">
+          <p class="meta">Sept 2026 · Remote</p>
+          <h3>AI Chessathon</h3>
+          <p>An <b>AI chess hackathon</b> combines three of my favourite things, so even though it was remote, I put my job applications on hold to take part. I spent the first two days coding my agent completely by hand. I took a somewhat <b>Prolog-like approach</b>, using logic to define and label good positions instead of training a neural network on a bank of games. My hand-designed agents performed really well against the Optiver bots, but were hit or miss against other hackers' agents, especially in the opening. So I had my agent look up its first few moves in an <b>opening book</b>, which left it a lot more time for the middlegame and endgame.</p>
+          <p>That helped for about a day, and then everyone else's agents suddenly became a lot better (a sign that their models had finally finished training!). I tried to train a model of my own to work alongside my hand-written logic, but the competition had pulled too far ahead, and my ranking dropped by over 100 places in a day.</p>
+          <p>The end product was a <b>Python</b> agent that plays its opening from a book built from strong players' games on Lichess, then searches as many moves ahead as its clock allows. It scores each position mostly with my hand-written rules, such as material, control of the centre, king safety and passed pawns, blended with a small <b>neural network</b>.</p>
+          <p>Sadly, I had to miss the last few days because of job interviews, but it was still a lot of fun. It also changed my perspective on what makes a good chess move: you can judge a position objectively by its features, without having to calculate every possible move ahead. Click <a href="https://github.com/TinayeSC/AI-Chessathon" target="_blank" rel="noopener">here</a> to see the code.</p>
+          <div class="demo demo-tall" data-demo="chessathon-demo/index.html" data-title="AI Chessathon: my bot against minimax">
+            <button class="demo-play" type="button" aria-label="Load the AI Chessathon game replay">
+              <span class="demo-ico">▶</span>
+              <span>Watch my bot play a game</span>
+              <span class="demo-note">against the minimax starter bot · replayed after the event</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="card">
           <h3>Oxford ETH Hackathon 2026</h3>
           <p>With the same amazing team as the previous years' ETH Oxford, we sought to attempt a main track bounty. Our final creation birthed a new approach to <b>Prediction Markets</b> which is slightly more gamified and produces more valuable information on users' beliefs and opinions. We coined the name <b>"Opinion Markets"</b> for this new approach. Our project <b>He(a)rd</b> won the prize for the <b>New Consumer Primitives</b> main track earning us funding to continue working on the project in the future. Click <a href="https://www.linkedin.com/feed/update/urn:li:activity:7428794874986143744/" target="_blank">here</a> to read more.</p>
         </article>
