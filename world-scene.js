@@ -1129,7 +1129,7 @@
       }
       const smoothPts = (pts, n) => new T.CatmullRomCurve3(pts, false, 'centripetal').getPoints(n - 1);
       const trunk = hose([0.02, 0.1, 0.148, 0.167, 0.17, 0.168, 0.17, 0.18, 0.192, 0.2, 0.196, 0.172, 0.12, 0.02], 22, 0.07, (u, s, n) => (s > 0.12 + n * 0.35 - (u > 0.3 && u < 0.66 ? 0.32 : 0) && u > 0.14 && u < 0.94 ? (n > 0.6 ? GRIZ : DARK) : s < -0.55 || u > 0.93 ? CREAM : u < 0.2 ? RUST : TAN));
-      const neck = hose([0.15, 0.178, 0.184, 0.174, 0.156, 0.138, 0.122, 0.085], 20, 0.14, (u, s, n) => (s > 0.2 + n * 0.35 && u < 0.6 ? (n > 0.5 ? GRIZ : DARK) : s < -0.1 + n * 0.2 ? CREAM : u > 0.6 ? RUST : TAN));
+      const neck = hose([0.13, 0.145, 0.145, 0.138, 0.125, 0.11, 0.095, 0.07], 20, 0.04, (u, s, n) => (s > 0.2 + n * 0.35 && u < 0.6 ? (n > 0.5 ? GRIZ : DARK) : s < -0.1 + n * 0.2 ? CREAM : u > 0.6 ? RUST : TAN));
       const brush = hose([0.035, 0.055, 0.076, 0.094, 0.104, 0.102, 0.088, 0.06, 0.008], 12, 0.18, (u, s, n) => (s > 0.2 && u < 0.6 && n > 0.35 ? DARK : n > 0.72 ? TAN : RUST));
       const fronts = [0, 1].map(() => hose([0.088, 0.094, 0.078, 0.058, 0.048, 0.043, 0.041, 0.044], 10, 0.02, (u) => (u < 0.4 ? TAN : CREAM)));
       const hinds = [0, 1].map(() => hose([0.1, 0.138, 0.13, 0.096, 0.064, 0.05, 0.045, 0.041, 0.04, 0.044], 12, 0.03, (u, s, n) => (u < 0.25 && n > 0.6 ? RUST : u < 0.62 ? TAN : CREAM)));
@@ -1137,7 +1137,25 @@
         const b = new Block(); b.add(ball(0.048, 12), CREAM, 0.022, 0.0, 0, { s: [1.45, 0.72, 1.02] }); for (let k = 0; k < 4; k++) { const z = (k - 1.5) * 0.024; b.add(ball(0.0165, 8), CREAM, 0.08 - Math.abs(k - 1.5) * 0.008, -0.008, z, { s: [1.2, 0.95, 0.9] }); b.add(ball(0.006, 6), MASK, 0.101 - Math.abs(k - 1.5) * 0.008, -0.013, z); }
         return b.mesh(M.face, root);
       });
-      const collar = new Block().add(new T.TorusGeometry(0.163, 0.0145, 7, 26), '#5a3420', 0, 0, 0, { rx: Math.PI / 2 }).add(tube([[0.158, -0.005, 0.02], [0.192, -0.045, 0.035], [0.205, -0.1, 0.04]], [0.012, 0.014, 0.01], 6), '#5a3420').add(box(0.014, 0.032, 0.036), C.brass, 0.174, 0, -0.012).mesh(M.face, root);
+      const collar = new Block().add(new T.TorusGeometry(0.238, 0.0155, 7, 36), '#5a3420', 0, 0, 0, { rx: Math.PI / 2 }).add(tube([[0.236, -0.005, 0.02], [0.262, -0.045, 0.035], [0.268, -0.1, 0.04]], [0.012, 0.014, 0.01], 6), '#5a3420').add(box(0.014, 0.032, 0.036), C.brass, 0.25, 0, -0.012).mesh(M.face, root);
+
+      /* the ruff: soft layers of fur round the neck, each ending in ragged locks; +x is the throat, -x the nape */
+      const ruff = (function () {
+        const b = new Block(), ROWS = 6;
+        // top, its radius, hem, its radius, locks, depth of the locks
+        [[-0.02, 0.15, -0.2, 0.232, 17, 0.075], [0.06, 0.13, -0.105, 0.236, 16, 0.07], [0.13, 0.1, -0.02, 0.214, 14, 0.065], [0.17, 0.08, 0.055, 0.172, 12, 0.05]].forEach(([y0, r0, y1, r1, locks, deep], tier) => {
+          const seg = locks * 6, pos = [], idx = [], tone = [];
+          for (let t = 0; t <= ROWS; t++) for (let k = 0; k <= seg; k++) {
+            const m = (k % seg) / 6, one = Math.floor(m), a = (m / locks) * TAU, q = noise(one * 2.7 + tier * 13, tier * 4.1 + 3), tip = 1 - Math.abs((m - one) * 2 - 1), u = t / ROWS, front = Math.cos(a);
+            const hem = y1 - deep * (0.55 + 0.9 * q) * (tip - 0.4) - 0.03 * front, R = mix(r0, r1 * (0.95 + 0.1 * q), Math.pow(Math.sin(u * Math.PI / 2), 0.75)) * (1 + 0.035 * (tip - 0.5) * u);
+            pos.push(front * R, mix(y0, hem, u), Math.sin(a) * R); tone.push([front, q, u]);
+          }
+          for (let t = 0; t < ROWS; t++) for (let k = 0; k < seg; k++) { const a = t * (seg + 1) + k, c = a + seg + 1; idx.push(a, a + 1, c, c, a + 1, c + 1); }
+          const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+          b.add(g, (p, k) => { const [f, q, u] = tone[k]; return f > 0.05 + 0.25 * q ? (u > 0.85 ? '#cfae78' : q > 0.7 ? '#e2c48e' : CREAM) : f < -0.35 - 0.2 * q ? (tier > 2 ? RUST : u > 0.75 ? GRIZ : DARK) : u > 0.85 ? '#a56f38' : q > 0.6 ? '#dba566' : TAN; });
+        });
+        return b.mesh(M.ear, root);
+      })();
 
       const head = new T.Group(), jaw = new T.Group(); root.add(head); head.scale.setScalar(1.2); head.add(jaw); jaw.position.set(0.045, -0.035, 0);
       {
@@ -1192,9 +1210,9 @@
         const stand = [[-0.43, 0.55, 0], [-0.33, 0.585, 0], [-0.14, 0.575, 0], [0.06, 0.55, 0], [0.22, 0.555, 0], [0.36, 0.59, 0]], seat = [[-0.3, 0.09, 0], [-0.265, 0.18, 0], [-0.17, 0.32, 0], [-0.05, 0.45, 0], [0.05, 0.56, 0], [0.13, 0.665, 0]];
         const spine = stand.map((p, k) => { const q = v3(p, seat[k], s); q.y += bob * (k < 3 ? 1 : -0.7) + 0.003 * br * (k > 2 ? 1 : 0); return q; });
         trunk(smoothPts(spine, 14), UP);
-        const nb = v3([0.24, 0.6, 0], [0.05, 0.58, 0], s), hb = v3([0.5, 0.86, 0], [0.235, 0.96, 0], s); hb.y += -bob * 0.8 + 0.004 * br - 0.05 * run; hb.x += 0.04 * run;
+        const nb = v3([0.22, 0.6, 0], [0.05, 0.57, 0], s), hb = v3([0.44, 0.795, 0], [0.19, 0.85, 0], s); hb.y += -bob * 0.8 + 0.004 * br - 0.05 * run; hb.x += 0.04 * run;
         const nm = V((nb.x + hb.x) / 2 - 0.015, (nb.y + hb.y) / 2 + 0.03, 0), np = smoothPts([nb, nm, hb], 8); neck(np, UP);
-        const nd = V(0, 0, 0).subVectors(np[5], np[3]).normalize(); collar.position.copy(np[4]); collar.quaternion.setFromUnitVectors(Y, nd);
+        const nd = V(0, 0, 0).subVectors(np[6], np[2]).normalize(); ruff.position.copy(np[4]); ruff.quaternion.setFromUnitVectors(Y, nd); collar.position.copy(np[4]).addScaledVector(nd, -0.115); collar.quaternion.copy(ruff.quaternion);
 
         /* the head: ahead on the road; at rest at the reader, now and then up at the walker */
         const beat = (T0 * 0.13) % 1, upAt = awe ? 1 : smooth(0.55, 0.6, beat) * (1 - smooth(0.8, 0.85, beat)), k = Math.min(1, dt * 7), side = W.x < D.x ? 1 : -1;
