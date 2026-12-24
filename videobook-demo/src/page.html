@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filmbook: Herodotus</title>
+<meta name="claude:search" content="A filmbook of the opening of Herodotus' Histories: ten minutes of narration with artworks projected as orbitable point-cloud holograms above an open book. Press play to listen, drag to orbit, step between eighteen scenes. Dark room, blue projector light. Also called a video book or hologram audiobook.">
+<style>
+  :root{
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Helvetica,Arial,sans-serif;
+    --ink:#eaf1f8; --mid:#a9bccd; --dim:#7f93a7; --beam:#8cc8f5; --bg:#020408;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+  canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  body.embed canvas{touch-action:pan-y}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--beam);outline-offset:3px}
+
+  #cap{position:fixed;left:34px;bottom:104px;z-index:5;pointer-events:none;max-width:min(36ch,27vw);
+    transition:opacity .45s}
+  #cap.swap{opacity:0}
+  .c-title{font:400 clamp(24px,2.5vw,36px)/1.08 var(--serif);letter-spacing:-.012em;margin:0;
+    text-wrap:balance;text-shadow:0 2px 24px #000}
+  .c-scene{font-size:14px;line-height:1.5;color:var(--mid);margin-top:.7em;text-shadow:0 1px 12px #000}
+  .c-prov{margin-top:1em;padding-top:.85em;border-top:1px solid rgba(140,190,235,.2);
+    font-size:13px;line-height:1.45;color:var(--mid);pointer-events:auto;text-shadow:0 1px 12px #000}
+  .c-prov .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .c-prov .cred{display:block;margin-top:.4em;font-size:12px;color:var(--dim)}
+  .c-prov a{color:var(--beam);text-underline-offset:3px}
+
+  #bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;
+    display:flex;align-items:center;gap:6px;height:56px;padding:0 14px 0 6px;
+    width:min(780px,calc(100vw - 32px));border-radius:999px;
+    background:rgba(8,14,22,.72);border:1px solid rgba(150,200,240,.16);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  #bar button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;
+    cursor:pointer;display:grid;place-items:center}
+  #bar button:hover{background:rgba(150,200,240,.13)}
+  #bar #play{background:var(--ink);color:#05080d}
+  #bar #play:hover{background:#fff}
+  #bar svg{width:18px;height:18px;fill:currentColor}
+  #play .pause,body.playing #play .go{display:none}
+  body.playing #play .pause{display:block}
+  #track{position:relative;flex:1;height:44px;margin:0 8px;cursor:pointer;touch-action:none}
+  #rail,#fill{position:absolute;left:0;top:21px;height:2px;border-radius:2px}
+  #rail{right:0;background:rgba(170,205,235,.2)}
+  #fill{width:0;background:var(--beam)}
+  .tick{position:absolute;top:17px;width:2px;height:10px;margin-left:-1px;border-radius:1px;
+    background:rgba(190,215,240,.42);transition:height .25s,top .25s,background .25s}
+  .tick.on{background:var(--beam);height:20px;top:12px}
+  .num{font-size:13px;color:var(--mid);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  #hud{position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:8;font-size:13px;
+    background:rgba(8,14,22,.8);border:1px solid rgba(150,200,240,.2);border-radius:999px;
+    padding:8px 16px;opacity:0;transition:opacity .3s;pointer-events:none;font-variant-numeric:tabular-nums}
+  #hud.show{opacity:1}
+  #help{position:fixed;top:18px;right:18px;z-index:9;width:44px;height:44px;border-radius:50%;
+    border:1px solid rgba(150,200,240,.2);background:rgba(8,14,22,.6);color:var(--mid);cursor:pointer}
+  #help:hover{color:#fff}
+  #keys{position:fixed;top:72px;right:18px;z-index:9;margin:0;padding:16px 20px;border-radius:14px;
+    background:rgba(8,14,22,.92);border:1px solid rgba(150,200,240,.2);font-size:13px;
+    display:grid;grid-template-columns:auto auto;gap:7px 18px;color:var(--mid)}
+  #keys[hidden]{display:none}
+  #keys dt{color:var(--ink);font-weight:600}
+  #keys dd{margin:0}
+
+  #boot{position:fixed;inset:0;z-index:20;display:grid;place-items:end center;padding:0 24px 15vh;border:0;
+    width:100%;background:linear-gradient(transparent 45%,rgba(2,4,8,.85));cursor:pointer;
+    transition:opacity .7s;text-align:center}
+  #boot.gone{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+  #boot b{display:block;font:400 clamp(30px,4.6vw,58px)/1.05 var(--serif);letter-spacing:-.015em;
+    text-shadow:0 2px 30px #000}
+  #boot span{display:block;margin-top:14px;font-size:15px;color:var(--mid);text-shadow:0 1px 12px #000}
+  body:not(.embed):not(.begun) #cap,body:not(.embed):not(.begun) #bar,
+  body:not(.embed):not(.begun) #help{opacity:0;pointer-events:none}
+  #bar,#help{transition:opacity .7s}
+
+  /* embed mode (?embed=1): a work, not an app. No transport, no keys. */
+  body.embed #bar,body.embed #help,body.embed #keys{display:none}
+  body.embed #cap{left:22px;bottom:20px;max-width:min(38ch,60vw)}
+  body.embed .c-title{font-size:clamp(19px,2vw,26px)}
+  body.embed .c-scene,body.embed .c-prov .desc{display:none}
+  body.embed .c-prov{margin-top:.5em;padding-top:.5em}
+  body.embed #boot{background:none;inset:18px 20px auto auto;width:auto;padding:0}
+  body.embed #boot b{display:none}
+  body.embed #boot span{margin:0;font-size:13px;padding:8px 14px;border-radius:999px;
+    background:rgba(8,14,22,.7);border:1px solid rgba(150,200,240,.2)}
+
+  @media(max-width:760px){
+    body:not(.embed) #cap{left:0;right:0;bottom:0;max-width:none;padding:44px 20px 90px;
+      background:linear-gradient(transparent,rgba(2,4,8,.88) 34%)}
+    body:not(.embed) .c-scene{display:none}
+    .c-title{font-size:25px}
+    .c-prov .desc{-webkit-line-clamp:2}
+    #bar{bottom:14px;padding-right:12px;gap:0}
+    #count{display:none}
+    #boot{padding-bottom:20vh}
+  }
+  @media(max-height:560px){ .c-scene,.c-prov .desc{display:none} }
+</style>
+</head>
+<body>
+
+<button id="help" type="button" aria-label="Keyboard controls" aria-expanded="false" aria-controls="keys">?</button>
+<dl id="keys" hidden>
+  <dt>drag</dt><dd>orbit</dd>
+  <dt>scroll, pinch</dt><dd>move closer</dd>
+  <dt>&larr; &rarr;</dt><dd>previous, next scene</dd>
+  <dt>space</dt><dd>play, pause</dd>
+  <dt>h</dt><dd>original colour</dd>
+  <dt>[ ]</dt><dd>depth</dd>
+  <dt>k l</dt><dd>distortion</dd>
+  <dt>b</dt><dd>beam</dd>
+  <dt>g</dt><dd>isolate subject</dd>
+  <dt>s</dt><dd>sharpen</dd>
+  <dt>- =</dt><dd>brightness</dd>
+  <dt>x, 9 0</dt><dd>slide click, volume</dd>
+  <dt>r</dt><dd>reset view</dd>
+</dl>
+<div id="hud" role="status"></div>
+
+<div id="cap">
+  <h1 class="c-title"></h1>
+  <div class="c-scene"></div>
+  <div class="c-prov"></div>
+</div>
+
+<div id="bar">
+  <button id="prev" type="button" aria-label="Previous scene"><svg viewBox="0 0 18 18"><path d="M4 3h2v12H4zM15 3v12L7 9z"/></svg></button>
+  <button id="play" type="button" aria-label="Play or pause"><svg class="go" viewBox="0 0 18 18"><path d="M5 2.5v13L15.5 9z"/></svg><svg class="pause" viewBox="0 0 18 18"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg></button>
+  <button id="next" type="button" aria-label="Next scene"><svg viewBox="0 0 18 18"><path d="M12 3h2v12h-2zM3 3v12l8-6z"/></svg></button>
+  <div id="track"><div id="rail"></div><div id="fill"></div></div>
+  <span class="num" id="time">0:00 / 0:00</span>
+  <span class="num" id="count" style="margin-left:12px"></span>
+</div>
+<audio id="audio" src="narration.mp3" preload="metadata"></audio>
+
+<button id="boot" type="button"><div><b>Herodotus, Histories</b><span>Tap to begin the narration</span></div></button>
+

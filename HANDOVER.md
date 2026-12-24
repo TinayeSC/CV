@@ -247,6 +247,12 @@ Demo asset folders in the repo: `dissertation-demo/`, `ipcv-demo/` (cw1/cw2), `w
   loop, webp product shots, the 29-page PDF lookbook rasterised to webp) — ~1.3 MB in total.
 
 
+- **Filmbook demo (`videobook-demo/`):** source is in `videobook-demo/src/` (`page.html`, `app.js`,
+  `elements.json`, images and depth maps); `node videobook-demo/build.mjs` inlines it into
+  `index.html`. The build no longer reads `~/Github/videobook`, so renderer changes made there do
+  not arrive here by themselves. `#scene-7` opens the seventh scene; `?embed=1&dwell=8` is the
+  silent, self-advancing version the CV card uses.
+
 - **Scotland Yard demo (`scotland-yard-demo/`):** one self-contained file, no assets. Covers
   **both** repos: `~/Github/Scotland-Yard` (cw-model, the pair-programmed rules engine, plus
   the finished cw-ai) and `~/Github/ScotlandYard-AI` (the standalone repo the AI was built in,

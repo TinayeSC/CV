@@ -1,0 +1,834 @@
+[
+ {
+  "surface": "Bust of Herodotus",
+  "scene": "Embodies Herodotus' role as a historian chronicling human events",
+  "kind": "sculpture",
+  "dimensional": true,
+  "queries": [
+   "Bust of Herodotus",
+   "Metropolitan Museum of Art",
+   "ancient historian sculpture"
+  ],
+  "anchor": "[0:34] This is the display of the inquiry of Herodotus of Halicarnassus",
+  "t0": 34.26,
+  "located": "exact",
+  "type": "object",
+  "image": "media/bust-of-herodotus-ancient-roman-busts-in-the-neues-museum-jp.jpg",
+  "query": "Bust of Herodotus",
+  "rung": 0,
+  "clip": 0.323,
+  "source": {
+   "source": "commons",
+   "page": "Bust of Herodotus-Ancient Roman busts in the Neues Museum.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Bust_of_Herodotus-Ancient_Roman_busts_in_the_Neues_Museum.jpg"
+  },
+  "prov": {
+   "ObjectName": "Bust of Herodotus-Ancient Roman busts in the Neues Museum",
+   "ImageDescription": "Bust of Herodotus at the Neues Museum",
+   "Artist": "Yair Haklai",
+   "DateTimeOriginal": "2019-07-27 13:06:33",
+   "Credit": "Own work",
+   "LicenseShortName": "CC BY-SA 4.0"
+  },
+  "depth": "depth/bust-of-herodotus-ancient-roman-busts-in-the-neues-museum-jp.png"
+ },
+ {
+  "surface": "Phoenician ship relief from a Roman sarcophagus",
+  "scene": "Illustrates Phoenician maritime trade in the Mediterranean",
+  "kind": "relief",
+  "dimensional": false,
+  "queries": [
+   "Phoenician ship relief",
+   "Roman sarcophagus",
+   "ancient trade"
+  ],
+  "anchor": "[0:57] The Phoenicians came to Argos",
+  "t0": 86.94,
+  "located": "exact",
+  "type": "image",
+  "image": "media/relief-depicting-thin-gypsum-wall-panel-shows-a-phoenician-w.jpg",
+  "query": "Phoenician ship relief",
+  "rung": 0,
+  "clip": 0.28,
+  "source": {
+   "source": "commons",
+   "page": "Relief depicting thin gypsum wall panel shows a Phoenician war galley sailing down the Euphrates River.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Relief_depicting_thin_gypsum_wall_panel_shows_a_Phoenician_war_galley_sailing_down_the_Euphrates_River.jpg"
+  },
+  "prov": {
+   "ObjectName": "Relief depicting thin gypsum wall panel shows a Phoenician war galley sailing down the Euphrates River",
+   "ImageDescription": "The Phoenicians were expert boat builders and sailors. They made some of the finest ships in the ancient worId and embarked on far-flung trading expeditions, establishing Phoenician colonies across the Mediterranean. Thin gypsum wall panel shows a Phoenician war galley sailing down the Euphrates River. The ship was pro",
+   "Artist": "SpeakingArch",
+   "DateTimeOriginal": "2026-07-15",
+   "Credit": "Own work",
+   "LicenseShortName": "CC BY-SA 4.0"
+  },
+  "depth": "depth/relief-depicting-thin-gypsum-wall-panel-shows-a-phoenician-w.png"
+ },
+ {
+  "surface": "Bronze mirror with Phoenician scenes",
+  "scene": "Reflects Phoenician cultural influence in Greek art",
+  "kind": "object",
+  "dimensional": true,
+  "queries": [
+   "Bronze mirror",
+   "Phoenician scenes",
+   "Hellenistic art"
+  ],
+  "anchor": "[1:31] Many women came to the shore",
+  "t0": 97.52,
+  "located": "exact-loose",
+  "type": "object",
+  "image": "media/mirror-judgement-of-paris-louvre-bj1734-jpg.jpg",
+  "query": "Bronze mirror",
+  "rung": 0,
+  "clip": 0.279,
+  "source": {
+   "source": "commons",
+   "page": "Mirror Judgement of Paris Louvre Bj1734.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Mirror_Judgement_of_Paris_Louvre_Bj1734.jpg"
+  },
+  "prov": {
+   "ObjectName": "Mirror Judgement of Paris Louvre Bj1734",
+   "ImageDescription": "The Judgement of Paris. Bronze handle mirror, Etruscan artwork.",
+   "Artist": "Unknown artist Unknown artist",
+   "DateTimeOriginal": "between 4 th century and 3 rd century BC",
+   "Credit": "User:Jastrow , Own work , 2008-03-07",
+   "LicenseShortName": "CC BY 3.0"
+  },
+  "depth": "depth/mirror-judgement-of-paris-louvre-bj1734-jpg.png"
+ },
+ {
+  "surface": "Sarcophagus of the Two Brothers",
+  "scene": "Showcases abduction scenes mirroring Io's fate",
+  "kind": "sarcophagus",
+  "dimensional": true,
+  "queries": [
+   "abduction relief",
+   "ancient sarcophagus"
+  ],
+  "anchor": "[1:49] Io and others were seized and thrown into the ship",
+  "t0": 120.16,
+  "located": "exact",
+  "type": "object",
+  "image": null,
+  "query": "abduction relief",
+  "rung": null,
+  "clip": null,
+  "source": {}
+ },
+ {
+  "surface": "Relief from a Roman sarcophagus showing Europa and the bull",
+  "scene": "Matches the abduction of Europa by Greeks",
+  "kind": "relief",
+  "dimensional": false,
+  "queries": [
+   "Europa and the bull",
+   "Roman sarcophagus relief"
+  ],
+  "anchor": "[2:07] Greeks carried off the king's daughter Europa",
+  "t0": 146.06,
+  "located": "fuzzy 6/7",
+  "type": "image",
+  "image": "media/two-bacchantes-and-a-bull-vatican-museums-september-2015-1a-.jpg",
+  "query": "Europa and the bull",
+  "rung": 0,
+  "clip": 0.313,
+  "source": {
+   "source": "commons",
+   "page": "Two Bacchantes and a Bull (Vatican Museums) September 2015.1a.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Two_Bacchantes_and_a_Bull_(Vatican_Museums)_September_2015.1a.jpg"
+  },
+  "prov": {
+   "ObjectName": "Two Bacchantes and a Bull (Vatican Museums) September 2015.1a",
+   "ImageDescription": "Two bacchantes and a bull, probably a sacrificial one. Unknown Roman origin. Vatican Museums, Rome",
+   "Artist": "Alvesgaspar",
+   "DateTimeOriginal": "2015-09-09 12:18:37",
+   "Credit": "Own work",
+   "LicenseShortName": "CC BY-SA 4.0"
+  },
+  "depth": "depth/two-bacchantes-and-a-bull-vatican-museums-september-2015-1a-.png"
+ },
+ {
+  "surface": "Medea and the Colchian king relief",
+  "scene": "Depicts Medea's abduction and the Colchian king's demand",
+  "kind": "relief",
+  "dimensional": false,
+  "queries": [
+   "Medea relief",
+   "Colchian king",
+   "ancient sarcophagus"
+  ],
+  "anchor": "[2:54] The Colchian king sent a herald to demand reparation",
+  "t0": 175.46,
+  "located": "exact",
+  "type": "image",
+  "image": "media/relief-of-medea-and-the-peliades-berlin-ant-sk-925-det-02-jp.jpg",
+  "query": "Medea relief",
+  "rung": 0,
+  "clip": 0.285,
+  "source": {
+   "source": "commons",
+   "page": "Relief of Medea and the Peliades (Berlin Ant Sk 925) det 02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Relief_of_Medea_and_the_Peliades_(Berlin_Ant_Sk_925)_det_02.jpg"
+  },
+  "prov": {
+   "ObjectName": "Relief of Medea and the Peliades (Berlin Ant Sk 925) det 02",
+   "Artist": "Mark Landon",
+   "DateTimeOriginal": "2014-06-03",
+   "Credit": "Own work",
+   "LicenseShortName": "CC BY 4.0",
+   "Attribution": "Mark Landon / Wikimedia Commons"
+  },
+  "depth": "depth/relief-of-medea-and-the-peliades-berlin-ant-sk-925-det-02-jp.png"
+ },
+ {
+  "surface": "Sarcophagus with Helen's abduction scene",
+  "scene": "Matches the Greek capture of Helen",
+  "kind": "sarcophagus",
+  "dimensional": true,
+  "queries": [
+   "Helen abduction sarcophagus",
+   "ancient relief",
+   "Greek myth"
+  ],
+  "anchor": "[3:28] Alexandrus carried off Helen",
+  "t0": 208.78,
+  "located": "fuzzy 3/4",
+  "type": "object",
+  "image": "media/ancient-greece-marble-votive-relief-of-a-funerary-banquet-jp.jpg",
+  "query": "ancient relief",
+  "rung": 1,
+  "clip": 0.248,
+  "source": {
+   "source": "commons",
+   "page": "Ancient Greece Marble Votive Relief of a Funerary Banquet.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ancient_Greece_Marble_Votive_Relief_of_a_Funerary_Banquet.jpg"
+  },
+  "prov": {
+   "ObjectName": "Ancient Greece Marble Votive Relief of a Funerary Banquet",
+   "ImageDescription": "Athens Stone Sculpture Gallery, National Archaeological Museum of Greece, Athens, Greece. Complete indexed photo collection at WorldHistoryPics.com.",
+   "Artist": "Gary Todd from Xinzheng, China",
+   "DateTimeOriginal": "2016-07-20 20:43",
+   "Credit": "Ancient Greece Marble Funerary Banquet Relief",
+   "LicenseShortName": "CC0"
+  },
+  "depth": "depth/ancient-greece-marble-votive-relief-of-a-funerary-banquet-jp.png"
+ },
+ {
+  "surface": "Doryphoros by Polykleitos",
+  "scene": "Symbolizes Greek military prowess and the Trojan War's aftermath",
+  "kind": "sculpture",
+  "dimensional": true,
+  "queries": [
+   "Polykleitos sculpture",
+   "ancient Greek statue"
+  ],
+  "anchor": "[3:53] Greeks invaded Asia before the Persians attacked Europe",
+  "t0": 243.78,
+  "located": "fuzzy 7/8",
+  "type": "object",
+  "image": "media/herakles-polykleitos-musei-capitolini-mc1877-jpg.jpg",
+  "query": "Polykleitos sculpture",
+  "rung": 0,
+  "clip": 0.248,
+  "source": {
+   "source": "commons",
+   "page": "Herakles Polykleitos Musei Capitolini MC1877.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Herakles_Polykleitos_Musei_Capitolini_MC1877.jpg"
+  },
+  "prov": {
+   "ObjectName": "Herakles Polykleitos Musei Capitolini MC1877",
+   "ImageDescription": "Head of Heracles. Parian marble, Roman copy after a Greek original by Polycletus of 430 BC. From the area of the Verano Cemetary, 1887.",
+   "Artist": "Copy after Polycletus",
+   "Credit": "Marie-Lan Nguyen ( User:Jastrow ) 2009",
+   "LicenseShortName": "CC BY 2.5"
+  },
+  "depth": "depth/herakles-polykleitos-musei-capitolini-mc1877-jpg.png"
+ },
+ {
+  "surface": "Bronze statue of a warrior from the Hellenistic period",
+  "scene": "Represents the Greek armada that destroyed Priam's power",
+  "kind": "bronze",
+  "dimensional": true,
+  "queries": [
+   "Hellenistic bronze statue",
+   "warrior sculpture",
+   "ancient warfare"
+  ],
+  "anchor": "[4:07] Greeks recruited a great armada",
+  "t0": 276.16,
+  "located": "fuzzy 4/5",
+  "type": "object",
+  "image": "media/ancient-warfare-mural-9884698933-jpg.jpg",
+  "query": "ancient warfare",
+  "rung": 2,
+  "clip": 0.315,
+  "source": {
+   "source": "commons",
+   "page": "Ancient Warfare Mural (9884698933).jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ancient_Warfare_Mural_(9884698933).jpg"
+  },
+  "prov": {
+   "ObjectName": "Ancient Warfare Mural (9884698933)",
+   "ImageDescription": "Military Museum: Ancient Weapons. Complete indexed photo collection at WorldHistoryPics.com.",
+   "Artist": "Gary Todd from Xinzheng, China",
+   "DateTimeOriginal": "2011-04-09 09:53",
+   "Credit": "Ancient Warfare Mural",
+   "LicenseShortName": "CC0"
+  },
+  "depth": "depth/ancient-warfare-mural-9884698933-jpg.png"
+ },
+ {
+  "surface": "Bronze statue of a Persian king",
+  "scene": "Symbolizes Persian imperial authority contrasting with Greek actions",
+  "kind": "bronze",
+  "dimensional": true,
+  "queries": [
+   "Persian king bronze statue",
+   "ancient art"
+  ],
+  "anchor": "[4:39] Persians claim Asia for their own",
+  "t0": 285.04,
+  "located": "exact",
+  "type": "object",
+  "image": "media/horus-canister-of-ancient-egypt-jpg.jpg",
+  "query": "ancient art",
+  "rung": 1,
+  "clip": 0.23,
+  "source": {
+   "source": "commons",
+   "page": "Horus canister of Ancient Egypt.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Horus_canister_of_Ancient_Egypt.jpg"
+  },
+  "prov": {
+   "ObjectName": "Horus canister of Ancient Egypt",
+   "ImageDescription": "Photo of a canister in the shape of Egyptian god Horus.",
+   "Artist": "Miguel Angel Omaña Rojas",
+   "DateTimeOriginal": "2020-02-06",
+   "Credit": "Own work",
+   "LicenseShortName": "CC0"
+  },
+  "depth": "depth/horus-canister-of-ancient-egypt-jpg.png"
+ },
+ {
+  "surface": "Achaemenid Apadana reliefs",
+  "scene": "Reflects Persian imperial ideology contrasting with Greek actions",
+  "kind": "relief",
+  "dimensional": false,
+  "queries": [
+   "Apadana reliefs",
+   "Achaemenid art",
+   "Persian empire"
+  ],
+  "anchor": "[4:39] Persians consider Greeks their enemies",
+  "t0": 292.3,
+  "located": "token consider",
+  "type": "image",
+  "image": "media/persepolis-apadana-es-np-jpg.jpg",
+  "query": "Apadana reliefs",
+  "rung": 0,
+  "clip": 0.244,
+  "source": {
+   "source": "commons",
+   "page": "Persepolis Apadana ES NP.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Persepolis_Apadana_ES_NP.jpg"
+  },
+  "prov": {
+   "ObjectName": "Persepolis Apadana ES NP",
+   "ImageDescription": "Relief of the North Panel, Eastern Stairway, Apadana Palace, Persepolis, Iran",
+   "Artist": "Pentocelo",
+   "DateTimeOriginal": "2007-04",
+   "Credit": "Own work",
+   "LicenseShortName": "Public domain"
+  },
+  "depth": "depth/persepolis-apadana-es-np-jpg.png"
+ },
+ {
+  "surface": "Troy",
+  "scene": "A burning city with Greek and Trojan warriors clashing",
+  "hint": "Ancient city in the Trojan War",
+  "anchor": "the taking of Troy",
+  "t0": 299.24,
+  "located": "exact",
+  "type": "object",
+  "weight": 2,
+  "verified": true,
+  "qid": "Q22647",
+  "entity": "Troy",
+  "entity_desc": "Ancient city in northwest Asia Minor",
+  "candidates": [
+   {
+    "page": "Hisarlık (Ancient City of Troy).jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Hisarl%C4%B1k_%28Ancient_City_of_Troy%29.jpg/1280px-Hisarl%C4%B1k_%28Ancient_City_of_Troy%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Hisarl%C4%B1k_(Ancient_City_of_Troy).jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Hisarlık Category:Self-published work Category:Taken with OnePlus Nord CE4 Lite 5G Category:Troy",
+    "obj": "Hisarlık (Ancient City of Troy)",
+    "desc": "Hisarlık - believed to be the site of the ancient city of Troy",
+    "artist": "Barrowbob",
+    "date": "2025-05-30",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Σύμπλεγμα του Λακόοντος.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/%CE%A3%CF%8D%CE%BC%CF%80%CE%BB%CE%B5%CE%B3%CE%BC%CE%B1_%CF%84%CE%BF%CF%85_%CE%9B%CE%B1%CE%BA%CF%8C%CE%BF%CE%BD%CF%84%CE%BF%CF%82.jpg/1280px-%CE%A3%CF%8D%CE%BC%CF%80%CE%BB%CE%B5%CE%B3%CE%BC%CE%B1_%CF%84%CE%BF%CF%85_%CE%9B%CE%B1%CE%BA%CF%8C%CE%BF%CE%BD%CF%84%CE%BF%CF%82.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:%CE%A3%CF%8D%CE%BC%CF%80%CE%BB%CE%B5%CE%B3%CE%BC%CE%B1_%CF%84%CE%BF%CF%85_%CE%9B%CE%B1%CE%BA%CF%8C%CE%BF%CE%BD%CF%84%CE%BF%CF%82.jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Laocoon group Category:Photographs taken on 2021-08-06 Category:Self-published work Category:Uploaded with Mobile/Android",
+    "obj": "Σύμπλεγμα του Λακόοντος",
+    "desc": "μουσεία Βατικανού",
+    "artist": "Valina Tsikalá",
+    "date": "6 August 2021 (according to Exif data)",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Szikambriát építteti Francion.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Szikambri%C3%A1t_%C3%A9p%C3%ADtteti_Francion.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "url": "https://commons.wikimedia.org/wiki/File:Szikambri%C3%A1t_%C3%A9p%C3%ADtteti_Francion.jpg",
+    "cats": "Category:CC-PD-Mark Category:Frankish people Category:Gesta Regum Francorum Category:Grandes Chroniques de France Category:Images uploaded by Elekes Andor Category:Media from YouTube Category:Monks of Saint-Denis Category:PD Old Category:Sicambria",
+    "obj": "Szikambriát építteti Francion",
+    "desc": "Szikambriát építteti Francion. Grandes Chroniques de France.",
+    "artist": "The monks of Saint-Denis",
+    "date": "13 th century date QS:P,+1250-00-00T00:00:00Z/7",
+    "license": "Public domain"
+   },
+   {
+    "page": "Mycenaean Troy p008-Plan I.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Mycenaean_Troy_p008-Plan_I.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "url": "https://commons.wikimedia.org/wiki/File:Mycenaean_Troy_p008-Plan_I.jpg",
+    "cats": "Category:CC-PD-Mark Category:Mycenaean Troy (book) Category:PD-old-70-expired Category:PD-old missing SDC copyright status Category:Scans from the Internet Archive Category:Scans from the Internet Archive/unverified",
+    "obj": "Mycenaean Troy p008-Plan I",
+    "desc": "Mycenaean Troy, Plan I - Restored Citadel",
+    "artist": "Tolman, Herbert Cushing",
+    "date": "1903",
+    "license": "Public domain"
+   },
+   {
+    "page": "TROY-TROJAN-HORSE-LATCHED-KNOWLEDGE.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/TROY-TROJAN-HORSE-LATCHED-KNOWLEDGE.jpg/1280px-TROY-TROJAN-HORSE-LATCHED-KNOWLEDGE.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:TROY-TROJAN-HORSE-LATCHED-KNOWLEDGE.jpg",
+    "cats": "Category:CC-Zero Category:General category images from Wiki Science Competition 2021 Category:Images from Wiki Science Competition 2021 in the rest of the world Category:National finalists for the Non-photographic media category from Wiki Science Competition 2021 Category:Self-published work Category:Sketches Category:Sketchnote Category:Trojan horse in prints Category:Uploaded via Campaign:wsc-int",
+    "obj": "TROY-TROJAN-HORSE-LATCHED-KNOWLEDGE",
+    "desc": "Troy, Trojan Horse, and Latched Knowledge - Current situation in scientific publishing. This sketchnote was made based on the current situation in scientific publishing which is clearly dominated by commercial publishing entities. These companies are selling out prestige, reputation, and credit for researchers that able to publish or participate within their ecosystem. This perception have brought destruction to science and dissemination of knowledge since they literally search for opportunities to widen their power through every aspect in science. I reflect such situation by a Trojan Horse, because once it enters the ecosystem of researchers, then they can create a virtual ecosystem that draw all resources that researchers' have, at personal level, institutional level, even at country level.",
+    "artist": "Dasaptaerwin",
+    "date": "2021-12-13 15:53:27",
+    "license": "CC0"
+   },
+   {
+    "page": "Anthony Troncet (1879-1939), The Distress of Priam's Family, oil on canvas, ca. 1901-1907, french private collection.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Anthony_Troncet_%281879-1939%29%2C_The_Distress_of_Priam%27s_Family%2C_oil_on_canvas%2C_ca._1901-1907%2C_french_private_collection.jpg/1280px-Anthony_Troncet_%281879-1939%29%2C_The_Distress_of_Priam%27s_Family%2C_oil_on_canvas%2C_ca._1901-1907%2C_french_private_collection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Anthony_Troncet_(1879-1939),_The_Distress_of_Priam%27s_Family,_oil_on_canvas,_ca._1901-1907,_french_private_collection.jpg",
+    "cats": "Category:20th-century paintings from France Category:Art of France Category:CC-BY-SA-4.0 Category:Self-published work",
+    "obj": "Anthony Troncet (1879-1939), The Distress of Priam's Family, oil on canvas, ca. 1901-1907, french private collection",
+    "desc": "Probably made for the sketch competition of the National School of Fine Arts, won in 1904 by Troncet.",
+    "artist": "Troncet76",
+    "date": "2021-07-12 14:23:17",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Mycenaean Troy p040-Plan III.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Mycenaean_Troy_p040-Plan_III.jpg/1280px-Mycenaean_Troy_p040-Plan_III.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Mycenaean_Troy_p040-Plan_III.jpg",
+    "cats": "Category:CC-PD-Mark Category:Mycenaean Troy (book) Category:PD-old-70-expired Category:PD-old missing SDC copyright status Category:Scans from the Internet Archive Category:Scans from the Internet Archive/unverified",
+    "obj": "Mycenaean Troy p040-Plan III",
+    "desc": "Mycenaean Troy, Plan III - Citadel of Mycenaean Troy",
+    "artist": "Tolman, Herbert Cushing",
+    "date": "1903",
+    "license": "Public domain"
+   },
+   {
+    "page": "Hisarlık (Troy).jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Hisarl%C4%B1k_%28Troy%29.jpg/1280px-Hisarl%C4%B1k_%28Troy%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Hisarl%C4%B1k_(Troy).jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Hisarlık Category:Self-published work Category:Taken with OnePlus Nord CE4 Lite 5G Category:Troy Category:Walls of Troy",
+    "obj": "Hisarlık (Troy)",
+    "desc": "Hisarlık - believed to be the site of the ancient city of Troy",
+    "artist": "Barrowbob",
+    "date": "2025-10-30",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "House of Siricus Exedra 10 19th century drawing by Nicola La Volpe showing Poseidon and Apollo at the walls of Troy.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/7/7b/House_of_Siricus_Exedra_10_19th_century_drawing_by_Nicola_La_Volpe_showing_Poseidon_and_Apollo_at_the_walls_of_Troy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "url": "https://commons.wikimedia.org/wiki/File:House_of_Siricus_Exedra_10_19th_century_drawing_by_Nicola_La_Volpe_showing_Poseidon_and_Apollo_at_the_walls_of_Troy.jpg",
+    "cats": "Category:Ancient Roman frescos of Apollo Category:Ancient Roman frescos of Neptune (Poseidon) Category:CC-PD-Mark Category:Drawings of Apollo Category:Drawings of Poseidon Category:Frescos of the Casa di Sirico (Pompeii) Category:PD-Art (PD-old-70) Category:PD-Art missing SDC copyright status Category:PD-old missing SDC copyright status Category:Pompeii wall paintings by Nicola La Volpe",
+    "obj": "House of Siricus Exedra 10 19th century drawing by Nicola La Volpe showing Poseidon and Apollo at the walls of Troy",
+    "desc": "House of Siricus Exedra 10 19th century drawing by Nicola La Volpe showing Poseidon and Apollo at the walls of Troy",
+    "artist": "Nicola La Volpe",
+    "date": "1st century BCE - 1st century CE",
+    "license": "Public domain"
+   },
+   {
+    "page": "Bronze age woman from Troy, Hisarlik, priam's treasure, jewels of helen.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Bronze_age_woman_from_Troy%2C_Hisarlik%2C_priam%27s_treasure%2C_jewels_of_helen.jpg/1280px-Bronze_age_woman_from_Troy%2C_Hisarlik%2C_priam%27s_treasure%2C_jewels_of_helen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Bronze_age_woman_from_Troy,_Hisarlik,_priam%27s_treasure,_jewels_of_helen.jpg",
+    "cats": "Category:Bronze Age in Turkey Category:CC-Zero Category:Priam's treasure Category:Self-published work",
+    "obj": "Bronze age woman from Troy, Hisarlik, priam's treasure, jewels of helen",
+    "desc": "illustration of bronze age woman from Troy, Hisarlik, priam's treasure, jewels of helen by rowyn flowerdew",
+    "artist": "Rowyn flowerdew",
+    "date": "2025-09-21 22:37:41",
+    "license": "CC0"
+   },
+   {
+    "page": "MuseumOfTroy.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/MuseumOfTroy.jpg/1280px-MuseumOfTroy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:MuseumOfTroy.jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Self-published work Category:Troy Museum",
+    "obj": "MuseumOfTroy",
+    "desc": "The Museum of Troy",
+    "artist": "Ail Subway",
+    "date": "2024-12-02 22:16:14",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "The Fall of Troy and the Escape of Aeneas MET DP821540.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/The_Fall_of_Troy_and_the_Escape_of_Aeneas_MET_DP821540.jpg/1280px-The_Fall_of_Troy_and_the_Escape_of_Aeneas_MET_DP821540.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Fall_of_Troy_and_the_Escape_of_Aeneas_MET_DP821540.jpg",
+    "cats": "Category:Artworks with known accession number Category:Artworks without Wikidata item Category:CC-Zero Category:Flight of Aeneas in engravings Category:GWToolset Batch Upload Category:Giorgio Ghisi Category:Giovanni Battista Scultori Category:Harris Brisbane Dick Fund Category:Images from Metropolitan Museum of Art Category:Prints by Antonio Lafreri Category:Prints in the Metropolitan Museum of Art",
+    "obj": "The Fall of Troy and the Escape of Aeneas",
+    "desc": "Print; Prints",
+    "artist": "Giorgio Ghisi / Giovanni Battista Scultori / Antonio Lafreri",
+    "date": "mid-1540s",
+    "license": "CC0"
+   },
+   {
+    "page": "Troja – (Ge)schichten in Ton, Steinen & Scherben (Titelbild Datenset).jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/4/41/Troja_%E2%80%93_%28Ge%29schichten_in_Ton%2C_Steinen_%26_Scherben_%28Titelbild_Datenset%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "url": "https://commons.wikimedia.org/wiki/File:Troja_%E2%80%93_(Ge)schichten_in_Ton,_Steinen_%26_Scherben_(Titelbild_Datenset).jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Coding da Vinci Baden-Württemberg 2022",
+    "obj": "Troja – (Ge)schichten in Ton, Steinen & Scherben (Titelbild Datenset)",
+    "desc": "Ein archäologischer Fund aus Troja",
+    "artist": "MUT/Uni.Tueb.-Troia-Projekt 2022",
+    "date": "2022-03-01",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Atlas Van der Hagen-KW1049B12 100-INSVLARVM ARCHIPELAGI SEPTENTRIONALIS seu MARIS AEGAEJ Accurata Delineatio.jpeg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Atlas_Van_der_Hagen-KW1049B12_100-INSVLARVM_ARCHIPELAGI_SEPTENTRIONALIS_seu_MARIS_AEGAEJ_Accurata_Delineatio.jpeg/1280px-Atlas_Van_der_Hagen-KW1049B12_100-INSVLARVM_ARCHIPELAGI_SEPTENTRIONALIS_seu_MARIS_AEGAEJ_Accurata_Delineatio.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Atlas_Van_der_Hagen-KW1049B12_100-INSVLARVM_ARCHIPELAGI_SEPTENTRIONALIS_seu_MARIS_AEGAEJ_Accurata_Delineatio.jpeg",
+    "cats": "Category:Artworks digital representation of unknown type of work Category:Artworks with Wikidata item Category:Artworks with Wikidata item missing author Category:Artworks with Wikidata item missing genre Category:Artworks with digital representation of different depicts Category:Artworks with known accession number Category:Atlas van der Hagen Category:Atlas van der Hagen (Volume 3) Category:CC-PD-Mark Category:GWToolset Batch Upload Category:Map of Maris Aegaei by Lauremberg Category:Maps with cartouches (not extracted) Category:Media contributed by Koninklijke Bibliotheek Category:PD-Art (PD-old-100)",
+    "obj": "INSVLARVM ARCHIPELAGI SEPTENTRIONALIS seu MARIS AEGAEJ Accurata Delineatio",
+    "desc": "This map of the Aegean Sea was compiled by the Danish cartographer Johann Lauremberg (1590-1658). The map is taken from an atlas of Greece by Jan Janssonius (1588-1664).",
+    "artist": "Johann Lauremberg / Jan Janssonius",
+    "date": "1654 date QS:P571,+1654-00-00T00:00:00Z/9",
+    "license": "Public domain"
+   },
+   {
+    "page": "Troya antik kenti1.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Troya_antik_kenti1.jpg/1280px-Troya_antik_kenti1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Troya_antik_kenti1.jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Photographs by Kızıl Category:Self-published work Category:Troy Category:Troy VI east gate Category:Uploaded with Mobile/Android",
+    "obj": "Troya antik kenti1",
+    "desc": "Troya antik kenti1",
+    "artist": "Kızıldeniz",
+    "date": "2024-05-26",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Troia, Schliemann Yarması.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Troia%2C_Schliemann_Yarmas%C4%B1.jpg/1280px-Troia%2C_Schliemann_Yarmas%C4%B1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Troia,_Schliemann_Yarmas%C4%B1.jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Files with coordinates missing SDC location of creation Category:Images from Wiki Loves Earth 2020 Category:Images from Wiki Loves Earth 2020 in Turkey Category:Images from Wiki Loves Earth missing SDC location of creation Category:Self-published work Category:Troy National Park Category:Turkey photographs taken on 2018-08-19 Category:Uploaded via Campaign:wle-tr",
+    "obj": "Troia, Schliemann Yarması",
+    "desc": "Schliemann höyüğün ortasından geçen, 40m genişliğinde 17m derinliğinde, kuzey-güney istikametinde bu yarmayı açmıştır. Schilemann bu şekilde \"Primaos Kalesi\"ni bulabileceğini düşündü. Bu çalışmalar sırasında üst tabakalardaki tarihi eserler kısmen ya da tamamen tahrip edilmiştir. Schilemann MÖ 2920'ye tarihlenen kalıntıların bulunduğu ana kayaya kadar inmiştir.",
+    "artist": "A. Erdem Şentürk",
+    "date": "2018-08-19 15:47:28",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Miniature de la reine Penthésilée et ses amazones devant Troie (F.102 V), manuscrit de \"L'Histoire ancienne jusqu'à César\" de Saint-Jean-d’Acre (Ms 562), 1260-1270, conservé à la Bibliothèque municipale de Dijon.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/2/21/Miniature_de_la_reine_Penth%C3%A9sil%C3%A9e_et_ses_amazones_devant_Troie_%28F.102_V%29%2C_manuscrit_de_%22L%27Histoire_ancienne_jusqu%27%C3%A0_C%C3%A9sar%22_de_Saint-Jean-d%E2%80%99Acre_%28Ms_562%29%2C_1260-1270%2C_conserv%C3%A9_%C3%A0_la_Biblioth%C3%A8que_municipale_de_Dijon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "url": "https://commons.wikimedia.org/wiki/File:Miniature_de_la_reine_Penth%C3%A9sil%C3%A9e_et_ses_amazones_devant_Troie_(F.102_V),_manuscrit_de_%22L%27Histoire_ancienne_jusqu%27%C3%A0_C%C3%A9sar%22_de_Saint-Jean-d%E2%80%99Acre_(Ms_562),_1260-1270,_conserv%C3%A9_%C3%A0_la_Biblioth%C3%A8que_municipale_de_Dijon.jpg",
+    "cats": "Category:Artworks with known accession number Category:Artworks without Wikidata item Category:CC-Zero Category:Histoire ancienne jusqu'à César Category:L'Histoire ancienne jusqu'à César de Saint-Jean-d'Acre - BM Dijon Ms562 Category:Template Unknown (artist) Category:Template Unknown (unspecified) Category:Unsupported object",
+    "obj": "Miniature de la reine Penthésilée et ses amazones devant Troie (F.102 V), manuscrit de \"L'Histoire ancienne jusqu'à César\" de Saint-Jean-d’Acre (Ms 562), 1260-1270, conservé à la Bibliothèque municipale de Dijon",
+    "desc": "La miniature représente la reine Penthésilée et ses amazones devant Troie",
+    "artist": "Unknown artist Unknown artist",
+    "date": "between circa 1260 and circa 1270 date QS:P571,+1250-00-00T00:00:00Z/7,P1319,+1260-00-00T00:00:00Z/9,P1326,+1270-00-00T00:00:00Z/9,P1480,Q5727902",
+    "license": "CC0"
+   },
+   {
+    "page": "Calvário da Serra da Arrábida.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Calv%C3%A1rio_da_Serra_da_Arr%C3%A1bida.jpg/1280px-Calv%C3%A1rio_da_Serra_da_Arr%C3%A1bida.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Calv%C3%A1rio_da_Serra_da_Arr%C3%A1bida.jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Images from Wiki Loves Earth 2021 Category:Images from Wiki Loves Earth 2021 in Portugal Category:Images from Wiki Loves Earth 2021 in Portugal to check Category:Images from Wiki Loves Earth missing SDC location of creation Category:Portugal photographs taken on 2021-06-27 Category:Self-published work Category:Serra da Arrábida Category:Sites indexed in the WDPA in Portugal with known IDs Category:Uploaded via Campaign:wle-pt",
+    "obj": "Calvário da Serra da Arrábida",
+    "desc": "This is a photography of a protected area of Portugal indexed in the World Database on Protected Areas with the ID: 555599537 ( WDPA )",
+    "artist": "ETCMACHADO",
+    "date": "2021-06-27 09:28:22",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Mycenaean Troy p034-Plan II.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Mycenaean_Troy_p034-Plan_II.jpg/1280px-Mycenaean_Troy_p034-Plan_II.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Mycenaean_Troy_p034-Plan_II.jpg",
+    "cats": "Category:CC-PD-Mark Category:Mycenaean Troy (book) Category:PD-old-70-expired Category:PD-old missing SDC copyright status Category:Scans from the Internet Archive Category:Scans from the Internet Archive/unverified",
+    "obj": "Mycenaean Troy p034-Plan II",
+    "desc": "Mycenaean Troy, Plan II - Citadel of II Stratum",
+    "artist": "Tolman, Herbert Cushing",
+    "date": "1903",
+    "license": "Public domain"
+   },
+   {
+    "page": "Troyada Sincaplar Var.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Troyada_Sincaplar_Var.jpg/1280px-Troyada_Sincaplar_Var.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Troyada_Sincaplar_Var.jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Images from Wiki Loves Earth 2023 Category:Images from Wiki Loves Earth 2023 in Turkey Category:Images from Wiki Loves Earth missing SDC location of creation Category:Self-published work Category:Troy National Park Category:Uploaded via Campaign:wle-tr",
+    "obj": "Troyada Sincaplar Var",
+    "desc": "A squirrel living in Troy National Park. Visitors can see them walking on the trees or on the ruins of Troy.",
+    "artist": "Benoguzhan",
+    "date": "2023-06-19 11:26:02",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Troy National Park.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Troy_National_Park.jpg/1280px-Troy_National_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Troy_National_Park.jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:Images from Wiki Loves Earth 2020 Category:Images from Wiki Loves Earth 2020 in Turkey Category:Images from Wiki Loves Earth missing SDC location of creation Category:Self-published work Category:Troy National Park Category:Turkey photographs taken on 2020-06-26 Category:Uploaded via Campaign:wle-tr",
+    "obj": "Troy National Park",
+    "desc": "Troy was an important religious center in the Greek and Roman times. This sanctuary was built in the 8th century BC.",
+    "artist": "Ebru Sargın L.",
+    "date": "2020-06-26 03:06:05",
+    "license": "CC BY-SA 4.0"
+   },
+   {
+    "page": "Troya antik kenti.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Troya_antik_kenti.jpg/1280px-Troya_antik_kenti.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Troya_antik_kenti.jpg",
+    "cats": "Category:CC-BY-SA-4.0 Category:East tower (Troy) Category:East wall (Troy) Category:Photographs by Kızıl Category:Photographs taken on 2024-05-26 Category:Self-published work Category:Uploaded with Mobile/Android",
+    "obj": "Troya antik kenti",
+    "desc": "Troya antik kenti",
+    "artist": "Kızıldeniz",
+    "date": "26 May 2024 (according to Exif data)",
+    "license": "CC BY-SA 4.0"
+   }
+  ],
+  "queries": [
+   "Troy"
+  ],
+  "image": "media/the-fall-of-troy-and-the-escape-of-aeneas-met-dp821540-jpg.jpg",
+  "query": "Troy",
+  "rung": 0,
+  "from_wikidata": true,
+  "clip": 0.274,
+  "source": {
+   "source": "wikidata",
+   "page": "The Fall of Troy and the Escape of Aeneas MET DP821540.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:The_Fall_of_Troy_and_the_Escape_of_Aeneas_MET_DP821540.jpg"
+  },
+  "depth": "depth/the-fall-of-troy-and-the-escape-of-aeneas-met-dp821540-jpg.png"
+ },
+ {
+  "surface": "Ship",
+  "scene": "A Phoenician ship with a veiled woman and sailors",
+  "hint": "Vessel used in ancient maritime trade",
+  "anchor": "she sailed away with the Phoenicians",
+  "t0": 324.16,
+  "located": "exact",
+  "type": "object",
+  "weight": 2,
+  "verified": false,
+  "queries": [
+   "Ship",
+   "ancient Ship"
+  ],
+  "image": "media/ancient-ship-models-in-hong-kong-maritime-museum-jpg.jpg",
+  "query": "ancient Ship",
+  "rung": 1,
+  "from_wikidata": false,
+  "clip": 0.26,
+  "source": {
+   "source": "commons",
+   "page": "Ancient Ship Models in Hong Kong Maritime Museum.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ancient_Ship_Models_in_Hong_Kong_Maritime_Museum.jpg"
+  },
+  "prov": {
+   "ObjectName": "Ancient Ship Models in Hong Kong Maritime Museum",
+   "ImageDescription": "Ancient Ship Models in Hong Kong Maritime Museum",
+   "Artist": "Ceeseven",
+   "DateTimeOriginal": "2019-05-18 12:04:30",
+   "Credit": "Own work",
+   "LicenseShortName": "CC BY-SA 4.0"
+  },
+  "depth": "depth/ancient-ship-models-in-hong-kong-maritime-museum-jpg.png"
+ },
+ {
+  "surface": "Croesus",
+  "scene": "A Lydian king in royal attire holding a scepter",
+  "hint": "King of Lydia, 6th century BC",
+  "anchor": "Croesus was a Lydian by birth",
+  "t0": 364.16,
+  "located": "exact",
+  "type": "object",
+  "weight": 3,
+  "verified": false,
+  "queries": [
+   "Croesus",
+   "ancient Croesus"
+  ],
+  "image": "media/croesus-portrait-jpg.jpg",
+  "query": "Croesus",
+  "rung": 0,
+  "from_wikidata": false,
+  "clip": 0.263,
+  "source": {
+   "source": "commons",
+   "page": "Croesus portrait.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Croesus_portrait.jpg"
+  },
+  "prov": {
+   "ObjectName": "Croesus portrait",
+   "ImageDescription": "Croesus portrait",
+   "Artist": "Marco Prins",
+   "DateTimeOriginal": "2018-11-22",
+   "Credit": "Livius.org Provided under CC 0 license (notice under the photograph in the description page of the photograph).",
+   "LicenseShortName": "CC0"
+  },
+  "depth": "depth/croesus-portrait-jpg.png"
+ },
+ {
+  "surface": "Ionians",
+  "scene": "A group of Ionian warriors in battle",
+  "hint": "Ancient Greek people of Ionia",
+  "anchor": "the Ionians...subjugated by Croesus",
+  "t0": 380.07,
+  "located": "fuzzy 2/4",
+  "type": "object",
+  "weight": 2,
+  "verified": false,
+  "queries": [
+   "Ionians",
+   "ancient Ionians"
+  ],
+  "image": "media/william-edward-wigfull-the-defeat-of-an-ionian-fleet-696-bc-.jpg",
+  "query": "Ionians",
+  "rung": 0,
+  "from_wikidata": false,
+  "clip": 0.257,
+  "source": {
+   "source": "commons",
+   "page": "William Edward Wigfull - The Defeat of an Ionian Fleet, 696 BC.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:William_Edward_Wigfull_-_The_Defeat_of_an_Ionian_Fleet,_696_BC.jpg"
+  },
+  "prov": {
+   "ObjectName": "William Edward Wigfull - The Defeat of an Ionian Fleet, 696 BC",
+   "ImageDescription": "William Edward Wigfull - The Defeat of an Ionian Fleet, 696 BC",
+   "Artist": "William Edward Wigfull",
+   "DateTimeOriginal": "c. 1910",
+   "Credit": "Hutchinson's History of the Nations, London, c. 1910. Onlineː https://www.meisterdrucke.us/fine-art-prints/William-Edward-%28after%29-Wigfull/1506690/The-Defeat-of-an-Ionian-Fleet.html",
+   "LicenseShortName": "Public domain"
+  },
+  "depth": "depth/william-edward-wigfull-the-defeat-of-an-ionian-fleet-696-bc-.png"
+ },
+ {
+  "surface": "Mermnadae",
+  "scene": "A royal family tree with Lydian kings",
+  "hint": "Lydian royal dynasty",
+  "anchor": "the Mermnadae...sovereign power",
+  "t0": 410.46,
+  "located": "fuzzy 2/3",
+  "type": "object",
+  "weight": 2,
+  "verified": false,
+  "queries": [
+   "Mermnadae",
+   "ancient Mermnadae"
+  ],
+  "image": "media/map-of-the-kingdom-of-lydia-png.jpg",
+  "query": "Mermnadae",
+  "rung": 0,
+  "from_wikidata": false,
+  "clip": 0.283,
+  "source": {
+   "source": "commons",
+   "page": "Map of the Kingdom of Lydia.png",
+   "url": "https://commons.wikimedia.org/wiki/File:Map_of_the_Kingdom_of_Lydia.png"
+  },
+  "prov": {
+   "ObjectName": "Map of the Kingdom of Lydia",
+   "ImageDescription": "A map depicting the ancient Kingdom of Lydia with the locations of its three last battles against the Persians highlighted. Historical lakes and coastlines are derived from the Ancient World Mapping Center [1] . The political borders are based upon this map [2]",
+   "Artist": "Cattette",
+   "DateTimeOriginal": "2021-04-06",
+   "Credit": "Own work",
+   "LicenseShortName": "CC BY 4.0"
+  },
+  "depth": "depth/map-of-the-kingdom-of-lydia-png.png"
+ },
+ {
+  "surface": "Candaules",
+  "scene": "A Lydian king in a palace with his wife",
+  "hint": "Lydian king, ruler of Sardis",
+  "anchor": "Candaules, whom the Greeks call Myrsilus",
+  "t0": 419.7,
+  "located": "exact",
+  "type": "object",
+  "weight": 3,
+  "verified": true,
+  "qid": "Q434217",
+  "entity": "Candaules",
+  "entity_desc": "king of Lydia",
+  "candidates": [
+   {
+    "page": "Jacob Jordaens-King Candaules of Lydia Showing his Wife to Gyges.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Jacob_Jordaens-King_Candaules_of_Lydia_Showing_his_Wife_to_Gyges.jpg/1280px-Jacob_Jordaens-King_Candaules_of_Lydia_Showing_his_Wife_to_Gyges.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Jacob_Jordaens-King_Candaules_of_Lydia_Showing_his_Wife_to_Gyges.jpg",
+    "cats": "Category:Artworks digital representation of 2D work Category:Artworks with Wikidata item Category:Artworks with accession number from Wikidata Category:Artworks with known accession number Category:CC-PD-Mark Category:Female human buttocks in art Category:Image overwrites by Jan Arkesteijn for independent review Category:King Candaules of Lydia Showing his Wife to Gyges, by Jacob Jordaens Category:PD-Art (PD-old-100) Category:PD-Art missing SDC copyright status Category:PD-old missing SDC copyright status",
+    "obj": "King Candaules of Lydia Showing his Wife to Gyges title QS:P1476,en:\"King Candaules of Lydia Showing his Wife to Gyges\" label QS:Len,\"King Candaules of Lydia Showing his Wife to Gyges\" label QS:Lsv,\"Kung Kandaules av Lydien visar sitt gemål för Gyges\"",
+    "desc": "",
+    "artist": "Jacob Jordaens",
+    "date": "1646",
+    "license": "Public domain"
+   },
+   {
+    "page": "Jean-Léon Gérôme - El rey Candaules.jpg",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_El_rey_Candaules.jpg/1280px-Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_El_rey_Candaules.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "url": "https://commons.wikimedia.org/wiki/File:Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_El_rey_Candaules.jpg",
+    "cats": "Category:Artworks digital representation of 2D work Category:Artworks with Wikidata item Category:Artworks with accession number from Wikidata Category:Artworks with known accession number Category:CC-PD-Mark Category:Female human buttocks in art Category:Images from the-athenaeum.org Category:Images with annotations Category:Le Roi Candaule (Gérôme, Museo de Arte de Ponce) Category:PD-Art (PD-old-auto-expired) Category:PD-Art missing SDC copyright status Category:PD-old-100-expired Category:PD-old missing SDC copyright status",
+    "obj": "French: Le Roi Candaules King Candaules title QS:P1476,fr:\"Le Roi Candaules\" label QS:Lfr,\"Le Roi Candaules\" label QS:Len,\"King Candaules\" label QS:Les,\"El rey Candaules\"",
+    "desc": "",
+    "artist": "Jean-Léon Gérôme",
+    "date": "1859 date QS:P571,+1859-00-00T00:00:00Z/9",
+    "license": "Public domain"
+   }
+  ],
+  "queries": [
+   "Candaules"
+  ],
+  "image": "media/jean-l-on-g-r-me-el-rey-candaules-jpg.jpg",
+  "query": "Candaules",
+  "rung": 0,
+  "from_wikidata": true,
+  "clip": 0.281,
+  "source": {
+   "source": "wikidata",
+   "page": "Jean-Léon Gérôme - El rey Candaules.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_El_rey_Candaules.jpg"
+  },
+  "depth": "depth/jean-l-on-g-r-me-el-rey-candaules-jpg.png"
+ },
+ {
+  "surface": "Heraclidae",
+  "scene": "A genealogy of Lydian kings with Heracles",
+  "hint": "Lydian royal lineage descended from Heracles",
+  "anchor": "The Heraclidae...sovereignty from these",
+  "t0": 459.22,
+  "located": "fuzzy 3/4",
+  "type": "object",
+  "weight": 2,
+  "verified": false,
+  "queries": [
+   "Heraclidae",
+   "ancient Heraclidae"
+  ],
+  "image": "media/ancient-heraclidae-3.jpg",
+  "query": "ancient Heraclidae",
+  "rung": 1,
+  "from_wikidata": false,
+  "clip": 0.256,
+  "source": {
+   "source": "openverse",
+   "page": "Inscription from Shrine",
+   "url": "https://www.flickr.com/photos/191824950@N03/51339430914",
+   "license": "by-nc"
+  },
+  "depth": "depth/ancient-heraclidae-3.png"
+ }
+]
