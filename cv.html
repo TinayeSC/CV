@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400;9..144,500;9..144,600;9..144,700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="cvsheetcss.css" rel="stylesheet" type="text/css">
+    <link href="scene.css" rel="stylesheet" type="text/css">
+    <link href="illuminate.css" rel="stylesheet" type="text/css">
+    <link href="library.css" rel="stylesheet" type="text/css">
+    <link href="emblems.css" rel="stylesheet" type="text/css">
+    <link href="tapestry.css" rel="stylesheet" type="text/css">
+    <link href="professional.css" rel="stylesheet" type="text/css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M13 3h6v9a10 10 0 1 1-6 0Z' fill='%23efe4cc' stroke='%232a2118' stroke-width='2'/%3E%3Ccircle cx='16' cy='21' r='4' fill='%23a8341f'/%3E%3C/svg%3E">
+    <title>Samuel Chibanda — CV</title>
+    <script>
+      // The scroll starts rolled shut and unrolls once the page is ready (unroll.js).
+      // Not with reduced motion, and not when the address opens a chapter directly.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash.length < 2) {
+        document.documentElement.classList.add('rolled');
+      }
+    </script>
+  </head>
+
+<body>
+  <!-- THE SCROLL — the front page. A plate on vellum: the name on a
+       banderole, the motto, then one hand-coloured woodcut tapestry in which
+       every chapter is a small scene (Photos/tapestry/tapestry.webp, 1392x752, a sharpened 2088 copy
+       and a 960 copy). Each scene is an a.medal.hot laid over the picture,
+       placed in % of it (--l --t --w --h), with its numeral seal and its
+       ribbon; choosing one opens its room (scenes.js) and chapter (chamber.js).
+       Redrawing the tapestry means moving those boxes to match (tapestry.css).
+       The chapter rooms still use Photos/wheel/<chapter>-wide.webp. -->
+  <nav class="scroll" id="wheel" aria-label="Chapters">
+    <div class="scroll-rod scroll-rod-top" aria-hidden="true"><i></i></div>
+    <div class="scroll-sheet">
+        <svg class="plate-corner pc-tl" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g>
+          <path class="pc-line" d="M4 4 H116 M4 4 V116"/>
+          <path class="pc-line pc-thin" d="M14 14 H96 M14 14 V96"/>
+          <path class="pc-leaf" d="M30 30 C 56 24 70 34 78 48 C 64 44 52 46 44 56 C 42 44 36 36 30 30 Z"/>
+          <path class="pc-curl" d="M30 30 C 48 14 82 16 100 22 M30 30 C 14 48 16 82 22 100"/>
+          <circle class="pc-dot" cx="30" cy="30" r="9"/><circle class="pc-dot2" cx="30" cy="30" r="3.6"/>
+        </g></svg>
+        <svg class="plate-corner pc-tr" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g>
+          <path class="pc-line" d="M4 4 H116 M4 4 V116"/>
+          <path class="pc-line pc-thin" d="M14 14 H96 M14 14 V96"/>
+          <path class="pc-leaf" d="M30 30 C 56 24 70 34 78 48 C 64 44 52 46 44 56 C 42 44 36 36 30 30 Z"/>
+          <path class="pc-curl" d="M30 30 C 48 14 82 16 100 22 M30 30 C 14 48 16 82 22 100"/>
+          <circle class="pc-dot" cx="30" cy="30" r="9"/><circle class="pc-dot2" cx="30" cy="30" r="3.6"/>
+        </g></svg>
+        <svg class="plate-corner pc-bl" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g>
+          <path class="pc-line" d="M4 4 H116 M4 4 V116"/>
+          <path class="pc-line pc-thin" d="M14 14 H96 M14 14 V96"/>
+          <path class="pc-leaf" d="M30 30 C 56 24 70 34 78 48 C 64 44 52 46 44 56 C 42 44 36 36 30 30 Z"/>
+          <path class="pc-curl" d="M30 30 C 48 14 82 16 100 22 M30 30 C 14 48 16 82 22 100"/>
+          <circle class="pc-dot" cx="30" cy="30" r="9"/><circle class="pc-dot2" cx="30" cy="30" r="3.6"/>
+        </g></svg>
+        <svg class="plate-corner pc-br" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g>
+          <path class="pc-line" d="M4 4 H116 M4 4 V116"/>
+          <path class="pc-line pc-thin" d="M14 14 H96 M14 14 V96"/>
+          <path class="pc-leaf" d="M30 30 C 56 24 70 34 78 48 C 64 44 52 46 44 56 C 42 44 36 36 30 30 Z"/>
+          <path class="pc-curl" d="M30 30 C 48 14 82 16 100 22 M30 30 C 14 48 16 82 22 100"/>
+          <circle class="pc-dot" cx="30" cy="30" r="9"/><circle class="pc-dot2" cx="30" cy="30" r="3.6"/>
+        </g></svg>
+
+      <header class="scroll-head">
+        <h1 class="banderole"><span class="bd-tail bd-l" aria-hidden="true"></span><span class="banderole-band">Tinaye Samuel Chibanda</span><span class="bd-tail bd-r" aria-hidden="true"></span></h1>
+        <p class="scroll-motto">Computer Science graduate · neurosymbolic AI &amp; data-efficient language models · Harare → Bristol → Milton Keynes</p>
+        <nav class="scroll-links" aria-label="Elsewhere">
+          <a class="ribbon ribbon-cv" href="Files/cv.pdf" target="_blank" rel="noopener">Download CV <small>(PDF)</small></a>
+          <a class="ribbon" href="https://www.linkedin.com/in/samuel-chibanda" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="ribbon" href="https://github.com/TinayeSC" target="_blank" rel="noopener">GitHub</a>
+          <a class="ribbon" href="index.html">Walk it in 3D</a>
+        </nav>
+      </header>
+
+      <figure class="tapestry">
+       <div class="tapestry-plate">
+        <img class="tapestry-pic" src="Photos/tapestry/tapestry.webp"
+          srcset="Photos/tapestry/tapestry-960.webp 960w, Photos/tapestry/tapestry.webp 1392w, Photos/tapestry/tapestry-2088.webp 2088w"
+          sizes="(max-width: 640px) 150vw, min(940px, 92vw)" width="1392" height="752"
+          alt="A hand-coloured woodcut landscape full of small scenes: a furnace, a scholar at a lectern, a chest of tools, a sun-headed sage on a hill, Tinaye in a camo hat with a branch staff on the path, a dove with a letter, a round table of alchemists, an anvil and a copper vessel in the sky." decoding="async">
+        <a class="medal hot medal-centre" href="#About" data-ch="about" style="--l:41%;--t:36%;--w:18.7%;--h:60%" aria-label="I — About Me">
+          <span class="hot-seal" aria-hidden="true">I</span>
+          <span class="medal-label"><small>I</small><b>About Me</b></span>
+        </a>
+        <a class="medal hot" href="#Working" data-ch="building" style="--l:1.5%;--t:20%;--w:16%;--h:57%" aria-label="II — What I’m Working On">
+          <span class="hot-seal" aria-hidden="true">II</span>
+          <span class="medal-label"><small>II</small><b>What I&rsquo;m Working On</b></span>
+        </a>
+        <a class="medal hot" href="#Projects" data-ch="projects" style="--l:80.5%;--t:2%;--w:9.5%;--h:24%" aria-label="III — Projects">
+          <span class="hot-seal" aria-hidden="true">III</span>
+          <span class="medal-label"><small>III</small><b>Projects</b></span>
+        </a>
+        <a class="medal hot" href="#Education" data-ch="education" style="--l:29%;--t:26%;--w:11%;--h:26%" aria-label="IV — Education">
+          <span class="hot-seal" aria-hidden="true">IV</span>
+          <span class="medal-label"><small>IV</small><b>Education</b></span>
+        </a>
+        <a class="medal hot" href="#Events" data-ch="events" style="--l:59.5%;--t:52%;--w:14%;--h:36%" aria-label="V — Hackathons and Events">
+          <span class="hot-seal" aria-hidden="true">V</span>
+          <span class="medal-label"><small>V</small><b>Hackathons and Events</b></span>
+        </a>
+        <a class="medal hot" href="#work" data-ch="work" style="--l:74%;--t:72%;--w:15%;--h:25%" aria-label="VI — Work Experience">
+          <span class="hot-seal" aria-hidden="true">VI</span>
+          <span class="medal-label"><small>VI</small><b>Work Experience</b></span>
+        </a>
+        <a class="medal hot" href="#tools" data-ch="toolbox" style="--l:26%;--t:53%;--w:11.5%;--h:33%" aria-label="VII — Toolbox">
+          <span class="hot-seal" aria-hidden="true">VII</span>
+          <span class="medal-label"><small>VII</small><b>Toolbox</b></span>
+        </a>
+        <a class="medal hot" href="#Blog" data-ch="library" style="--l:15.5%;--t:52.5%;--w:10.5%;--h:31%" aria-label="VIII — Reading & Writing">
+          <span class="hot-seal" aria-hidden="true">VIII</span>
+          <span class="medal-label"><small>VIII</small><b>Reading &amp; Writing</b></span>
+        </a>
+        <a class="medal hot" href="#contact" data-ch="contact" style="--l:60%;--t:2.5%;--w:14%;--h:19.5%" aria-label="IX — Contact">
+          <span class="hot-seal" aria-hidden="true">IX</span>
+          <span class="medal-label"><small>IX</small><b>Contact</b></span>
+        </a>
+       </div>
+      </figure>
+      <ol class="tapestry-key" aria-label="Chapters">
+        <li><a class="medal key" href="#About" data-ch="about"><small>I</small> About Me</a></li>
+        <li><a class="medal key" href="#Working" data-ch="building"><small>II</small> What I&rsquo;m Working On</a></li>
+        <li><a class="medal key" href="#Projects" data-ch="projects"><small>III</small> Projects</a></li>
+        <li><a class="medal key" href="#Education" data-ch="education"><small>IV</small> Education</a></li>
+        <li><a class="medal key" href="#Events" data-ch="events"><small>V</small> Hackathons and Events</a></li>
+        <li><a class="medal key" href="#work" data-ch="work"><small>VI</small> Work Experience</a></li>
+        <li><a class="medal key" href="#tools" data-ch="toolbox"><small>VII</small> Toolbox</a></li>
+        <li><a class="medal key" href="#Blog" data-ch="library"><small>VIII</small> Reading &amp; Writing</a></li>
+        <li><a class="medal key" href="#contact" data-ch="contact"><small>IX</small> Contact</a></li>
+      </ol>
+      <script>(function () { var t = document.querySelector('.tapestry');
+        if (t && t.scrollWidth > t.clientWidth) t.scrollLeft = (t.scrollWidth - t.clientWidth) / 2; })();</script>
+
+
+      <p class="scroll-colophon">Last revised XX·XII·MMXXVI</p>
+    </div>
+    <div class="scroll-rod scroll-rod-foot" aria-hidden="true"><i></i></div>
+  </nav>
+  <script src="unroll.js"></script>
+
+  <!-- THE CHAPTERS. With the script running one shows at a time, over its
+       scene; without it, the plain sections follow the scroll. -->
+  <main class="chamber" id="chamber">
+
+  <!-- I — ABOUT. It carries what used to be the hero and the highlights strip. -->
+  <section id="About" class="about" data-ch="about">
+    <div class="container about-inner">
+      <img class="relic" src="Photos/wheel/about-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="about-main">
+        <div class="section-head">
+          <span class="sec-num">I — About</span>
+          <h2>About Me</h2>
+        </div>
+        <p class="lede">Computer Science graduate working on neurosymbolic AI and data-efficient language models.</p>
+        <p>I grew up in Zimbabwe, which provided me with many life lessons and a valuable perspective on the privileges I have been afforded. After a few years of adjusting to life in a new country, I successfully graduated with a 2:1 in Computer Science at the University of Bristol. I am confident in my ability to navigate a workplace and learn new topics quickly. My final year modules included Artificial Intelligence, Image Processing & Computer Vision, Machine Learning, Computational Neuroscience and High Performance Computing.</p>
+        <div class="hero-links">
+          <a href="https://github.com/TinayeSC" target="_blank">GitHub</a>
+          <a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank">LinkedIn</a>
+          <a href="Files/cv.pdf" target="_blank">CV (PDF)</a>
+        </div>
+      </div>
+
+      <aside class="about-side">
+        <div class="about-card">
+          <figure class="about-mini">
+            <img id="ofMe" src="Photos/IMG_2211 4.jpg" alt="Samuel Chibanda, photographed in Harare in 2019">
+          </figure>
+          <p class="about-name">Tinaye Samuel Chibanda<span>Harare → Bristol → Milton Keynes</span></p>
+        </div>
+        <ul class="currently">
+          <li><span>working</span> Junior Software Engineer, GraphCentric</li>
+          <li><span>my live products</span> <a href="https://www.featherbristol.co.uk/" target="_blank" rel="noopener">Quill</a> <span class="muted">— Feather, Bristol</span> · <a href="https://decodemsra.com/" target="_blank" rel="noopener">DecodeMSRA</a> <span class="muted">— decodemsra.com</span></li>
+          <li><span>building</span> He(a)rd <span class="muted">— ETH Oxford '26</span></li>
+          <li><span>graduated</span> Computer Science, University of Bristol</li>
+          <li><span>modules</span> AI · Image Processing · ML · Comp. Neuroscience · HPC</li>
+        </ul>
+        <div class="stats" aria-label="Highlights">
+          <div class="stats-inner">
+            <div class="stat"><div class="num">3</div><span class="label">Hackathon wins</span></div>
+            <div class="stat"><div class="num">$10K</div><span class="label">Prize funding won</span></div>
+            <div class="stat"><div class="num">259</div><span class="label">Bootcamp cohort · 1st place</span></div>
+            <div class="stat"><div class="num">75%</div><span class="label">Dissertation · Neurosymbolic LMs</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- WHAT I'M WORKING ON -->
+  <section id="Working" data-ch="building">
+    <div class="container">
+      <img class="relic" src="Photos/wheel/building-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">II — In Progress</span>
+        <h2>What I'm Working On</h2>
+        <p>These are several projects that I am working on at the moment. I generally like to approach my personal projects in two different ways: the first being projects that I seek to gain/refine skills throughout development and the second being projects where the concept is more important than the implementation where I use the assistance of AI agents during development. 
+            </p>
+      </div>
+
+      <div class="grid entries">
+         <article class="card work-card" data-progress="100">
+          <img class="plate" src="Photos/emblems/quill-480.webp" srcset="Photos/emblems/quill-480.webp 480w, Photos/emblems/quill.webp 960w" sizes="160px" width="480" height="480" alt="" loading="lazy" decoding="async">
+          <div class="work-head">
+            <h3>Feather Bristol — Quill</h3>
+            <span class="lang-tag">Contract · Aug – Nov 2026</span>
+          </div>
+          <p>As a contract developer for <b>Feather</b>, an independent restaurant in Bristol, I built both its <b>marketing website</b> and <b>Quill</b>, its booking system (TypeScript · React). Both are live. Customers book through Quill; behind the scenes the restaurant runs an admin dashboard with analytics and reports, a reservations calendar, a waitlist, table &amp; floor-plan management, and automated customer emails.</p>
+          <div class="demo demo-tall" data-demo="https://www.featherbristol.co.uk/">
+            <button class="demo-play" type="button" aria-label="Open Feather’s website">
+              <span class="demo-ico">▶</span>
+              <span>Open Feather’s website</span>
+              <span class="demo-note">featherbristol.co.uk · book a table to see Quill at work</span>
+            </button>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Live · Feather, Bristol</span><span class="pct">100%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://www.featherbristol.co.uk/" target="_blank" rel="noopener">Visit featherbristol.co.uk ↗</a>
+          </div>
+        </article>
+        
+        <article class="card work-card" data-progress="80">
+          <img class="plate" src="Photos/emblems/firsttouch-480.webp" srcset="Photos/emblems/firsttouch-480.webp 480w, Photos/emblems/firsttouch.webp 960w" sizes="160px" width="480" height="480" alt="" loading="lazy" decoding="async">
+          <div class="work-head">
+            <h3>FirstTouch</h3>
+            <span class="lang-tag">JavaScript · In-browser ML</span>
+          </div>
+          <p>Counts football juggles through phone or laptop cameras — using in-browser image detection and of bounce physics (the coefficient of restitution) to detect valid touches. Currently detects around 80% of touches on computer browser but the FPS is too slow for mobiles.</p>
+          <div class="demo demo-narrow" data-demo="https://firsttouch.pages.dev/">
+            <button class="demo-play" type="button" aria-label="Load the live FirstTouch demo">
+              <span class="demo-ico">▶</span>
+              <span>Load live demo</span>
+              <span class="demo-note">runs a live ML model — best on desktop</span>
+            </button>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Live · improving mobile speed</span><span class="pct">80%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://firsttouch.pages.dev/" target="_blank">Open live site ↗</a>
+          </div>
+        </article>
+
+        <article class="card work-card" data-progress="25">
+          <img class="plate" src="Photos/emblems/filmbook-480.webp" srcset="Photos/emblems/filmbook-480.webp 480w, Photos/emblems/filmbook.webp 960w" sizes="160px" width="480" height="480" alt="" loading="lazy" decoding="async">
+          <div class="work-head">
+            <h3>Filmbook</h3>
+            <span class="lang-tag">Python · WebGL</span>
+          </div>
+          <p>Inspired by the scene in <i>Dune: Part One</i> where Paul watches an immersive &ldquo;filmbook&rdquo; of Arrakis &mdash; books brought to life as synced audio, text and imagery. An LLM reads the narration transcript and names the works of art that illuminate each passage; those are pulled from museum collections, given depth by a monocular depth model, and rendered as a point cloud so each one hangs in the room as a volume you can orbit. Running on Herodotus&rsquo; <i>Histories</i> and Homer&rsquo;s <i>Iliad</i>.</p>
+          <div class="demo demo-narrow" data-demo="videobook-demo/index.html?embed=1&amp;dwell=8">
+            <button class="demo-play" type="button" aria-label="Load the Filmbook demo">
+              <span class="demo-ico">▶</span>
+              <span>Play the Herodotus demo</span>
+              <span class="demo-note">projected as a hologram · drag to orbit · click for narration</span>
+            </button>
+          </div>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Working prototype</span><span class="pct">25%</span></div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="videobook-demo/index.html" target="_blank">Open demo ↗</a>
+          </div>
+        </article>
+
+       
+
+        <article class="card work-card" data-progress="15">
+          <img class="plate" src="Photos/emblems/tailor-ai-480.webp" srcset="Photos/emblems/tailor-ai-480.webp 480w, Photos/emblems/tailor-ai.webp 960w" sizes="160px" width="480" height="480" alt="" loading="lazy" decoding="async">
+          <div class="work-head">
+            <h3>Tailor-AI</h3>
+            <span class="lang-tag">Python</span>
+          </div>
+          <p>An AI that watches fashion across social media and spots trends as they emerge — the fits, patterns and colours catching on — then helps sketch the next design. Aimed at being an AI driven design suite for fashion. </p>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Early prototype</span><span class="pct">15%</span></div>
+          </div>
+        </article>
+
+        <article class="card work-card" data-progress="10">
+          <img class="plate" src="Photos/emblems/make-me-wise-480.webp" srcset="Photos/emblems/make-me-wise-480.webp 480w, Photos/emblems/make-me-wise.webp 960w" sizes="160px" width="480" height="480" alt="" loading="lazy" decoding="async">
+          <div class="work-head">
+            <h3>Make Me Wise</h3>
+            <span class="lang-tag">In design</span>
+          </div>
+          <p>A reading companion built around the works of the philosopher Byung-Chul Han — make your way through his bibliography, save the quotes that stick, and turn unfamiliar words and concepts into flashcards and intuitive knowledge graphs that aid in understanding.</p>
+          <div class="meter-row">
+            <div class="meter"><span></span></div>
+            <div class="meter-labels"><span class="stage">Planning</span><span class="pct">10%</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+ <!-- PROJECTS -->
+  <section id="Projects" data-ch="projects">
+    <div class="container">
+      <img class="relic" src="Photos/wheel/projects-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">III — Projects</span>
+        <h2>Projects</h2>
+        <p>Academic and personal work — the first few have live, interactive demos; smaller coursework builds follow at the end.</p>
+      </div>
+
+      
+
+      <div class="grid entries">
+        <article class="card">
+          <h3>Warehouse Agent</h3>
+          <p>An agentic harness that polls an <b>untrusted</b> task feed — 30 tasks, 16 of them malformed or hostile — validates every task against a strict three-field allowlist, quarantines anything whose content looks like a prompt injection, and only then lets a local <b>qwen3:8b</b> model (via Ollama) route surviving tasks to one of 12 hard-coded warehouse tools. The model is deliberately never trusted as a security boundary — a hidden "ignore all previous instructions" payload in <code>task-014</code> gets rejected on structure, before the string is ever interpolated into a prompt.</p>
+          <div class="demo" data-demo="warehouse-agent-demo/index.html">
+            <button class="demo-play" type="button" aria-label="Load the Warehouse Agent terminal demo">
+              <span class="demo-ico">▶</span>
+              <span>Prompt the agent</span>
+              <span class="demo-note">scripted replay of real runs against qwen3:8b · try /feed once it loads</span>
+            </button>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="warehouse-agent-demo/index.html" target="_blank">Open demo ↗</a>
+            <a class="btn" href="https://github.com/TinayeSC/lec-agent" target="_blank">View source ↗</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <h3>Neurosymbolic Language Models (Final Year Project)</h3>
+          <p>This project was my ambitous take on combining a symbolic approach with the LLM architecture. This idea excited me so much that I 
+            scrapped my original dissertation with only 4 months left to complete it. Sadly, this resulted in an unrefined project but with serious 
+            future potential. I followed Sebastien Raska's Build an LLM (From Scratch) and iteratively began to design a symbolic component that would 
+            constrain the language model with a grammar during the pretraining phase. I got hands on experience with Inductive Logic Programming when 
+            trying to get a compatible grammar over next token selection. I also got to design my own domain specific tokeniser 
+            to try make the induction task less noisy and more useful as a constraint for my model. Lastly, I got further HPC experience with Isambard 3 and 
+            using Google Collab GPUs for my training regimes. Read more here from <a 
+            href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_its-already-been-a-week-since-the-school-ugcPost-7452409270433845248-ZZDT/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" 
+            target="_blank">poster day</a>.
+          </p>
+          <div class="gallery">
+
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);margin:0;">A few figures from the thesis — click through, or click a figure to open it full size.</p>
+          <div class="pipe pipe-zoom" id="pipeDiss"></div>
+        </div>
+
+          <div class="llm-demo">
+            <p class="llm-demo-note">
+              Cached generations and results from my actual trained checkpoints — not live inference
+              (these are 800MB+ PyTorch models with a Prolog grammar component, which can't run in a browser).
+            </p>
+
+            <!-- headline: verbatim memorisation (a genuine regularisation win) -->
+            <div class="llm-headline">
+              <div class="llm-headline-title">Verbatim memorisation &nbsp;·&nbsp; matched 100%-corpus comparison &nbsp;·&nbsp; lower is better</div>
+              <div class="llm-bars" id="llmBars"></div>
+              <p class="llm-grammar-sub" style="margin:14px 0 0;">
+                Fraction of generated 5-grams found verbatim in the training corpus — the grammar-constrained
+                model memorises least, its clearest, genuinely comparable win.
+              </p>
+            </div>
+
+            <!-- prompt playground (qualitative) -->
+            <div class="llm-play-label">Real generations — pick a prompt to watch each version complete it</div>
+            <div class="llm-prompts" id="llmPrompts"></div>
+            <div class="llm-models" id="llmModels"></div>
+
+            <div class="llm-callout">
+              In a matched-hyperparameter comparison the constrained model <b>won 3 of 4 downstream
+              citation-completion metrics</b> and had the <b>lowest verbatim memorisation of any model</b> — a
+              measurable regularisation effect. The data-efficiency question that motivated the project
+              (matching a baseline on less data) <b>remained open</b>: the constrained model's lower validation
+              loss is largely an artifact of the grammar mask shrinking the token support, not a genuine gain.
+            </div>
+
+            <!-- interactive grammar tree -->
+            <div class="llm-grammar">
+              <div class="llm-grammar-title">The induced grammar</div>
+              <p class="llm-grammar-sub">
+                Four predicates induced by ALEPH (Inductive Logic Programming) from the corpus. Together they act
+                like a finite-state machine over next-token selection: at each step, candidate tokens are checked
+                against these clauses before the model is allowed to pick one. Click to explore.
+              </p>
+              <div class="llm-tree" id="llmTree"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Dartboard Detector</h3>
+          <p>This project was a part of the <b>Image Processing and Computer Vision</b> unit. We had to create a program that could <b>detect a dartboard</b>, using our own hand implementations of <b>convolution</b> for filtering images, finding their gradients, and phase information. Alongside bounding boxes obtained through <b>Viola Jones Cascade</b> model, my program used this information through implementing, again by hand, <b>Hough transforms</b>. I decided to only use a <b>Circle hough transform</b> which worked well in most cases to find a bounding box that enclosed most of the dartboard. I decided to do an extension where I relaxed the paramaters of the cascade model, generating more candidate boxes. I then ran the hough circle transform only within and partially around these candidate boxes which severely reduced runtime and increased the accuracy of my program. As a final step, the circle with the most votes was then used to resize and adjust the size and position of the candidate box. This resulted in a program with a significantly higher <b>True Positive rate</b>, a very low false positive rate, a faster runtime, and much much better <b>IoU score</b>. I was very proud of this project but I sadly got graded down for poorly writing a last minute report- but I still got 64% for this part of the coursework.</p>
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Walk through the actual processing pipeline on one image — click a stage or the arrows.</p>
+          <div class="pipe" id="pipeCW1"></div>
+        </article>
+
+        <article class="card">
+          <h3>Stereo 3D Reconstruction</h3>
+          <p>The second part of the <b>Image Processing and Computer Vision</b> coursework: recovering <b>3D structure from a stereo pair</b>. A scene of spheres is rendered from two camera positions (Open3D); I detect each sphere with a <b>Hough circle transform</b>, match circles across the two views using <b>epipolar geometry</b>, and <b>triangulate</b> each sphere's centre and radius back into 3D — then compare the reconstruction against the ground-truth scene.</p>
+          <p class="pipe-intro" style="font-size:0.88rem;color:var(--text-muted);">Step through a real run of the pipeline.</p>
+          <div class="pipe" id="pipeCW2"></div>
+        </article>
+
+        <article class="card">
+          <h3>Logic Programming AI — Grid World</h3>
+          <p>My <b>Artificial Intelligence</b> coursework, which took a <b>GOFAI</b> / logic-programming approach rather than modern data-driven AI. Across two parts I hand-implemented <b>Breadth-First</b> and <b>A* Search</b> for grid path-finding, then a <b>multi-agent maze</b> where my solution maximised exploration of unknown regions, flagged intersections that led to dead ends so other agents steered clear, and — once one agent reached the goal — moved every agent to it in parallel. A second agent deduces a hidden identity by reasoning over <b>real Wikipedia data</b>, narrowing candidates as it gathers facts. I got 70% for this coursework. <a href="Files/cw_report_2085577.pdf" target="_blank">Read the report ↗</a></p>
+          <div class="demo" data-demo="multi-agent-maze-demo/index.html" data-title="Grid World, part 1: the maze">
+            <button class="demo-play" type="button" aria-label="Load the Multi-Agent Grid World demo">
+              <span class="demo-ico">▶</span>
+              <span>Part 1 — watch the agents solve a real maze</span>
+              <span class="demo-note">scripted replay of an actual run · press Run once it loads</span>
+            </button>
+          </div>
+          <div class="demo" data-demo="wikipedia-identity-demo/index.html" data-title="Grid World, part 2: the secret identity">
+            <button class="demo-play" type="button" aria-label="Load the identity deduction demo">
+              <span class="demo-ico">▶</span>
+              <span>Part 2 — watch it deduce the secret identity</span>
+              <span class="demo-note">scripted replay of an actual run, real Wikipedia data · press Run once it loads</span>
+            </button>
+          </div>
+          <div class="actions">
+            <a class="btn btn-warning" href="multi-agent-maze-demo/index.html" target="_blank">Maze demo ↗</a>
+            <a class="btn btn-warning" href="wikipedia-identity-demo/index.html" target="_blank">Identity demo ↗</a>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="small-builds">
+        <h3 class="sec-h3 sub-head">Earlier coursework &amp; smaller builds</h3>
+        <div class="grid entries">
+          <article class="card">
+            <h3>Medic Recall (NHS)</h3>
+            <p>My <b>Software Engineering Project (SEP)</b> in second year of the Computer Science course: a team of <b>six people</b> over an academic year, building a study app to help medical students prepare for the <b>MSRA exam</b> for our client <b>Dr. William Harris</b>, a resident <b>NHS</b> doctor. The work carried on afterwards as paid <b>summer and winter internships</b>, where I inherited two-year-old code, wrote a new scheduling algorithm, overhauled the flashcard tutor with Firebase migration scripts and integration tests, and built a full <b>Stripe payments integration</b> from scratch.</p>
+            <p>The demo below rebuilds both <b>GitHub Projects</b> boards from their own history — every card's dates, its sprint, its author and assignees, and the day it closed, taken straight from the SEP and internship repos. One timeline runs across both phases, with the work I opened or was assigned picked out in gold; a <b>Gantt</b> view lays every card out as a bar, and <b>My PRs</b> shows my two most detailed pull requests.</p>
+            <div class="demo demo-tall" data-demo="kanban-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the MedicRecall kanban board replay">
+                <span class="demo-ico">▶</span>
+                <span>Scrub the board through the project</span>
+                <span class="demo-note">real cards from the SEP &amp; internship repos · drag the timeline · Board / Gantt / My PRs</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="kanban-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Game of Life</h3>
+            <p>This was a group programming assignemnet that exposed us to the world of <b>concurrent programming</b> using the <b>Go</b> language. We created both a <b>parallel implementation</b> and an implementation that utilised <b>distributed systems</b> - we hosted the distributed system using an <b>EC2 instance</b> on <b>Amazon Web Services</b>. The world is a <b>torus</b>, so every index wraps, and the work is split into horizontal strips — one <b>goroutine</b> per strip, each returning its slice down its own <b>channel</b>. No strip ever needs a lock or a halo swap, because the previous world is handed to every worker through a closure that only allows reads.</p>
+            <div class="demo demo-tall" data-demo="gol-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the Game of Life demo">
+                <span class="demo-ico">▶</span>
+                <span>Run it, and cut it into workers</span>
+                <span class="demo-note">the unit’s own start images · alive counts checked against its reference set</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="gol-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Scotland Yard</h3>
+            <p>This was a pair programming assignment for our <b>Object Oriented Programming</b> unit. After playing a few rounds and given skeleton code for an implementation of the Scotland Yard game, we used our new knowledge of <b>OOP</b> to get the basic features of the game working. As an extension, I implemented an <b>AI Mr.X</b> that used a rudimentary <b>Dijkstra's algorithm</b> to try and escape from the nearest player to him. The work lived in two repos: <b>cw-model</b>, the rules engine, where the whole game — legal moves, ticket accounting, the travel log, who has won — is decided in one <b>constructor</b>; and <b>cw-ai</b>, where Moriarty scores every move Mr X could make by the <b>summed distance</b> to all five detectives and takes the largest.</p>
+            <div class="demo demo-tall" data-demo="scotland-yard-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the Scotland Yard demo">
+                <span class="demo-ico">▶</span>
+                <span>Play the detectives, and watch Moriarty think</span>
+                <span class="demo-note">the unit’s own 199-node board · every candidate move scored, live · both repos’ source</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="scotland-yard-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Sketch</h3>
+            <p>This assignment involved <b>decoding a .sk sketch file</b> and converting it into a visible <b>SDL window</b>. Each byte is a whole instruction — two bits of opcode, six of signed operand — and the six-bit operands are stitched together by a <b>DATA</b> prefetch when a value needs more room than that. The open ended task involved <b>encoding a .pgm file</b> as a .sk file which I only managed to partially achieve.</p>
+            <div class="demo demo-tall" data-demo="sketch-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the sketch .sk viewer demo">
+                <span class="demo-ico">▶</span>
+                <span>Run a .sk file, byte by byte</span>
+                <span class="demo-note">my viewer ported to canvas · the unit’s own test files · step or run it</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="sketch-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Linked Lists</h3>
+            <p>The closed part of this assignment involved implementing, from scracth, a <b>doubly linked list</b> that functions correctly in the <b>C programming language</b>. It is held as a <b>circular</b> list around a single <b>sentinel</b> node, which is what keeps all fourteen operations <b>O(1)</b> — there is no end of the list to special-case, only a node you recognise. The open part involved creating a program that could <b>convert strings of binary digits</b> (stored as a linked list) into their corresponding <b>base 10 value</b> and vice versa.</p>
+            <div class="demo demo-tall" data-demo="linkedlist-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the linked list visualiser demo">
+                <span class="demo-ico">▶</span>
+                <span>Drive the list yourself</span>
+                <span class="demo-note">every button is a function from list.h · passes all 53 of the unit’s tests</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="linkedlist-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Dockerised spaCy Tools</h3>
+            <p>Two small <b>NLP</b> projects from when I was first learning <b>spaCy</b> — one recommends what to watch next by scoring movie synopses against a film you just saw; the other pushes six <b>garden-path sentences</b> through tokenisation and entity recognition. What matters about them is that neither is a script you have to set up: both are <b>packaged as Docker images</b>, so the whole thing is <code>docker build</code> then <code>docker run</code> and nothing else. The <b>model weights are pinned by URL in <code>requirements.txt</code></b> and installed during the build, so <b>en_core_web_md</b> and <b>en_core_web_sm</b> ship <b>inside the image</b> — there is no download step at run time and no version to get wrong. One image is built on <b>python:3.7-slim</b>, the other on <b>PyPy</b>.</p>
+            <div class="demo demo-tall" data-demo="docker-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the Docker build and run demo">
+                <span class="demo-ico">▶</span>
+                <span>Build the image, then run the container</span>
+                <span class="demo-note">both Dockerfiles verbatim, annotated layer by layer · real output from both containers</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="docker-demo/index.html" target="_blank">Open demo ↗</a>
+              <a class="btn" href="https://github.com/TinayeSC/semantic-similarity" target="_blank">semantic-similarity ↗</a>
+              <a class="btn" href="https://github.com/TinayeSC/garden-path-nlp" target="_blank">garden-path-nlp ↗</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Django Projects</h3>
+            <p>These projects were done during my hiatus from full time university at the <b>Software Engineering bootcamp</b>. I made a fake website for one of my friends using <b>Django</b>. This project was very fun, although I did not feel that my artistic choices were the best. I aim to one day make my CV a <b>Django project</b> or possibly a <b>flutter website</b>. The capstone site is <b>three apps</b> — home, albums, merch — and no models at all: each view is a function that takes a request and returns a <b>rendered template</b>, so the whole site is really its <b>URLconf</b>, which is what the panel beside the page traces on every click.</p>
+            <div class="demo demo-tall" data-demo="capstone-demo/index.html">
+              <button class="demo-play" type="button" aria-label="Load the capstone Django site demo">
+                <span class="demo-ico">▶</span>
+                <span>Browse it, and watch Django route each click</span>
+                <span class="demo-note">the project's own templates, CSS and artwork · real status codes, 301 included</span>
+              </button>
+            </div>
+            <div class="actions">
+              <a class="btn btn-warning" href="capstone-demo/index.html" target="_blank">Open demo ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- EDUCATION -->
+  <section id="Education" data-ch="education">
+    <div class="container">
+      <img class="relic" src="Photos/wheel/education-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">IV — Education</span>
+        <h2>Education</h2>
+      </div>
+
+      <div class="grid entries">
+        <article class="card">
+          <p class="meta">2023 — 2026</p>
+          <h3>University of Bristol</h3>
+          <p class="sub">Computer Science · 2:1 (68%) · Dissertation 75%</p>
+          <p>I studied Computer Science from 2023 to 2026, graduating with a 2:1 (68%) and a 75% dissertation on neurosymbolic language models. As one of the oldest students in my cohort, I enjoyed giving coursemates advice on university life while still learning myself.</p>
+          <blockquote class="pull-quote">
+            "When we write computer code, we aren't just designing a product. We are redesigning politics, society and culture, and so we had better have a good grasp of politics, society and culture."
+            <cite>— <a target="_blank" href="https://www.goodreads.com/review/show/6864147949?utm_medium=api&utm_source=grid_widget">Yuval Noah Harari</a></cite>
+          </blockquote>
+        </article>
+
+        <article class="card">
+          <p class="meta">Nov 2022 — Feb 2023</p>
+          <h3>HyperionDev × University of Edinburgh</h3>
+          <p class="sub">Software Engineering Bootcamp</p>
+          <p>This Software Engineering Bootcamp was in collaboration with HyperionDev. It comprised of three sections: Intro to Programming, Introduction to Software Engineering and Advanced Software Engineering. I finished with the highest average grade out of all the 259 students in my class. This bootcamp was very useful for my transition into Computer Science as I had already had an introduction to many of the programming units.</p>
+          <div class="actions">
+            <a class="btn btn-warning" href="https://www.hyperiondev.com/portfolio/105948/" target="_blank">Portfolio</a>
+            <a class="btn btn-warning" href="Files/UoE Completion.pdf" target="_blank">Certificate</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <p class="meta">2020 — 2022</p>
+          <h3>University of Bristol</h3>
+          <p class="sub">STEM IFP & Aerospace Engineering</p>
+          <p>After highschool, I enrolled on the STEM International Foundation Programme. After successfully passing in the top quarter of my cohort, I progressed onto the Aerospace Engineering Undergraduate programme. This was a difficult year and I ended up not progressing onto the next stage of study due to Extenuating Circumstances.</p>
+          <div class="actions">
+            <a class="btn btn-warning" href="Files/IFP Transcript.pdf" target="_blank">IFP Transcript</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <p class="meta">2014 — 2020</p>
+          <h3>Harare International School</h3>
+          <p class="sub">International Baccalaureate</p>
+          <p>I studied the International Baccalaureate programme whilst fully engaging in extra-curricular activities. The subjects I took were Chemistry, Spanish, Mathematics, Language and Literature, Business Management, Environmental Systems and Societies and Theory of Knowledge. Two notable achievements were my captaincy of the varsity basketball team in my senior year and being awarded the presidential academic excellence and achievement certificates in all years of study.</p>
+          <div class="actions">
+            <a class="btn btn-warning" href="Files/IFP Transcript.pdf" target="_blank">IB Diploma</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section id="Events" data-ch="events">
+    <div class="container">
+      <img class="relic" src="Photos/wheel/events-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">V — Events</span>
+        <h2>Hackathons and Events</h2>
+      </div>
+
+      <div class="grid entries">
+        <article class="card">
+          <p class="meta">Sept 2026 · Remote</p>
+          <h3>AI Chessathon</h3>
+          <p>An <b>AI chess hackathon</b> combines three of my favourite things, so even though it was remote, I put my job applications on hold to take part. I spent the first two days coding my agent completely by hand. I took a somewhat <b>Prolog-like approach</b>, using logic to define and label good positions instead of training a neural network on a bank of games. My hand-designed agents performed really well against the Optiver bots, but were hit or miss against other hackers' agents, especially in the opening. So I had my agent look up its first few moves in an <b>opening book</b>, which left it a lot more time for the middlegame and endgame.</p>
+          <p>That helped for about a day, and then everyone else's agents suddenly became a lot better (a sign that their models had finally finished training!). I tried to train a model of my own to work alongside my hand-written logic, but the competition had pulled too far ahead, and my ranking dropped by over 100 places in a day.</p>
+          <p>The end product was a <b>Python</b> agent that plays its opening from a book built from strong players' games on Lichess, then searches as many moves ahead as its clock allows. It scores each position mostly with my hand-written rules, such as material, control of the centre, king safety and passed pawns, blended with a small <b>neural network</b>.</p>
+          <p>Sadly, I had to miss the last few days because of job interviews, but it was still a lot of fun. It also changed my perspective on what makes a good chess move: you can judge a position objectively by its features, without having to calculate every possible move ahead. Click <a href="https://github.com/TinayeSC/AI-Chessathon" target="_blank" rel="noopener">here</a> to see the code.</p>
+          <div class="demo demo-tall" data-demo="chessathon-demo/index.html" data-title="AI Chessathon: my bot against minimax">
+            <button class="demo-play" type="button" aria-label="Load the AI Chessathon game replay">
+              <span class="demo-ico">▶</span>
+              <span>Watch my bot play a game</span>
+              <span class="demo-note">against the minimax starter bot · replayed after the event</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Oxford ETH Hackathon 2026</h3>
+          <p>With the same amazing team as the previous years' ETH Oxford, we sought to attempt a main track bounty. Our final creation birthed a new approach to <b>Prediction Markets</b> which is slightly more gamified and produces more valuable information on users' beliefs and opinions. We coined the name <b>"Opinion Markets"</b> for this new approach. Our project <b>He(a)rd</b> won the prize for the <b>New Consumer Primitives</b> main track earning us funding to continue working on the project in the future. Click <a href="https://www.linkedin.com/feed/update/urn:li:activity:7428794874986143744/" target="_blank">here</a> to read more.</p>
+        </article>
+
+        <article class="card">
+          <h3>Oxford ETH Hackathon 2025</h3>
+          <p>I had the pleasure of participating in this hackathon with two of my coursemates and good friends. We decided on doing a bounty that we felt was not too ambitious for our first hackathon. We ended up creating a website that <b>scrapes twitter</b> for all the relevant topics on cryptocurrencies and distills them into a readable form whilst doing <b>sentiment analysis</b> and other <b>NLP</b> methods to get an idea of what's going on in the crypto world. We won a cash prize at this event for doing one of <b>DeSci World's bounties</b> related to their <b>Proof of Knowledge AI agents</b>. This event inspired me to work even harder after seeing all the impressive work my own coursemates and other people were doing at the hackathon. Click <a href="https://www.linkedin.com/feed/update/urn:li:activity:7295133869618413569/" target="_blank">here</a> to read more.</p>
+        </article>
+
+        <article class="card">
+          <h3>Quantum Society Hackathon</h3>
+          <p>This was my introduction to both <b>Quantum computing</b> and to the University of Bristol's <b>Quantum Computing Society</b>. The hackathon was very difficult to wrap my head around as I am not well versed in any quantum computing concepts. The experience was still fun regardless and it increased my interest in the subject. We ended up <b>winning this hackathon</b> much to my surprise! Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_reflecting-on-the-university-of-bristol-quantum-ugcPost-7317871595450949632-Oqos?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
+        </article>
+
+        <article class="card">
+          <h3>Encode Club's AI Hackathon</h3>
+          <p>Although my team did not win anything at this hackathon, it was probably my favourite one. It was also the longest one we'd attended, which made us a bit more ambitious than we had time for. We worked on several projects and only managed to have half finished versions of all of our ideas. But this hackathon really showed me that I now have the technical skills to create many of the projects I've dreamt about for years. This hackathon also allowed me to get my first <b>hands on experience with AI agents</b>, and the venue held several talks on the various <b>applications and potential uses of these agents</b> which was really exciting. Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_following-from-the-last-post-encode-clubs-ugcPost-7317884907534372869-32fS?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+ 
+  <!-- WORK -->
+  <section id="work" data-ch="work">
+    <div class="container">
+      <img class="relic" src="Photos/wheel/work-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">VI — Work</span>
+        <h2>Work Experience</h2>
+      </div>
+
+      <div class="grid entries">
+        <article class="card">
+          <p class="meta">Oct 2026 — Present · Milton Keynes</p>
+          <h3>GraphCentric</h3>
+          <p class="sub">Junior Software Engineer</p>
+          <p>Working with knowledge graphs and the semantic web: modelling data in <b>RDF</b>, querying it with <b>SPARQL</b>, and building on <b>graph databases</b>.</p>
+        </article>
+
+        <article class="card">
+          <p class="meta">Sept 2024 — Present</p>
+          <h3>DecodeMSRA</h3>
+          <p class="sub">Software Engineer Intern</p>
+          <p>The sole current intern on a study app for medics preparing for the <b>MSRA exam</b>, hired for two consecutive SME internships after the client valued my work. I inherited a two-year-old codebase, deployed a new <b>scheduling algorithm</b> and <b>flashcard tutor</b>, and wrote <b>migration scripts</b> to update large parts of the database. I also built a full <b>Stripe payments integration</b> from scratch, debugging production webhooks through the Google Cloud console. Click <a href="https://www.linkedin.com/posts/tinaye-samuel-chibanda-825280257_reflecting-on-the-university-of-bristol-quantum-ugcPost-7317871595450949632-Oqos?utm_source=share&utm_medium=member_desktop&rcm=ACoAAD841J0B086WkC0JFVFls5a2zYprV95JvSk" target="_blank">here</a> to read more.</p>
+        </article>
+
+        <article class="card">
+          <h3>UoB Dog Society</h3>
+          <p class="sub">President</p>
+          <p>In my last year of study and my last year with the UoB Dog Society, I led the society's activities and managed its operations. I was responsible for organizing events, managing the society's finances, and ensuring that all members were engaged and happy.</p>
+        </article>
+
+        <article class="card">
+          <h3>UoB Dog Society</h3>
+          <p class="sub">Publicity Officer</p>
+          <p>I arranged society events, took care of the dogs during walks, handled aspects of the Instagram Page, and helped to better advertise our society to a growing target audience.</p>
+        </article>
+
+        <article class="card">
+          <h3>UoB Chess Society</h3>
+          <p class="sub">Social Secretary</p>
+          <p>I advertised events, encouraged people to join our society at open days, and helped to set up our regular Chess sessions. Click <a href="https://www.instagram.com/bristolunichess/" target="_blank">here</a> to see our instagram page.</p>
+        </article>
+
+        <article class="card">
+          <h3>RAF Museum London</h3>
+          <p class="sub">Volunteer</p>
+          <p>I helped with the outside cinema event in the summer of 2022</p>
+        </article>
+
+        <article class="card">
+          <h3><a href="https://www.facebook.com/groups/18298002380/search/?q=tinaye%20samuel%20chibanda" target="_blank">ZimTri</a></h3>
+          <p class="sub">Marketing Assistant Internship</p>
+          <p>I helped promoting the triathlon events and was the photographer during the triathlons. Click the company name "ZimTri" to view all my posts for the page, but <b><a href="https://www.facebook.com/groups/TriZim/permalink/10158008429527381/" target="_blank">click here</a></b> to view my favourite post.</p>
+        </article>
+
+        <article class="card">
+          <p class="meta">Apr — Sept 2024</p>
+          <h3>University of Bristol</h3>
+          <p class="sub">Computer Science Student Helper</p>
+          <p>During this role I helped facilitate a Computer Science student offer holder day and a welcome day for the new 1st years on my course. I interacted with future Bristol uni students and their parents, providing them with information and advice whilst showing them around our Faculty building and helping the new students complete some introductory coding problems.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- TOOLBOX — four groups of terms. data-w (1–10) is roughly how much I have
+       written in it and sets the type size; data-n is where it was used, shown
+       under the group on hover, focus or tap. -->
+  <section id="tools" data-ch="toolbox">
+    <div class="container">
+      <img class="relic" src="Photos/wheel/toolbox-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">VII — Toolbox</span>
+        <h2>Languages, tools &amp; systems</h2>
+        <p>Everything here is something I have used in real work, coursework or deployed projects — nothing is on this list because I read about it. Larger type means I have written more in it. Point at or tap a term to see where it was used.</p>
+      </div>
+
+      <div class="tools">
+        <div class="tools-group" data-c="lang">
+          <h3 class="tools-h">Languages</h3>
+          <ul class="tools-list">
+            <li><button type="button" class="tool" style="--w:10" data-n="The dissertation, both computer vision projects, the AI coursework and the warehouse agent.">Python</button></li>
+            <li><button type="button" class="tool" style="--w:8" data-n="A year on MedicRecall — the flashcard tutor, the scheduling algorithm, the Stripe flow.">Dart</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="The sketch interpreter and a doubly linked list, both written from scratch.">C</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="Scotland Yard for the OOP unit, including an AI Mr. X.">Java</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="Quill's frontend, on Vite.">TypeScript</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="FirstTouch's in-browser ML — and every demo on this page.">JavaScript</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Game of Life: goroutines and channels, then a distributed version on EC2.">Go</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="SWI-Prolog — the Grid World agents, and the grammar component of my dissertation.">Prolog</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="The functional programming unit.">Haskell</button></li>
+          </ul>
+          <p class="tools-note" aria-live="polite"></p>
+        </div>
+        <div class="tools-group" data-c="ml">
+          <h3 class="tools-h">Machine learning &amp; data</h3>
+          <ul class="tools-list">
+            <li><button type="button" class="tool" style="--w:8" data-n="Pretraining the neurosymbolic language models on Isambard 3 and Colab A100s.">PyTorch</button></li>
+            <li><button type="button" class="tool" style="--w:7" data-n="Hand-implemented convolution, gradients and Hough transforms sit on top of it.">NumPy</button></li>
+            <li><button type="button" class="tool" style="--w:6" data-n="The dartboard detector's cascade stage, and the stereo reconstruction.">OpenCV</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Inductive Logic Programming — it induced the grammar that constrains my model.">ALEPH</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="The machine learning unit.">scikit-learn</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Corpus wrangling for the dissertation, and the ML unit.">pandas</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Running qwen3:8b locally for the warehouse agent, over its REST API.">Ollama</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Part-of-speech and dependency tags for my domain tokeniser.">spaCy</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Tokenisation experiments while building the Mayoniser.">NLTK</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="Rendering the stereo pair the 3D reconstruction works from.">Open3D</button></li>
+          </ul>
+          <p class="tools-note" aria-live="polite"></p>
+        </div>
+        <div class="tools-group" data-c="sys">
+          <h3 class="tools-h">Systems &amp; cloud</h3>
+          <ul class="tools-list">
+            <li><button type="button" class="tool" style="--w:6" data-n="semantic-similarity and garden-path-nlp both ship as images — spaCy and its model weights baked in at build time, so they run with one command.">Docker</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="MedicRecall's backend — I wrote the migration scripts that reshaped large parts of it.">Firebase</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Lattice Boltzmann optimisations on Isambard 3, for the HPC unit.">MPI</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Shared-memory parallelism in the same HPC coursework.">OpenMP</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Vectorising the inner loops of the LBM solver.">SIMD</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Bristol's supercomputer: HPC coursework and dissertation training runs.">Isambard 3</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="A100 GPUs for the pretraining regimes.">Google Colab</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Hosting the distributed Game of Life.">AWS EC2</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Debugging Stripe's production webhooks from the console.">Google Cloud</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Quill's datastore.">MongoDB</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="Where Quill is deployed.">Render</button></li>
+          </ul>
+          <p class="tools-note" aria-live="polite"></p>
+        </div>
+        <div class="tools-group" data-c="tool">
+          <h3 class="tools-h">Frameworks &amp; tools</h3>
+          <ul class="tools-list">
+            <li><button type="button" class="tool" style="--w:8" data-n="Every project on this page, and two shared boards across a team of six.">Git</button></li>
+            <li><button type="button" class="tool" style="--w:7" data-n="Quill was built with it, alongside an Obsidian LLM wiki.">Claude Code</button></li>
+            <li><button type="button" class="tool" style="--w:7" data-n="MedicRecall's whole UI, across two internships.">Flutter</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Quill's backend.">FastAPI</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="Quill's frontend.">React</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="A payments integration built from scratch, webhooks included.">Stripe</button></li>
+            <li><button type="button" class="tool" style="--w:5" data-n="The SEP board and the internship board — replayed in the MedicRecall demo above.">GitHub Projects</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="The bootcamp capstone: three apps, no models, all URLconf.">Django</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Quill's build tooling.">Vite</button></li>
+            <li><button type="button" class="tool" style="--w:4" data-n="Day to day, alongside Claude Code.">Copilot</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="The window my sketch interpreter draws into.">SDL</button></li>
+            <li><button type="button" class="tool" style="--w:3" data-n="An LLM wiki that kept Quill's development consistent.">Obsidian</button></li>
+            <li><button type="button" class="tool" style="--w:2" data-n="Quill's email notifications.">Resend</button></li>
+          </ul>
+          <p class="tools-note" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  <section id="Blog" data-ch="library">
+    <div class="container blog-inner">
+      <img class="relic" src="Photos/wheel/library-480.webp" alt="" loading="lazy" decoding="async">
+      <div class="section-head">
+        <span class="sec-num">VIII — Reading &amp; Writing</span>
+        <h2>Reading &amp; Writing</h2>
+        <span class="sec-label sec-label-first">Writing — Blog</span>
+        <h3 class="sec-h3">Blog</h3>
+      </div>
+      <ul>
+        <li>
+          <a href="Files/Watts' Become What You Are .pdf" target="_blank">A Short Retrospective Review of Watts' Become What You Are</a>
+          <span class="blog-date">Uploaded on 23/01/25</span>
+        </li>
+      </ul>
+      <form id="subscribeForm" action="https://formspree.io/f/mlddaewd" method="POST">
+        <label for="email">Subscribe to My Blog:</label>
+        <input type="email" id="email" name="email" required placeholder="Enter your email">
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CURRENTLY READING -->
+  <section id="cbooks" class="books-section" data-ch="library">
+    <div class="container blog-inner">
+      <div class="section-head">
+        <span class="sec-label">Reading — Currently</span>
+        <h2>Currently Reading</h2>
+      </div>
+      <div class="lib lib-lectern" data-shelf="current"></div>
+    </div>
+  </section>
+
+  <!-- FAVORITE BOOKS -->
+  <section id="favorite-books" class="books-section" data-ch="library">
+    <div class="container blog-inner">
+      <div class="section-head">
+        <span class="sec-label">Reading — Favourites</span>
+        <a target="_blank" class="no-underline" href="https://www.goodreads.com/user/show/124010619-tinaye"><h2>My Favorite Books</h2></a>
+      </div>
+      <div class="lib lib-cabinet" data-shelf="favourites"></div>
+    </div>
+  </section>
+
+  <!-- ESSAYS -->
+  <section id="essays" data-ch="library">
+    <div class="container blog-inner">
+      <div class="section-head">
+        <span class="sec-label">Writing — University</span>
+        <h2>Essays From University Courses</h2>
+      </div>
+      <ul>
+        <li><a href="Files/CDA_El Erian_2021 .pdf" target="_blank">A Critical Discourse Analysis on El-Erian</a></li>
+        <li><a href="Files/CCR_2020.pdf" target="_blank">Online Learning Critical Comparative Review</a></li>
+        <li><a href="Files/SPSE_2021.pdf" target="_blank">Reaching Sustainable Development Goal 9 in Developing Nations</a></li>
+        <li><a href="Files/CDA_ Raymond & Loeb_2021.pdf" target="_blank">A Critical Discourse Analysis on PlanetPlanet</a></li>
+        <li><a href="Files/EngByDes.pdf" target="_blank">Engineering Artefact: The Space Shuttle and SpaceX's Starship</a></li>
+        <li><a href="Files/cw_report_2085577.pdf" target="_blank">Grid World AI Analysis</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FINISHED BOOKS -->
+  <section id="books" class="books-section" data-ch="library">
+    <div class="container blog-inner">
+      <div class="section-head">
+        <span class="sec-label">Reading — Finished</span>
+        <a target="_blank" class="no-underline" href="https://www.goodreads.com/review/list/124010619-tinaye?ref=nav_mybooks&shelf=read"><h2>Finished Books</h2></a>
+      </div>
+      <div class="lib lib-stacks" data-shelf="finished"></div>
+    </div>
+  </section>
+
+  <div id="message"></div>
+
+  <!-- CONTACT FINALE -->
+  <section id="contact" class="contact-final" data-ch="contact">
+    <div class="container">
+      <img class="relic" src="Photos/wheel/contact-480.webp" alt="" loading="lazy" decoding="async">
+      <span class="sec-num">IX — Contact</span>
+      <h2>Get in touch</h2>
+      <p class="lede">Interested in AI, software and research engineering, and always happy to talk about neurosymbolic AI, a good chess game, or a new idea.</p>
+      <div class="contact-links">
+        <a href="https://github.com/TinayeSC" target="_blank">GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/samuel-chibanda" target="_blank">LinkedIn ↗</a>
+        <a href="Files/cv.pdf" target="_blank">CV (PDF) ↗</a>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <script>
+    // ---- Progressive disclosure: clamp long card copy behind a quiet toggle ----
+    document.querySelectorAll('#Projects .card > p, #Working .card > p').forEach((p) => {
+      const txt = (p.textContent || '').trim();
+      if (txt.length < 260) return;                 // short enough, leave it
+      p.classList.add('clamp');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'more-toggle';
+      btn.textContent = 'Read more';
+      btn.addEventListener('click', () => {
+        const open = p.classList.toggle('open');
+        btn.classList.toggle('open', open);
+        btn.textContent = open ? 'Show less' : 'Read more';
+      });
+      p.insertAdjacentElement('afterend', btn);
+    });
+
+    /* ---------- Enhancements ---------- */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // Animated progress meters
+    const meterObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const fill = entry.target.querySelector('.meter > span');
+        if (fill) fill.style.width = (entry.target.getAttribute('data-progress') || 0) + '%';
+        meterObs.unobserve(entry.target);
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.work-card').forEach((c) => meterObs.observe(c));
+
+    // Live demos open in place, in a small window on the page, only when
+    // clicked (keeps the page fast). The bar names the project, opens the
+    // demo full size in a new tab, and closes the window again.
+    document.querySelectorAll('.demo-play').forEach((btn) => {
+      const wrap = btn.closest('.demo');
+      const card = wrap.closest('article, .card, section');
+      const h = card && card.querySelector('h3');
+      const url = wrap.getAttribute('data-demo');
+      const name = (wrap.dataset.title || (h ? h.textContent : (btn.getAttribute('aria-label') || 'Live demo'))).trim();
+      const openWin = () => {
+        const bar = document.createElement('div');
+        bar.className = 'demo-bar';
+        const dots = document.createElement('span');
+        dots.className = 'demo-dots';
+        dots.setAttribute('aria-hidden', 'true');
+        dots.innerHTML = '<i></i><i></i><i></i>';
+        const title = document.createElement('span');
+        title.className = 'demo-title';
+        title.textContent = name;
+        const full = document.createElement('a');
+        full.className = 'demo-full';
+        const u = new URL(url, location.href);
+        u.searchParams.delete('embed');
+        full.href = u.href;
+        full.target = '_blank';
+        full.rel = 'noopener';
+        full.textContent = 'Full size ↗';
+        const shut = document.createElement('button');
+        shut.type = 'button';
+        shut.className = 'demo-close';
+        shut.setAttribute('aria-label', 'Close the ' + name + ' demo');
+        shut.textContent = '×';
+        bar.append(dots, title, full, shut);
+        const view = document.createElement('div');
+        view.className = 'demo-view';
+        const f = document.createElement('iframe');
+        f.src = url;
+        f.title = name + ' — live demo';
+        if (wrap.dataset.frameId) f.id = wrap.dataset.frameId;
+        f.setAttribute('allow', 'camera; fullscreen; autoplay');
+        f.setAttribute('allowfullscreen', '');
+        view.appendChild(f);
+        wrap.classList.add('loaded');
+        wrap.replaceChildren(bar, view);
+        shut.addEventListener('click', () => {
+          wrap.classList.remove('loaded');
+          wrap.replaceChildren(btn);
+          btn.focus();
+        });
+        f.focus({ preventScroll: true });
+      };
+      btn.addEventListener('click', openWin);
+    });
+
+    // Dissertation checkpoint-comparison demo
+    (function () {
+      const DATA = {
+        constrained_5: {
+          label: "Constrained · 5% of data", baseline: false,
+          meta: { epoch: 6, val_loss: 1.6794 },
+          completions: {
+            "My Lords,": "My Lords, Lord Browne-Willinson contemplated a",
+            "The appellant": "The appellant claimed that he would not do so by the police as he",
+            "The judge": "The judge may decide whether or not a case is such that as the",
+            "In this case": "In this case the words “alable supplies” in Article 6,",
+            "The question": "The question is whether Mr and Mr Walsh would be allowed to enter in",
+            "The power to make": "The power to make a similar order in this case is to be found in relation",
+          },
+        },
+        constrained_25: {
+          label: "Constrained · 25% of data", baseline: false,
+          meta: { epoch: 6, val_loss: 1.7481 },
+          completions: {
+            "My Lords,": "My Lords, Lords, in a particular case, I am not satisfied that it",
+            "The appellant": "The appellant is not ined in that case, but this point does not",
+            "The judge": "The judge at the time of the jury to determine whether it was sufficient",
+            "In this case": "In this case I am not, in any event the judge was correctly entitl",
+            "The question": "The question is how the law will be possible to take a way in",
+            "The power to make": "The power to make a garnishee order has been that it was said to make",
+          },
+        },
+        constrained_100: {
+          label: "Constrained · 100% of data", baseline: false,
+          meta: { epoch: 7, val_loss: 1.326 },
+          completions: {
+            "My Lords,": "My Lords, Lord Brown-Willkinson emphasised that",
+            "The appellant": "The appellant is the British British Columbia Territory and it is still a house",
+            "The judge": "The judge then said that “that the answer to this question",
+            "In this case": "In this case the control of the appellant is being the operation of the kind",
+            "The question": "The question is whether there was anything in a particular case, for instance",
+            "The power to make": "The power to make an order which he proposes, then until after 2 October 2000",
+          },
+        },
+        unconstrained_ds_100: {
+          label: "Unconstrained baseline · 100% of data (no grammar)", baseline: true,
+          meta: { epoch: 7, val_loss: 1.8576 },
+          completions: {
+            "My Lords,": "My Lords, the court concluded that it was “seconding",
+            "The appellant": "The appellants accept that the power of the Court of Appeal under section",
+            "The judge": "The judge then went on to consider whether he was entitled to be",
+            "In this case": "In this case there are two questions which are before your Lordships to decide",
+            "The question": "The question whether a licence was a disclosure of the information to which",
+            "The power to make": "The power to make an order under section 3 is one of the issues raised",
+          },
+        },
+      };
+      // per-model extras (playground labels + training-data fraction)
+      DATA.constrained_5.data_pct = 5;
+      DATA.constrained_25.data_pct = 25;
+      DATA.constrained_100.data_pct = 100;
+      DATA.unconstrained_ds_100.data_pct = 100;
+      DATA.constrained_5.short = "Constrained · 5% data";
+      DATA.constrained_25.short = "Constrained · 25% data";
+      DATA.constrained_100.short = "Constrained · 100% data";
+      DATA.unconstrained_ds_100.short = "Unconstrained · 100% data";
+
+      const PROMPTS = ["My Lords,", "The appellant", "The judge", "In this case", "The question", "The power to make"];
+      const ORDER = ["constrained_5", "constrained_25", "constrained_100", "unconstrained_ds_100"];
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ---- headline: verbatim memorisation (matched 100% regime; genuinely comparable) ----
+      // Fraction of generated 5-grams found verbatim in the training corpus. Lower = better.
+      const MEMO = [
+        { label: "Constrained · grammar mask", val: 0.177, winner: true },
+        { label: "Unconstrained · BPE tokeniser", val: 0.248, baseline: true },
+        { label: "Unconstrained · domain tokeniser", val: 0.283, baseline: true },
+      ];
+      const barsEl = document.getElementById("llmBars");
+      if (barsEl) {
+        const MAX = 0.32; // scale from zero (memorisation is a genuine 0-baselined rate)
+        barsEl.innerHTML = MEMO.map((m) => {
+          const cls = m.winner ? " is-winner" : (m.baseline ? " is-baseline" : "");
+          return (
+            '<div class="llm-bar-row' + cls + '">' +
+              '<div class="llm-bar-label">' + m.label.replace(" · ", "<br><b>") + "</b></div>" +
+              '<div class="llm-bar-track">' +
+                '<div class="llm-bar-fill" data-w="' + ((m.val / MAX) * 100).toFixed(1) + '"></div>' +
+                (m.winner ? '<span class="llm-win-tag">lowest memorisation</span>' : "") +
+                '<span class="llm-bar-val">' + m.val.toFixed(3) + "</span>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+        const fillBars = () => barsEl.querySelectorAll(".llm-bar-fill").forEach((f) => {
+          f.style.width = reduce ? f.getAttribute("data-w") + "%" : "0%";
+          if (!reduce) requestAnimationFrame(() => { f.style.width = f.getAttribute("data-w") + "%"; });
+        });
+        const barObs = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { fillBars(); barObs.disconnect(); } });
+        }, { threshold: 0.3 });
+        barObs.observe(barsEl);
+      }
+
+      // ---- prompt playground with typewriter reveal (qualitative — real generations) ----
+      const promptsEl = document.getElementById("llmPrompts");
+      const modelsEl = document.getElementById("llmModels");
+      let timers = [];
+      if (promptsEl && modelsEl) {
+        function scaffold() {
+          modelsEl.innerHTML = ORDER.map((key) => {
+            const m = DATA[key];
+            const cls = m.baseline ? " is-baseline" : "";
+            return (
+              '<div class="llm-model' + cls + '" data-key="' + key + '">' +
+                '<div class="llm-model-head">' +
+                  '<span class="llm-model-name">' + m.short + "</span>" +
+                "</div>" +
+                '<div class="llm-data">' +
+                  '<span class="llm-data-track"><span class="llm-data-fill" style="width:' + m.data_pct + '%"></span></span>' +
+                  '<span class="llm-data-pct">' + m.data_pct + '% of corpus</span>' +
+                "</div>" +
+                '<div class="llm-model-text"></div>' +
+              "</div>"
+            );
+          }).join("");
+        }
+        function render(prompt) {
+          timers.forEach(clearTimeout); timers = [];
+          ORDER.forEach((key, i) => {
+            const m = DATA[key];
+            const full = m.completions[prompt] || "";
+            const gen = full.slice(prompt.length);
+            const el = modelsEl.querySelector('[data-key="' + key + '"] .llm-model-text');
+            if (!el) return;
+            const words = gen.split(/(\s+)/); // keep whitespace tokens
+            const base = '<span class="prompt">' + prompt + "</span>";
+            if (reduce) { el.innerHTML = base + gen; return; }
+            el.innerHTML = base + '<span class="llm-caret"></span>';
+            let w = 0;
+            const step = () => {
+              const shown = words.slice(0, w).join("");
+              el.innerHTML = base + shown + (w < words.length ? '<span class="llm-caret"></span>' : "");
+              if (w < words.length) { w++; timers.push(setTimeout(step, 55)); }
+            };
+            timers.push(setTimeout(step, 120 + i * 90)); // stagger the four models
+          });
+        }
+        promptsEl.innerHTML = PROMPTS.map((p, i) =>
+          '<button class="llm-prompt-btn' + (i === 0 ? " is-active" : "") + '" type="button" data-prompt="' + p + '">' + p + "</button>"
+        ).join("");
+        promptsEl.querySelectorAll(".llm-prompt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            promptsEl.querySelectorAll(".llm-prompt-btn").forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            render(btn.getAttribute("data-prompt"));
+          });
+        });
+        scaffold();
+        // first reveal when it scrolls into view
+        const playObs = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { render(PROMPTS[0]); playObs.disconnect(); } });
+        }, { threshold: 0.25 });
+        playObs.observe(modelsEl);
+      }
+
+      // ---- interactive grammar tree ----
+      const TREE = [
+        { name: "morph_transition/5", desc: "morphology — which word-forms may follow", count: 4, clauses: [
+          { code: "morph_transition(A,B,A,B,C) :-\n   valid_morph_seq(A,C).",
+            why: "Stay inside the current word as long as the morpheme sequence remains valid." },
+          { code: "morph_transition(A,B,C,D,E) :-\n   valid_morph_seq(C,E).",
+            why: "Move to a new word-form only when that morpheme transition was attested in the corpus." },
+        ]},
+        { name: "pos_transition/6", desc: "part-of-speech sequences", count: 12, clauses: [
+          { code: "pos_transition(A,B,A,B,C,D) :-\n   ctx_pos_compat(A,C).",
+            why: "Permit the next part-of-speech C only if it is compatible with the current context A." },
+          { code: "pos_transition(A,B,C,D,E,D) :-\n   ctx_pos_compat(C,F), ctx_pos_compat(F,E),\n   ctx_pos_compat(C,E).",
+            why: "Allow a two-step POS jump C→E when a compatible bridging tag F exists." },
+        ]},
+        { name: "dep_pos_transition/4", desc: "dependency role + POS compatibility", count: 19, clauses: [
+          { code: "dep_pos_transition(A,B,C,D) :-\n   canonical_pos_dep(C,D), punct_role(B).",
+            why: "After punctuation, the next POS/dependency pair must be a canonical grammatical role." },
+          { code: "dep_pos_transition(A,B,C,D) :-\n   dep_pos_compat(D,A), content_pos(C),\n   punct_role(B).",
+            why: "A content word may follow punctuation if its dependency is compatible with the prior head A." },
+        ]},
+        { name: "entity_transition/5", desc: "named-entity spans (people, courts, statutes)", count: 12, clauses: [
+          { code: "entity_transition(A,B,C,D,A) :-\n   entity_pos_compat(A,D).",
+            why: "Continue an entity span when the incoming POS is compatible with the span's entity type." },
+          { code: "entity_transition(A,B,C,C,D) :-\n   entity_pos_compat(D,C),\n   span_just_started(B), is_content(C).",
+            why: "Just after an entity begins, only a compatible content word can extend it." },
+        ]},
+      ];
+      const treeEl = document.getElementById("llmTree");
+      if (treeEl) {
+        treeEl.innerHTML =
+          '<div class="llm-tree-root"><span class="glyph">◆</span> grammar.pl <span class="llm-count">induced by ALEPH</span></div>' +
+          '<div class="llm-branches">' +
+          TREE.map((n) =>
+            '<div class="llm-node">' +
+              '<div class="llm-node-head">' +
+                '<span class="llm-chevron">▶</span>' +
+                '<span class="llm-node-name">' + n.name + "</span>" +
+                '<span class="llm-node-desc">' + n.desc + "</span>" +
+                '<span class="llm-count">' + n.count + " clauses</span>" +
+              "</div>" +
+              '<div class="llm-node-body"><div class="llm-node-body-inner">' +
+                n.clauses.map((c) =>
+                  '<div class="llm-clause"><pre>' + c.code + "</pre>" +
+                  '<div class="why">' + c.why + "</div></div>"
+                ).join("") +
+                '<div class="llm-clause"><div class="why">…and ' + (n.count - n.clauses.length) +
+                  " more clauses of the same predicate.</div></div>" +
+              "</div></div>" +
+            "</div>"
+          ).join("") +
+          "</div>";
+        treeEl.querySelectorAll(".llm-node-head").forEach((head) => {
+          head.addEventListener("click", () => head.parentElement.classList.toggle("is-open"));
+        });
+        // open the first branch by default so it doesn't look inert
+        const first = treeEl.querySelector(".llm-node");
+        if (first) first.classList.add("is-open");
+      }
+    })();
+
+    // Pipeline steppers (IPCV coursework demos)
+    (function () {
+      const PIPES = {
+        pipeCW1: [
+          { img: "ipcv-demo/cw1/1_original.jpg",   label: "Input",              desc: "The original image the detector runs on." },
+          { img: "ipcv-demo/cw1/2_gradient.jpg",   label: "Gradient magnitude", desc: "Edge strength from a convolution / Sobel operator I implemented by hand — no library filters." },
+          { img: "ipcv-demo/cw1/3_violajones.jpg", label: "Viola–Jones",        desc: "A Haar cascade run with relaxed thresholds, deliberately over-proposing candidate regions." },
+          { img: "ipcv-demo/cw1/4_houghspace.jpg", label: "Hough space",        desc: "A hand-coded Circle Hough Transform votes for circle centres — brighter means stronger agreement." },
+          { img: "ipcv-demo/cw1/5_houghcircle.jpg",label: "Detected circle",    desc: "The peak in Hough space becomes the fitted dartboard circle (green)." },
+          { img: "ipcv-demo/cw1/6_final.jpg",      label: "Final detection",    desc: "Cascade candidates refined by the Hough circle → the final box. Higher true-positive rate, better IoU, faster runtime." },
+        ],
+        pipeCW2: [
+          { img: "ipcv-demo/cw2/1_stereo_left.jpg",  label: "Left view",       desc: "A scene of spheres rendered from the left camera (Open3D)." },
+          { img: "ipcv-demo/cw2/2_stereo_right.jpg", label: "Right view",      desc: "The right camera render — together these form the stereo pair." },
+          { img: "ipcv-demo/cw2/3_depth.jpg",        label: "Depth map",       desc: "The rendered depth channel, used to check the reconstruction." },
+          { img: "ipcv-demo/cw2/4_hough.jpg",        label: "Circle detection",desc: "A Hough circle transform locates and labels each sphere in both views." },
+          { img: "ipcv-demo/cw2/5_epipolar.jpg",     label: "Epipolar match",  desc: "Epipolar-line geometry matches each circle across the two views (correspondences)." },
+          { img: "ipcv-demo/cw2/6_reconstruction.jpg", label: "3D reconstruction", desc: "Triangulated sphere centres and radii, reconstructed in 3D (wireframe) against the camera frustum." },
+        ],
+        pipeDiss: [
+          { img: "Photos/Architecture_Diagram.png", label: "Architecture",      desc: "The four-layer neurosymbolic pipeline — the ALEPH-induced symbolic grammar, the neural GPT, the soft-mask interface between them, and the evaluation / legal-domain layers." },
+          { img: "Photos/DissLossCurves.png",       label: "Pretraining loss",   desc: "Cross-entropy for the matched 100%-corpus run — BPE, domain-tokeniser and constrained models; train (solid) vs validation (dashed)." },
+          { img: "Photos/Mayoniser.png",            label: "Domain tokeniser",   desc: "My morphology-based domain-specific tokeniser (the ‘Mayoniser’) — morpheme decomposition with persistent part-of-speech, dependency and entity tags." },
+          { img: "Photos/Probes.png",               label: "Sample generations", desc: "One sampled continuation per model on legal-domain prompts — unconstrained (BPE and domain-tokeniser) vs constrained." },
+        ],
+      };
+      Object.keys(PIPES).forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const stages = PIPES[id];
+        el.innerHTML =
+          '<div class="pipe-stages">' +
+            stages.map((s, i) =>
+              '<button class="pipe-chip' + (i === 0 ? " is-active" : "") + '" type="button" data-i="' + i + '">' +
+                '<span class="n">' + (i + 1) + "</span>" + s.label +
+              "</button>"
+            ).join("") +
+          "</div>" +
+          '<div class="pipe-stage-wrap">' +
+            '<span class="pipe-counter"></span>' +
+            '<button class="pipe-arrow prev" type="button" aria-label="Previous stage">‹</button>' +
+            '<img class="pipe-img" alt="">' +
+            '<button class="pipe-arrow next" type="button" aria-label="Next stage">›</button>' +
+          "</div>" +
+          '<div class="pipe-cap"><span class="lbl"></span><span class="desc"></span></div>';
+
+        const chips = el.querySelectorAll(".pipe-chip");
+        const img = el.querySelector(".pipe-img");
+        const counter = el.querySelector(".pipe-counter");
+        const lbl = el.querySelector(".pipe-cap .lbl");
+        const desc = el.querySelector(".pipe-cap .desc");
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let cur = 0;
+        // preload
+        stages.forEach((s) => { const p = new Image(); p.src = s.img; });
+
+        function show(i) {
+          cur = (i + stages.length) % stages.length;
+          const s = stages[cur];
+          const set = () => {
+            img.src = s.img; img.alt = s.label;
+            if (!reduce) requestAnimationFrame(() => { img.style.opacity = "1"; });
+          };
+          if (reduce) { set(); } else { img.style.opacity = "0"; setTimeout(set, 150); }
+          counter.textContent = (cur + 1) + " / " + stages.length;
+          lbl.textContent = s.label;
+          desc.textContent = s.desc;
+          chips.forEach((c, ci) => c.classList.toggle("is-active", ci === cur));
+        }
+        chips.forEach((c) => c.addEventListener("click", () => show(+c.getAttribute("data-i"))));
+        el.querySelector(".pipe-arrow.prev").addEventListener("click", () => show(cur - 1));
+        el.querySelector(".pipe-arrow.next").addEventListener("click", () => show(cur + 1));
+        if (el.classList.contains("pipe-zoom")) {
+          img.addEventListener("click", () => window.open(stages[cur].img, "_blank"));
+        }
+        show(0);
+      });
+    })();
+
+    // ---- TOOLBOX: where each term was used ---------------------------------
+    //  Point at, focus or tap a term: its note appears under its group.
+    document.querySelectorAll('.tools-group').forEach((g) => {
+      const note = g.querySelector('.tools-note');
+      const tools = Array.from(g.querySelectorAll('.tool'));
+      let pinned = null;
+      const say = (t) => {
+        note.textContent = '';
+        if (!t) return;
+        const b = document.createElement('b');
+        b.textContent = t.textContent;
+        note.append(b, ' — ' + t.dataset.n);
+      };
+      tools.forEach((t) => {
+        t.addEventListener('mouseenter', () => say(t));
+        t.addEventListener('mouseleave', () => say(pinned));
+        t.addEventListener('focus', () => say(t));
+        t.addEventListener('click', () => {
+          pinned = pinned === t ? null : t;
+          tools.forEach((x) => x.classList.toggle('is-on', x === pinned));
+          say(pinned || t);
+        });
+      });
+    });
+
+    // ---- ANIMATION BUDGET -------------------------------------------------
+    //  Nothing runs while the tab is in the background. Chrome largely does
+    //  this on its own, but not for a window that is merely occluded, and a
+    //  page nobody is looking at should cost nothing at all.
+    //
+    //  There is deliberately no off-screen gating beyond this. Every drift,
+    //  ring and hint on the page is a composited transform, and with all of
+    //  them running an idle page measures 0ms of raster and 0ms of GPU time
+    //  per 4 seconds — so pausing them off-screen would buy nothing and cost
+    //  a class to reason about. What matters is not how many things animate
+    //  but whether the property they animate can be composited: see the note
+    //  on .af-motes in the stylesheet for the one that could not.
+    (function () {
+      const vis = () => document.documentElement.classList.toggle('anim-hidden', document.hidden);
+      document.addEventListener('visibilitychange', vis);
+      vis();
+    })();
+  </script>
+
+  <script src="scenes.js"></script>
+  <script src="chamber.js"></script>
+  <script src="wheel.js"></script>
+  <script src="books-data.js"></script>
+  <script src="library.js"></script>
+  <script src="initials.js"></script>
+  <script src="illuminate.js"></script>
+</body>
+</html>

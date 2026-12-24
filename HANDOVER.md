@@ -9,9 +9,9 @@ Samuel Chibanda's portfolio so a new agent can pick it up cleanly.
 
 - A **static site** (vanilla HTML/CSS/JS, no build step) deployed via **GitHub Pages**.
 - Repo: `~/Github/CV` · remote `git@github.com:TinayeSC/CV.git` · branch `main`.
-- Two files do almost everything: **`index.html`** (~1060 lines; markup + one big inline
+- Two files do almost everything for the CV page: **`cv.html`** (~1060 lines; markup + one big inline
   `<script>` at the bottom) and **`cvsheetcss.css`** (~1540 lines).
-- Preview locally by opening `index.html` in a browser. It is deployed by the user manually
+- Preview the CV page by opening `cv.html` in a browser (the 3D front page needs a server, see the end). It is deployed by the user manually
   (do not deploy for them).
 
 ### ⚠️ Hard rules
@@ -409,16 +409,20 @@ is that painting and nothing else. Each object in it is a chapter of the CV.
   line is the last line of `#contact`.
 - Section numbers are roman (I–X); Reading and Writing became chapters VIII and IX.
 
-## The walking world (`world.html`)
+## Which page is which (24 Dec 2026)
 
-A second way to read the CV: the avatar walks through a 3D woodcut of the chapters.
-Linked from the front page's ribbon row ("Walk it in 3D").
+- `index.html` is the **front page**: the walking world, a 3D woodcut in which the avatar
+  walks from chapter to chapter.
+- `cv.html` is the **CV itself** (the scroll and tapestry page). It was called `index.html`
+  until this date, so older notes in this file that say `index.html` mean `cv.html`.
+- `world.html` only redirects to the front page.
 
-- `world.js` reads the chapter text out of `index.html` on each load, so **edit the CV
-  only in `index.html`**. A new card in an existing section appears by itself. A new
-  section, or images inside a card, need a change in `world.js`.
+**Edit the CV only in `cv.html`.** `world.js` reads the chapter text out of it on each
+load, so a new card in an existing section appears in 3D by itself. A new section, or
+images inside a card, need a change in `world.js`.
+
 - `world-scene.js` draws everything (three.js r160, kept in `vendor/`; no models, no
   build step). `world.css` styles the sheets.
-- It needs a web server to preview (`python3 -m http.server`), because it fetches
-  `index.html`; opening the file directly will not load the chapters.
+- The front page needs a web server to preview (`python3 -m http.server`), because it
+  fetches `cv.html`; opening the file directly will not load the chapters.
 - One scroll walks one chapter. Choosing a chapter two or more away goes by portal.
