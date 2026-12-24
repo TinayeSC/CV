@@ -31,6 +31,12 @@ canvas.addEventListener("webglcontextlost", ev => {
   $("#boot span").textContent = "The graphics context was lost. Reload to continue.";
 });
 
+/* A shader this GPU rejects must say so, not leave an empty room. */
+renderer.debug.onShaderError = (gl, program, vs, fs) => {
+  console.error("Filmbook shader error", gl.getProgramInfoLog(program), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs));
+  hud.textContent = "This browser could not draw the holograms."; hud.classList.add("show");
+};
+
 const scene = new THREE.Scene();
 /* scene.background, not setClearColor: a clear colour set while no render target
    is bound is stored as sRGB, then written into the composer's linear buffer
@@ -64,17 +70,17 @@ const COMMON = `
   float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
   // Auto-levels are measured on sRGB values, so luminance goes back to that
   // curve first. Comparing them in linear light crushed every midtone.
-  float level(vec3 c){ return clamp((pow(luma(c), 0.4545) - uLo) / max(0.05, uHi - uLo), 0.0, 1.0); }
+  float level(vec3 c){ return clamp((pow(max(luma(c), 1e-5), 0.4545) - uLo) / max(0.05, uHi - uLo), 0.0, 1.0); }
   // Contrast, then this picture's own exposure, so a pale map and a dark oil
   // painting put the same amount of light into the room.
-  float tone(float l){ return pow(l, 1.7) * uExp; }
+  float tone(float l){ return pow(max(l, 1e-4), 1.7) * uExp; }
   vec3 place(vec2 uv, float d){
     return uCentre + vec3((uv.x - 0.5) * uAspect, uv.y - 0.5, (d - 0.5) * uDepthScale) * uSize;
   }
   // Cold projector light, leaning toward the artwork's own pigment by uHue.
   vec3 emissive(vec3 src, float lum){
     float e = tone(lum);
-    vec3 cold = mix(vec3(0.02, 0.20, 0.62), vec3(0.40, 0.80, 1.0), pow(lum, 1.6)) * e;
+    vec3 cold = mix(vec3(0.02, 0.20, 0.62), vec3(0.40, 0.80, 1.0), pow(max(lum, 1e-4), 1.6)) * e;
     vec3 own  = min(src / max(luma(src), 0.03), vec3(2.4)) * e * vec3(0.66, 0.90, 1.08);
     return mix(cold, own, uHue);
   }`;
@@ -187,7 +193,7 @@ function cloudMaterial(mirror){
         // bottom of the picture to the top.
         float r1 = hash(uv * 311.7), r2 = hash(uv * 173.3 + 4.0);
         float k = clamp(uForm * 2.1 - uv.y * 0.65 - r1 * 0.45, 0.0, 1.0);
-        float e = 1.0 - pow(1.0 - k, 3.0);
+        float e = 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k);
         float away = 1.0 - e;
         float ang = r2 * 6.283 + away * 5.0;
         vec3 path = mix(uLamp, p, e);
@@ -245,14 +251,17 @@ function cloudMaterial(mirror){
         vec3 n = normalize(vec3(-vR.g, -vR.b, 1.0));
         vec3 l = normalize(vec3(sin(uTime * 0.35) * 0.9, 0.55, 0.75));
         float key = max(0.0, dot(n, l));
-        float rim = pow(1.0 - n.z, 1.6);
+        float rim = pow(clamp(1.0 - n.z, 0.0, 1.0), 1.6);
         vec3 col = emissive(src, lum) * (0.42 + 0.95 * key);
         col += vec3(0.25, 0.62, 1.0) * rim * (0.05 + 0.45 * lum);
         col *= 0.72 + 0.42 * vR.r;                        // nearer is brighter
 
         float scan = 0.5 + 0.5 * sin(vUv.y * vLines * 6.2832);
         col *= 1.0 - 0.26 * min(uHolo, 1.6) * scan;
-        float sweep = exp(-pow((fract(vUv.y - uTime * 0.09) - 0.5) * 34.0, 2.0));
+        // Squared by hand. pow() of a negative number is undefined in GLSL: many
+        // GPUs return NaN, and the bloom blur spreads one NaN over the picture.
+        float sw = (fract(vUv.y - uTime * 0.09) - 0.5) * 34.0;
+        float sweep = exp(-sw * sw);
         col += vec3(0.30, 0.65, 1.0) * sweep * 0.30 * min(uHolo, 1.5) * lum;
         col *= 1.0 + (hash(vUv * 517.0 + floor(uTime * 24.0) * 0.17) - 0.5) * 0.22 * uHolo;
 
@@ -272,7 +281,7 @@ function cloudMaterial(mirror){
         #ifdef MIRROR
           a *= 0.075 * exp(-max(0.0, vH - 0.45) * 2.1);
         #endif
-        gl_FragColor = vec4(col * a, 1.0);
+        gl_FragColor = vec4(clamp(col * a, 0.0, 16.0), 1.0);
       }`
   });
 }
@@ -326,7 +335,7 @@ const rays = new THREE.LineSegments(rayGeo, new THREE.ShaderMaterial({
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
     }`,
   fragmentShader:`varying vec3 vC; varying float vT;
-    void main(){ gl_FragColor = vec4(vC * 0.034 * pow(1.0 - vT, 1.5) * smoothstep(0.0, 0.10, vT), 1.0); }`
+    void main(){ gl_FragColor = vec4(vC * 0.034 * pow(clamp(1.0 - vT, 0.0, 1.0), 1.5) * smoothstep(0.0, 0.10, vT), 1.0); }`
 }));
 rays.frustumCulled = false;
 scene.add(rays);
@@ -348,7 +357,7 @@ const motes = new THREE.Points(moteGeo, new THREE.ShaderMaterial({
       p.x += sin(uTime * 0.21 + s) * 0.07; p.z += cos(uTime * 0.17 + s) * 0.07;
       float w = clamp(p.y / 1.2, 0.0, 1.0);
       vec2 q = vec2(p.x / (0.05 + w * 0.62 * uAspect), p.z / (0.05 + w * 0.32));
-      vA = exp(-dot(q, q)) * smoothstep(2.1, 1.5, p.y) * (0.45 + 0.55 * sin(uTime * 0.8 + s * 3.0));
+      vA = exp(-dot(q, q)) * (1.0 - smoothstep(1.5, 2.1, p.y)) * (0.45 + 0.55 * sin(uTime * 0.8 + s * 3.0));
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       gl_Position = projectionMatrix * mv;
       gl_PointSize = max(1.6, 0.0052 * uPx / max(0.2, -mv.z));
@@ -378,7 +387,7 @@ const lens = new ShaderPass({
       vec2 d = vUv - 0.5;
       vec2 o = d * dot(d, d) * 0.006;
       vec3 c = vec3(texture2D(tDiffuse, vUv + o).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - o).b);
-      c *= smoothstep(1.05, 0.30, length(d) * 1.2);
+      c *= 1.0 - smoothstep(0.30, 1.05, length(d) * 1.2);
       float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 61.0, vec2(12.9898, 78.233))) * 43758.5453);
       gl_FragColor = vec4(c + (g - 0.5) / 255.0, 1.0);
     }`
