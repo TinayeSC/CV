@@ -143,6 +143,9 @@
       #ifdef FACE
         outgoingLight = mix(outgoingLight, lit * mix(1.06, .8, smoothstep(.35,.75,wcShade)), .62); gInfo.w += 8.;   // small features: fine cutting only
       #endif
+      #ifdef FLAG
+        gInfo.w = 14.;                                             // an outline round the cloth, none between its stripes
+      #endif
       #ifdef GRASS
         outgoingLight = wcBase * uTint; gInfo.w = 60.;            // no outline round every blade
       #endif
@@ -155,10 +158,11 @@
     /* The walker is two figures in one pose, flesh and bone, cut by one plane
        (xyz normal, w distance): flesh shows on the near side, bone beyond it.
        The portal and the regrowing are both just this plane moving. */
+    const uFlag = { value: null };                         // the picture on the flag in chapter II
     const uCut = { value: new T.Vector4(0, 0, 0, 1) }, uEdge = { value: 0 };
     const ALL_FLESH = [0, 0, 0, 1], ALL_BONE = [0, 0, 0, -1];
     function inkMaterial(kind, part) {
-      const m = new T.MeshLambertMaterial({ vertexColors: true, side: kind === 'two' || kind === 'far' || kind === 'grass' || kind === 'flat' || kind === 'sky' ? T.DoubleSide : T.FrontSide });
+      const m = new T.MeshLambertMaterial({ vertexColors: true, side: kind === 'two' || kind === 'flag' || kind === 'far' || kind === 'grass' || kind === 'flat' || kind === 'sky' ? T.DoubleSide : T.FrontSide });
       m.defines = {};
       if (part) { m.defines.PART = part === 'bone' ? '-1.' : '1.'; if (part === 'bone') m.defines.FACE = ''; if (part === 'flesh') m.side = T.DoubleSide; }
       if (kind === 'portal') { m.defines.PORTAL = ''; m.side = T.DoubleSide; }
@@ -166,9 +170,10 @@
       if (kind === 'far') m.defines.FAR = '';
       if (kind === 'face') m.defines.FACE = '';
       if (kind === 'grass') m.defines.GRASS = '';
+      if (kind === 'flag') m.defines.FLAG = '';
       if (kind === 'flat' || kind === 'sky') m.defines.FLAT = '';
       m.onBeforeCompile = (s) => {
-        Object.assign(s.uniforms, U, { uPitch, uCut, uEdge, uFogged: { value: kind === 'sky' ? 0 : 1 } });
+        Object.assign(s.uniforms, U, { uFlag, uPitch, uCut, uEdge, uFogged: { value: kind === 'sky' ? 0 : 1 } });
         s.vertexShader = 'attribute float hc; varying float vH; varying vec3 vW;\n' + s.vertexShader
           .replace('#include <project_vertex>', `#include <project_vertex>
             vec4 wcP = vec4(transformed, 1.);
@@ -178,8 +183,11 @@
             vW = (modelMatrix * wcP).xyz; vH = hc;`);
         s.fragmentShader = `layout(location = 1) out highp vec4 gInfo;
           varying float vH; varying vec3 vW;
-          uniform float uTime, uPitch, uFogged; uniform vec3 uFog, uTint; uniform vec4 uGlow, uCut; uniform float uEdge;` + NOISE_GLSL + '\n' + s.fragmentShader
+          uniform float uTime, uPitch, uFogged; uniform vec3 uFog, uTint; uniform vec4 uGlow, uCut; uniform float uEdge; uniform sampler2D uFlag;` + NOISE_GLSL + '\n' + s.fragmentShader
           .replace('#include <color_fragment>', `vec3 wcBase = vColor.rgb; diffuseColor.rgb = vec3(1.);
+            #ifdef FLAG
+              wcBase = texture2D(uFlag, vColor.rg).rgb;               // here the vertex colour is a place on the cloth
+            #endif
             #ifdef PART
               float cut = (dot(vW, uCut.xyz) - uCut.w) * PART; if (cut > 0.) discard;
             #endif`)
@@ -188,7 +196,7 @@
       m.customProgramCacheKey = () => 'ink-' + kind + (part || '');
       return m;
     }
-    const M = { ink: inkMaterial('ink'), two: inkMaterial('two'), flat: inkMaterial('flat'), sky: inkMaterial('sky'), ground: inkMaterial('ground'), grass: inkMaterial('grass'), face: inkMaterial('face'), far: inkMaterial('far'), portal: inkMaterial('portal') };
+    const M = { ink: inkMaterial('ink'), two: inkMaterial('two'), flat: inkMaterial('flat'), sky: inkMaterial('sky'), ground: inkMaterial('ground'), grass: inkMaterial('grass'), face: inkMaterial('face'), far: inkMaterial('far'), portal: inkMaterial('portal'), flag: inkMaterial('flag') };
     const F = { ink: inkMaterial('ink', 'flesh'), two: inkMaterial('two', 'flesh'), face: inkMaterial('face', 'flesh') }, BONE = inkMaterial('ink', 'bone');
 
     /* ==== the block cutter: many small shapes merged into one mesh ========== */
@@ -579,7 +587,45 @@
       cypress(b, x - 3.4, z - 1.4, 1.2); cypress(b, x + 4.3, z - 2, 1.4);
       b.mesh();
       fire(x, y + 0.36, z + 1.02, 1.05); smoke(x, y + 4.5, z, 1.1, 7);
+      const [fx, fy, fz] = place(2, -1.72, -2.9); flag(fx, fy, fz);
     })();
+    /* the flag of Zimbabwe, painted once and hung as cloth */
+    function flagPicture() {
+      const c = document.createElement('canvas'), W = c.width = 1024, H = c.height = 512, g = c.getContext('2d'), black = '#1d1510', red = '#c8281e', gold = '#f6c51f', green = '#2c7a35';
+      const shape = (fill, pts, line) => { g.beginPath(); pts.forEach((p, k) => (k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = black; g.lineJoin = 'round'; g.stroke(); } };
+      [green, gold, red, black, red, gold, green].forEach((k, n) => { g.fillStyle = k; g.fillRect(0, (n * H) / 7, W, H / 7 + 1); });
+      shape(black, [[0, 0], [W * 0.433, H / 2], [0, H]]); shape('#f8f1dc', [[0, 30], [W * 0.433 - 52, H / 2], [0, H - 30]]);
+      const sx = 136, sy = H / 2, star = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, q = k % 2 ? 46 : 120; star.push([sx + Math.cos(a) * q, sy + Math.sin(a) * q]); } shape(red, star, 3);
+      // the soapstone bird of Great Zimbabwe, on its pedestal, looking to the hoist
+      g.save(); g.translate(sx, sy + 4); g.beginPath();
+      g.moveTo(-40, -58); g.quadraticCurveTo(-30, -76, -10, -74); g.quadraticCurveTo(8, -72, 8, -52); g.quadraticCurveTo(8, -34, 22, -18); g.quadraticCurveTo(38, 4, 36, 50); g.lineTo(20, 50); g.lineTo(14, 32);
+      g.lineTo(8, 34); g.lineTo(8, 50); g.lineTo(-10, 50); g.lineTo(-8, 30); g.quadraticCurveTo(-26, 14, -22, -12); g.quadraticCurveTo(-18, -34, -20, -48); g.lineTo(-38, -46); g.closePath();
+      g.fillStyle = gold; g.fill(); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = black; g.stroke();
+      g.beginPath(); g.moveTo(4, -22); g.quadraticCurveTo(20, 4, 22, 36); g.lineWidth = 4; g.stroke(); g.beginPath(); g.arc(-14, -60, 4, 0, TAU); g.fillStyle = black; g.fill();
+      g.restore(); shape(gold, [[sx - 34, sy + 54], [sx + 42, sy + 54], [sx + 36, sy + 70], [sx - 28, sy + 70]], 5);
+      const t = new T.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
+    }
+    function flag(x, y, z) {
+      uFlag.value = flagPicture();
+      const p = new Block(), TOP = 3.4, W = 1.16, H = 0.58, NX = 26, NY = 10;
+      p.add(tube([[0, -0.15, 0], [0.025, 1.0, 0], [-0.01, 2.0, 0], [0, TOP, 0]], [0.062, 0.055, 0.047, 0.042], 9), C.wood, x, y, z); p.add(ball(0.068, 10), C.wood2, x, y + TOP + 0.03, z);
+      for (const h of [TOP - 0.1, TOP - 0.08 - H]) p.add(new T.TorusGeometry(0.052, 0.014, 5, 12), C.cream, x, y + h, z, { rx: Math.PI / 2 });
+      p.mesh();
+      const g = new T.BufferGeometry(), pos = new Float32Array((NX + 1) * (NY + 1) * 3), at = [], hc = [], I = [];
+      for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const u = i / NX, v = j / NY; at.push(u, 1 - v, 0); hc.push(u * W + 0.3 * v * H); if (i < NX && j < NY) { const a = j * (NX + 1) + i, b = a + NX + 1; I.push(a, b, a + 1, b, b + 1, a + 1); } }
+      g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(at, 3)); g.setAttribute('hc', new T.Float32BufferAttribute(hc, 1)); g.setIndex(I);
+      const m = new T.Mesh(g, M.flag); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.position.set(x + 0.045, y + TOP - 0.09, z); scene.add(m);
+      movers.push((t) => {
+        m.visible = Math.abs(x - cam.x) < 22; if (!m.visible) return;
+        const gust = 0.8 + 0.2 * Math.sin(t * 0.37) + 0.12 * Math.sin(t * 0.83 + 1);          // the wind comes and goes
+        for (let j = 0, o = 0; j <= NY; j++) for (let i = 0; i <= NX; i++, o += 3) {
+          const u = i / NX, v = j / NY, free = Math.pow(u, 0.8), a = u * 7.2 - t * 2.3 + v * 0.9;     // held at the post, freer towards the fly
+          pos[o] = u * W * (0.93 + 0.04 * gust) - 0.025 * free * Math.sin(a * 2); pos[o + 1] = -v * H - (0.2 - 0.1 * gust) * u * u + 0.022 * free * Math.sin(a * 0.8 + 1);
+          pos[o + 2] = (0.115 * Math.sin(a) + 0.03 * Math.sin(u * 13 - t * 3.7 - v * 1.6)) * free * gust + 0.1 * u;
+        }
+        g.attributes.position.needsUpdate = true; g.computeVertexNormals();
+      });
+    }
 
     (function projects() {                                 // III: the alembic on its stove
       const b = new Block(), [x, y, z] = place(3, 2.1, -3.7);
