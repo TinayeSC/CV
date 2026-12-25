@@ -428,6 +428,6 @@ images inside a card, need a change in `world.js`.
 - The dog is **Caesar**, the user's German shepherd (`caesar` in `world-scene.js`). He
   follows the walker and sits beside them. The portal must never turn him into a skeleton.
 - The portal is a real window: while it stands, `paint()` draws the new place first and the
-  old one over it, leaving the window open. Caesar carries off the walker's free forearm on
+  old one over it, leaving the window open. Caesar carries off the walker's free forearm, hand and all, on
   the way through, and it flies back at the first tap of the staff.
 - One scroll walks one chapter. Choosing a chapter two or more away goes by portal.

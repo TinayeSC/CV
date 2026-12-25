@@ -1036,9 +1036,13 @@
       }
       const DOWN = V(0, -1, 0), hang = (m, a, b) => { m.position.copy(a); m.quaternion.setFromUnitVectors(DOWN, V(0, 0, 0).subVectors(b, a).normalize()); };
       const fleshy = []; root.traverse((o) => { if (o.isMesh && (o.material === F.ink || o.material === F.two || o.material === F.face)) fleshy.push(o); else if (o.isMesh) for (const k in WHOLE) if (o.material === M[k]) o.material = WHOLE[k]; });      // what he wears as flesh and as bone (the hat) goes through whole
-      let short = false;                                  // true while his free forearm is elsewhere
-      function wear(flesh, bone) { fleshy.forEach((m) => { m.visible = flesh; }); bones.forEach((m) => { m.visible = bone; }); if (short) fore[0].visible = false; }
+      let short = false;                                  // true while his free forearm and its hand are elsewhere
+      function wear(flesh, bone) { fleshy.forEach((m) => { m.visible = flesh; }); bones.forEach((m) => { m.visible = bone; }); if (short) fore[0].visible = handB[0].visible = false; }
       function lack(v) { short = v; }
+      function spareArm() {                                 // a second forearm with its hand on, whole, for Caesar and for the way back
+        const g = new T.Group(), hand = new T.Mesh(handB[0].geometry, WHOLE.face); hand.position.y = -FORE; hand.scale.setScalar(1.25); g.add(new T.Mesh(fore[0].geometry, WHOLE.face), hand);
+        g.children.forEach((m) => { m.castShadow = true; }); return g;
+      }
 
       /* two-bone reach: where the middle joint goes */
       function joint(a, c, l1, l2, pole) {
@@ -1110,7 +1114,7 @@
         hang(humerus[0], sh[0], e0); hang(fore[0], e0, w0); hang(humerus[1], sh[1], e1); hang(fore[1], e1, grip);
         return moving || S.hail > 0 || S.still < 1.6;
       }
-      return { S, step, root, staff, wear, lack, fore: fore[0], joint, foot };
+      return { S, step, root, staff, wear, lack, spareArm, fore: fore[0], joint, foot };
     })();
 
     /* ==== Caesar ============================================================= */
@@ -1118,64 +1122,73 @@
        saddle, rust ears and tail, a black muzzle gone grey at the chin, a brown
        collar. He trots behind, and sits by the staff when the walker stops. He
        takes no part in the portal's joke: he comes through it whole. */
-    const dogBone = (h, q) => {                             // a bone lying along z, half length h
-      const b = new Block(); b.add(tube([[0, 0, -h], [0, 0, -h * 0.6], [0, 0, 0], [0, 0, h * 0.6], [0, 0, h]], [q * 1.25, q, q * 0.86, q, q * 1.25], 10), '#f3e7c6');
-      for (const d of [-1, 1]) for (const e of [-1, 1]) b.add(ball(q * 1.5, 12), '#f3e7c6', 0, e * q * 1.1, d * (h + q * 0.5)); return b;
-    };
+    /* Caesar, measured from his photographs: sitting, his head is about a third of his height and the collar
+       two thirds of the way up; standing, his coat is some .6 of the height at the shoulder deep */
     const caesar = (function () {
-      const SIZE = 1.36, root = new T.Group(); scene.add(root); root.scale.setScalar(SIZE);
-      const TAN = '#cf9250', RUST = '#b4652b', CREAM = '#ecd2a0', DARK = '#40332a', GRIZ = '#8f7b60', MASK = '#2b221d', GREY = '#a39a8b', { joint, foot } = walker;
+      const SIZE = 1.27, root = new T.Group(); scene.add(root); root.scale.setScalar(SIZE);
+      const TAN = '#cf9250', RUST = '#b4652b', CREAM = '#e6c691', DARK = '#40332a', GRIZ = '#8f7b60', MASK = '#2b221d', GREY = '#a39a8b', { joint, foot } = walker;
       /* a furred tube, refilled each frame; paint(u along, s: 1 top .. -1 under, n: noise) */
-      function hose(rad, seg, shag, paint) {
+      function hose(rad, seg, shag, paint, mat = WHOLE.two) {
         const n = rad.length, g = new T.BufferGeometry(), pos = new Float32Array(n * (seg + 1) * 3), nor = new Float32Array(pos.length), col = [], hc = [], w = [];
         for (let k = 0; k < n; k++) for (let j = 0; j <= seg; j++) {
           const a = ((j % seg) / seg) * TAU, u = k / (n - 1), nz = noise(k * 1.7 + rad[0] * 90, (j % seg) * 1.9 + 7); tmpC.set(paint(u, Math.sin(a), nz)); col.push(tmpC.r, tmpC.g, tmpC.b);
           hc.push((j / seg) * 0.9 + u * 0.22); w.push(1 + shag * (nz - 0.4) * 2);
         }
         g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('hc', new T.Float32BufferAttribute(hc, 1)); g.setIndex(tubeIndex(n, seg));
-        const m = new T.Mesh(g, WHOLE.two); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; root.add(m);
-        return (pts, ref) => {
+        const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; root.add(m);
+        const fill = (pts, ref) => {
           fillTube(pos, nor, pts, rad, seg, ref);
           if (shag) for (let k = 0, o = 0; k < n; k++) for (let j = 0; j <= seg; j++, o += 3) { const q = w[o / 3], c = pts[k]; pos[o] = c.x + (pos[o] - c.x) * q; pos[o + 1] = c.y + (pos[o + 1] - c.y) * q; pos[o + 2] = c.z + (pos[o + 2] - c.z) * q; }
           g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
         };
+        return Object.assign(fill, { pos, nor, n, seg });
+      }
+      /* locks of fur lying on a hose, root towards the head, tip towards the tail; each is [u, angle, length in u, half its width, lift] */
+      function pelt(on, locks, paint) {
+        const SHAPE = [[0, -0.8, 0.1], [0, 0.8, 0.1], [0.45, -1, 0.45], [0.45, 1, 0.45], [0.8, -0.5, 0.8], [0.8, 0.5, 0.8], [1, 0, 1]], FACE = [0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5, 4, 5, 6];
+        const N = locks.length * 7, pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), col = [], hc = [], idx = [], at = [];
+        locks.forEach(([u, a, len, wide, lift], n) => {
+          const q = noise(n * 3.1, u * 40 + 5), c = paint(u - len * 0.3, Math.sin(a), q); FACE.forEach((f) => idx.push(n * 7 + f));
+          SHAPE.forEach(([along, side, up]) => { const v = clamp(u - along * len, 0, 1) * (on.n - 1), w = ((((a + side * wide) / TAU) % 1) + 1) % 1 * on.seg, k = Math.min(on.n - 2, Math.floor(v)), j = Math.min(on.seg - 1, Math.floor(w)); at.push([k, j, v - k, w - j, up * lift]); tmpC.set(c).multiplyScalar(1 - 0.12 * along + 0.1 * (q - 0.5)); col.push(tmpC.r, tmpC.g, tmpC.b); hc.push(a * 0.15 + u * 0.22); });
+        });
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('hc', new T.Float32BufferAttribute(hc, 1)); g.setIndex(idx);
+        const m = new T.Mesh(g, WHOLE.ear); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; root.add(m);
+        return () => {
+          const row = (on.seg + 1) * 3;
+          for (let i = 0, o = 0; i < N; i++, o += 3) {
+            const [k, j, fv, fw, up] = at[i], e = k * row + j * 3;
+            for (let c = 0; c < 3; c++) { const mixed = (A) => mix(mix(A[e + c], A[e + c + 3], fw), mix(A[e + c + row], A[e + c + row + 3], fw), fv); nor[o + c] = mixed(on.nor); pos[o + c] = mixed(on.pos) + nor[o + c] * up; }
+          }
+          g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+        };
       }
       const smoothPts = (pts, n) => new T.CatmullRomCurve3(pts, false, 'centripetal').getPoints(n - 1);
-      const trunk = hose([0.02, 0.1, 0.148, 0.167, 0.17, 0.168, 0.17, 0.18, 0.192, 0.2, 0.196, 0.172, 0.12, 0.02], 22, 0.07, (u, s, n) => (s > 0.12 + n * 0.35 - (u > 0.3 && u < 0.66 ? 0.32 : 0) && u > 0.14 && u < 0.94 ? (n > 0.6 ? GRIZ : DARK) : s < -0.55 || u > 0.93 ? CREAM : u < 0.2 ? RUST : TAN));
-      const neck = hose([0.13, 0.145, 0.145, 0.138, 0.125, 0.11, 0.095, 0.07], 20, 0.04, (u, s, n) => (s > 0.2 + n * 0.35 && u < 0.6 ? (n > 0.5 ? GRIZ : DARK) : s < -0.1 + n * 0.2 ? CREAM : u > 0.6 ? RUST : TAN));
-      const brush = hose([0.035, 0.055, 0.076, 0.094, 0.104, 0.102, 0.088, 0.06, 0.008], 12, 0.18, (u, s, n) => (s > 0.2 && u < 0.6 && n > 0.35 ? DARK : n > 0.72 ? TAN : RUST));
-      const fronts = [0, 1].map(() => hose([0.088, 0.094, 0.078, 0.058, 0.048, 0.043, 0.041, 0.044], 10, 0.02, (u) => (u < 0.4 ? TAN : CREAM)));
-      const hinds = [0, 1].map(() => hose([0.1, 0.138, 0.13, 0.096, 0.064, 0.05, 0.045, 0.041, 0.04, 0.044], 12, 0.03, (u, s, n) => (u < 0.25 && n > 0.6 ? RUST : u < 0.62 ? TAN : CREAM)));
+      const trunk = hose([0.03, 0.13, 0.18, 0.2, 0.208, 0.212, 0.216, 0.224, 0.232, 0.236, 0.226, 0.196, 0.14, 0.03], 22, 0.07, (u, s, n) => (s > 0.12 + n * 0.35 - (u > 0.3 && u < 0.66 ? 0.32 : 0) && u > 0.14 && u < 0.94 ? (n > 0.6 ? GRIZ : DARK) : s < -0.55 || u > 0.93 ? CREAM : u < 0.2 ? RUST : TAN), WHOLE.ear);
+      /* a mane: one coat from his ears and cheeks down into chest and shoulders, hardly drawn in where the collar sits, his head sunk in the top of it */
+      const COLLAR = 0.5, coat = (u, s, n) => (u < COLLAR
+        ? s > 0.2 + n * 0.25 ? (n > 0.55 ? GRIZ : DARK) : s > -0.45 + n * 0.25 ? (n > 0.6 ? '#d69c5b' : TAN) : n > 0.65 ? '#dcb67c' : CREAM
+        : s > 0.4 + n * 0.25 ? (u < 0.74 && n > 0.45 ? (n > 0.6 ? GRIZ : DARK) : RUST) : s > -0.4 + n * 0.25 ? (n > 0.6 ? '#d69c5b' : TAN) : n > 0.65 ? '#dcb67c' : CREAM);
+      const neck = hose([0.13, 0.21, 0.244, 0.25, 0.236, 0.206, 0.178, 0.18, 0.184, 0.18, 0.166, 0.142, 0.095], 26, 0.03, coat, WHOLE.ear);
+      const fur = [];
+      for (const [u, n, len, lift] of [[0.24, 20, 0.18, 0.03], [0.32, 22, 0.19, 0.036], [0.4, 22, 0.18, 0.034], [0.47, 21, 0.15, 0.026], [0.63, 21, 0.13, 0.026], [0.7, 21, 0.17, 0.038], [0.77, 20, 0.18, 0.044], [0.84, 19, 0.18, 0.048], [0.91, 18, 0.17, 0.048], [0.97, 16, 0.15, 0.042]])
+        for (let k = 0; k < n; k++) { const q = noise(k * 2.3 + u * 90, u * 31 + 2), q2 = noise(k * 1.7 + 9, u * 57); fur.push([u + (q - 0.5) * 0.04, ((k + (fur.length % 2) * 0.5 + (q2 - 0.5) * 0.6) / n) * TAU, len * (0.75 + 0.5 * q2), (TAU / n) * (0.42 + 0.2 * q), lift * (0.6 + 0.8 * q)]); }
+      for (const f of fur) f[4] *= 1 - 0.75 * smooth(0.2, 0.8, Math.sin(f[1])) * smooth(0.74, 0.86, f[0]);      // flat behind the ears
+      const mane = pelt(neck, fur, coat);
+      const brush = hose([0.045, 0.07, 0.092, 0.112, 0.124, 0.122, 0.104, 0.07, 0.008], 12, 0.18, (u, s, n) => (s > 0.2 && u < 0.6 && n > 0.35 ? DARK : n > 0.72 ? TAN : RUST), WHOLE.ear);
+      const fronts = [0, 1].map(() => hose([0.088, 0.094, 0.078, 0.058, 0.048, 0.043, 0.041, 0.044], 10, 0.02, (u) => (u < 0.55 ? TAN : CREAM), WHOLE.ear));
+      const hinds = [0, 1].map(() => hose([0.11, 0.158, 0.148, 0.106, 0.064, 0.05, 0.045, 0.041, 0.04, 0.044], 12, 0.03, (u, s, n) => (u < 0.25 && n > 0.6 ? RUST : u < 0.62 ? TAN : CREAM), WHOLE.ear));
       const paws = [0, 1, 2, 3].map(() => {
         const b = new Block(); b.add(ball(0.048, 12), CREAM, 0.022, 0.0, 0, { s: [1.45, 0.72, 1.02] }); for (let k = 0; k < 4; k++) { const z = (k - 1.5) * 0.024; b.add(ball(0.0165, 8), CREAM, 0.08 - Math.abs(k - 1.5) * 0.008, -0.008, z, { s: [1.2, 0.95, 0.9] }); b.add(ball(0.006, 6), MASK, 0.101 - Math.abs(k - 1.5) * 0.008, -0.013, z); }
         return b.mesh(WHOLE.face, root);
       });
-      const collar = new Block().add(new T.TorusGeometry(0.238, 0.0155, 7, 36), '#5a3420', 0, 0, 0, { rx: Math.PI / 2 }).add(tube([[0.236, -0.005, 0.02], [0.262, -0.045, 0.035], [0.268, -0.1, 0.04]], [0.012, 0.014, 0.01], 6), '#5a3420').add(box(0.014, 0.032, 0.036), C.brass, 0.25, 0, -0.012).mesh(WHOLE.face, root);
+      const collar = new Block().add(new T.TorusGeometry(0.19, 0.0125, 8, 40), '#5a3420', 0, 0, 0, { rx: Math.PI / 2, s: [1, 1, 1.7] }).add(tube([[0.195, 0, 0.03], [0.217, -0.018, 0.05], [0.231, -0.056, 0.062]], [0.011, 0.013, 0.009], 6), '#5a3420').add(box(0.014, 0.036, 0.036), C.brass, 0.202, 0, 0).mesh(WHOLE.face, root);
 
-      /* the ruff: soft layers of fur round the neck, each ending in ragged locks; +x is the throat, -x the nape */
-      const ruff = (function () {
-        const b = new Block(), ROWS = 6;
-        // top, its radius, hem, its radius, locks, depth of the locks
-        [[-0.02, 0.15, -0.2, 0.232, 17, 0.075], [0.06, 0.13, -0.105, 0.236, 16, 0.07], [0.13, 0.1, -0.02, 0.214, 14, 0.065], [0.17, 0.08, 0.055, 0.172, 12, 0.05]].forEach(([y0, r0, y1, r1, locks, deep], tier) => {
-          const seg = locks * 6, pos = [], idx = [], tone = [];
-          for (let t = 0; t <= ROWS; t++) for (let k = 0; k <= seg; k++) {
-            const m = (k % seg) / 6, one = Math.floor(m), a = (m / locks) * TAU, q = noise(one * 2.7 + tier * 13, tier * 4.1 + 3), tip = 1 - Math.abs((m - one) * 2 - 1), u = t / ROWS, front = Math.cos(a);
-            const hem = y1 - deep * (0.55 + 0.9 * q) * (tip - 0.4) - 0.03 * front, R = mix(r0, r1 * (0.95 + 0.1 * q), Math.pow(Math.sin(u * Math.PI / 2), 0.75)) * (1 + 0.035 * (tip - 0.5) * u);
-            pos.push(front * R, mix(y0, hem, u), Math.sin(a) * R); tone.push([front, q, u]);
-          }
-          for (let t = 0; t < ROWS; t++) for (let k = 0; k < seg; k++) { const a = t * (seg + 1) + k, c = a + seg + 1; idx.push(a, a + 1, c, c, a + 1, c + 1); }
-          const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-          b.add(g, (p, k) => { const [f, q, u] = tone[k]; return f > 0.05 + 0.25 * q ? (u > 0.85 ? '#cfae78' : q > 0.7 ? '#e2c48e' : CREAM) : f < -0.35 - 0.2 * q ? (tier > 2 ? RUST : u > 0.75 ? GRIZ : DARK) : u > 0.85 ? '#a56f38' : q > 0.6 ? '#dba566' : TAN; });
-        });
-        return b.mesh(WHOLE.ear, root);
-      })();
-
-      const head = new T.Group(), jaw = new T.Group(); root.add(head); head.scale.setScalar(1.2); head.add(jaw); jaw.position.set(0.045, -0.035, 0);
+      const head = new T.Group(), jaw = new T.Group(); root.add(head); head.scale.set(0.92, 1.05, 1.16); head.add(jaw); jaw.position.set(0.045, -0.035, 0);
       {
         const b = new Block();
-        const skull = new T.SphereGeometry(0.106, 30, 22), dome = (p) => (p.y > 0.03 && p.x < 0.07 ? RUST : p.x > 0.05 && Math.abs(p.z) < 0.03 && p.y > -0.01 ? '#8a5228' : p.y < -0.015 || Math.abs(p.z) > 0.082 ? CREAM : TAN);
+        const skull = new T.SphereGeometry(0.106, 30, 22), dome = (p) => (p.y > 0.03 && p.x < 0.07 ? RUST : p.x > 0.05 && Math.abs(p.z) < 0.03 && p.y > -0.01 ? '#8a5228' : p.y < -0.015 && p.x > 0.03 ? CREAM : Math.abs(p.z) > 0.07 && p.x > -0.02 ? '#dcb074' : TAN);
         b.add(skull, dome, 0, 0, 0, { s: [1.08, 0.9, 0.98] });
-        for (const d of [-1, 1]) { b.add(ball(0.066, 14), CREAM, 0.012, -0.036, d * 0.056, { s: [1.05, 0.9, 0.85] }); b.add(new T.ConeGeometry(0.05, 0.13, 7), CREAM, -0.05, -0.075, d * 0.07, { rz: -0.9, rx: d * 0.25 }); }
+        for (const d of [-1, 1]) { b.add(ball(0.066, 14), (p) => (p.x > 0.02 ? CREAM : '#dcb074'), 0.012, -0.036, d * 0.056, { s: [1.05, 0.9, 0.85] }); b.add(new T.ConeGeometry(0.05, 0.13, 7), CREAM, -0.05, -0.075, d * 0.07, { rz: -0.9, rx: d * 0.25 }); }
         // the muzzle: black, the chin and lips gone grey
         b.add(tube([[0.055, -0.008, 0], [0.1, -0.012, 0], [0.16, -0.022, 0], [0.215, -0.03, 0], [0.238, -0.032, 0]], [0.062, 0.057, 0.046, 0.04, 0.022], 14), (p) => (p.x < 0.085 ? TAN : p.y > 0.008 && p.x < 0.13 ? '#6b4426' : MASK));
         b.add(ball(0.0215, 12), '#0f0b0a', 0.243, -0.014, 0, { s: [0.95, 0.85, 1.15] });
@@ -1198,7 +1211,7 @@
         b.mesh(WHOLE.face, jaw);
       }
       const tongue = new Block().add(tube(curve([[0.05, 0.0, 0], [0.12, 0.004, 0], [0.172, -0.004, 0.004], [0.192, -0.04, 0.008], [0.192, -0.07, 0.01]], 14), [0.012, 0.016, 0.019, 0.02, 0.021, 0.022, 0.022, 0.022, 0.022, 0.022, 0.022, 0.021, 0.019, 0.015, 0.006], 9), '#d9778c', 0, 0, 0, { s: [1, 1, 1.05] }).mesh(WHOLE.face, jaw);
-      const bone = dogBone(0.125, 0.021).mesh(WHOLE.face, head); bone.position.set(0.17, -0.068, 0); bone.rotation.set(0.12, 0.42, 0); bone.visible = false;
+      const bone = walker.spareArm(); head.add(bone); bone.scale.setScalar(1.05); bone.position.set(0.215, -0.05, -0.16); bone.rotation.set(-Math.PI / 2 + 0.12, 0, 0.42, 'YXZ'); bone.visible = false;      // the walker's forearm, held across, the hand on his right
 
       const D = { x: 0, v: 0, dir: 1, yaw: -0.6, phase: 0, amp: 0, sit: 1, still: 9, wag: 0, look: 0, up: 0, tilt: 0, z: 0.42 };
       const BESIDE = 1.2, BEHIND = 1.35, UP = V(-0.45, 1, 0), v3 = (a, b, t) => V(mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)), Y = V(0, 1, 0), X = V(1, 0, 0);
@@ -1221,30 +1234,30 @@
         D.z += ((heel && (W.x - D.x) * way > 0.6 ? 0.12 : 0.42) - D.z) * Math.min(1, dt * 5); const depth = D.z; root.position.set(D.x, roadY(D.x), roadZ(D.x) + depth); root.rotation.set(0, D.yaw - Math.atan(sl), 0);
 
         /* the back: level when standing, reared up when sitting */
-        const stand = [[-0.43, 0.55, 0], [-0.33, 0.585, 0], [-0.14, 0.575, 0], [0.06, 0.55, 0], [0.22, 0.555, 0], [0.36, 0.59, 0]], seat = [[-0.3, 0.09, 0], [-0.265, 0.18, 0], [-0.17, 0.32, 0], [-0.05, 0.45, 0], [0.05, 0.56, 0], [0.13, 0.665, 0]];
+        const stand = [[-0.46, 0.53, 0], [-0.35, 0.56, 0], [-0.15, 0.56, 0], [0.06, 0.545, 0], [0.22, 0.55, 0], [0.36, 0.58, 0]], seat = [[-0.31, 0.12, 0], [-0.27, 0.215, 0], [-0.18, 0.35, 0], [-0.08, 0.47, 0], [0.01, 0.57, 0], [0.07, 0.66, 0]];
         const spine = stand.map((p, k) => { const q = v3(p, seat[k], s); q.y += bob * (k < 3 ? 1 : -0.7) + 0.003 * br * (k > 2 ? 1 : 0); return q; });
         trunk(smoothPts(spine, 14), UP);
-        const nb = v3([0.22, 0.6, 0], [0.05, 0.57, 0], s), hb = v3([0.44, 0.795, 0], [0.19, 0.85, 0], s); hb.y += -bob * 0.8 + 0.004 * br - 0.05 * run; hb.x += 0.04 * run;
-        const nm = V((nb.x + hb.x) / 2 - 0.015, (nb.y + hb.y) / 2 + 0.03, 0), np = smoothPts([nb, nm, hb], 8); neck(np, UP);
-        const nd = V(0, 0, 0).subVectors(np[6], np[2]).normalize(); ruff.position.copy(np[4]); ruff.quaternion.setFromUnitVectors(Y, nd); collar.position.copy(np[4]).addScaledVector(nd, -0.115); collar.quaternion.copy(ruff.quaternion);
+        const nb = v3([0.13, 0.5, 0], [-0.02, 0.46, 0], s), hb = v3([0.49, 0.74, 0], [0.185, 0.885, 0], s); hb.y += -bob * 0.8 + 0.004 * br - 0.05 * run; hb.x += 0.04 * run;
+        const nm = v3([0.3, 0.59, 0], [0.06, 0.66, 0], s), np = smoothPts([nb, nm, hb], 13); neck(np, UP); mane();
+        const nd = V(0, 0, 0).subVectors(np[7], np[5]).normalize(); collar.position.copy(np[6]); collar.quaternion.setFromUnitVectors(Y, nd);
 
         /* the head: ahead on the road; at rest at the reader, now and then up at the walker */
         const beat = (T0 * 0.13) % 1, show = bone.visible && !going, upAt = show ? 0 : awe ? 1 : smooth(0.55, 0.6, beat) * (1 - smooth(0.8, 0.85, beat)), k = Math.min(1, dt * 7), side = W.x < D.x ? 1 : -1;
         const toWalker = Math.atan2(depth, (W.x - D.x) || 0.01) - D.yaw, yawTo = clamp(Math.atan2(Math.sin(toWalker), Math.cos(toWalker)), -1.35, 1.35);
         D.look += (s * mix(-0.5 + 0.25 * Math.sin(T0 * 0.31), yawTo, upAt) - D.look) * k; D.up += (s * upAt * 0.42 - D.up) * k; D.tilt += (s * (awe ? 0.34 * side : 0.1 * Math.sin(T0 * 0.23)) - D.tilt) * k;
-        head.position.copy(hb).add(V(0.045, 0.035, 0)); head.rotation.set(D.tilt, D.look, D.up - 0.1 * (1 - s) - 0.02 * br * s, 'YXZ');
+        head.position.copy(hb).add(V(0.045, mix(0.02, -0.008, s), 0)); head.rotation.set(D.tilt, D.look, D.up - 0.1 * (1 - s) - 0.02 * br * s, 'YXZ');
         tongue.visible = !bone.visible; jaw.rotation.z = -(bone.visible ? 0.2 : awe ? 0.08 : 0.3 + 0.05 * br); ears.forEach((e, n) => { e.rotation.x = (n ? 1 : -1) * 0.16 - 0.3 * run + 0.02 * br; });
 
         /* legs: the diagonal pairs go together */
         for (let n = 0; n < 2; n++) {
-          const z = n ? -0.095 : 0.095;
+          const z = n ? -0.112 : 0.112;
           for (let hind = 0; hind < 2; hind++) {
             const f = foot((D.phase + (n ^ hind ? 0.5 : 0)) % 1, duty, reach, mix(0.09, 0.15, run)), fx = f.x * go, fy = (f.y + f.heel * 0.5) * A;
             if (!hind) {
-              const sh = v3([0.23, 0.5, z], [0.07, 0.47, z * 1.05], s), paw = v3([0.25 + fx, 0.036 + fy, z * (1 - 0.25 * go)], [0.19 + (n ? 0.03 : 0), 0.036, z * 0.9], s), wrist = V(paw.x - 0.02 - 0.05 * f.y * 5 * A, paw.y + 0.07, paw.z);
+              const sh = v3([0.23, 0.5, z], [0.07, 0.47, z * 1.05], s), paw = v3([0.25 + fx, 0.036 + fy, z * (1 - 0.25 * go)], [0.235 + (n ? 0.03 : 0), 0.036, z * 0.95], s), wrist = V(paw.x - 0.02 - 0.05 * f.y * 5 * A, paw.y + 0.07, paw.z);
               const el = joint(sh, wrist, 0.23, 0.215, V(-1, 0.1, 0)); fronts[n](smoothPts([sh, el, wrist, paw], 8), X); paws[n].position.copy(paw); paws[n].rotation.set(0, 0, f.pitch * go * 0.7);
             } else {
-              const hip = v3([-0.29, 0.5, z * 0.95], [-0.16, 0.2, z * 1.25], s), paw = v3([-0.34 + fx, 0.036 + fy, z * (1 - 0.2 * go)], [0.09, 0.036, z * 1.75], s), hock = V(paw.x + mix(-0.075 - 0.05 * f.y * 5 * A, -0.2, s), paw.y + mix(0.165, 0.035, s), mix(paw.z, z * 1.55, s));
+              const hip = v3([-0.29, 0.5, z * 0.95], [-0.16, 0.2, z * 1.25], s), paw = v3([-0.34 + fx, 0.036 + fy, z * (1 - 0.2 * go)], [0.07, 0.036, z * 2.0], s), hock = V(paw.x + mix(-0.075 - 0.05 * f.y * 5 * A, -0.2, s), paw.y + mix(0.165, 0.035, s), mix(paw.z, z * 1.55, s));
               const kn = joint(hip, hock, 0.235, 0.235, V(1, 0.35, z * 2.2 * s)); hinds[n](smoothPts([hip, kn, hock, paw], 10), X); paws[2 + n].position.copy(paw); paws[2 + n].rotation.set(0, 0, f.pitch * go * 0.7);
             }
           }
@@ -1252,7 +1265,7 @@
 
         /* the tail: down in a curve, swinging; swept along the ground when he sits */
         D.wag += dt * (awe ? 5 : W.hail > 0 ? 15 : 7); const wag = Math.sin(D.wag) * (W.hail > 0 ? 0.13 : 0.07);
-        const down = [[-0.44, 0.575, 0], [-0.55, 0.54, wag * 0.4], [-0.64, 0.43 + 0.13 * run, wag], [-0.71, 0.32 + 0.22 * run, wag * 1.8], [-0.79, 0.27 + 0.27 * run, wag * 2.4]], swept = [[-0.29, 0.1, 0], [-0.42, 0.075, 0.03 + wag * 0.5], [-0.54, 0.08, 0.09 + wag * 1.2], [-0.64, 0.08, 0.17 + wag * 2], [-0.7, 0.085, 0.27 + wag * 2.6]];
+        const down = [[-0.47, 0.56, 0], [-0.56, 0.52, wag * 0.4], [-0.64, 0.43 + 0.13 * run, wag], [-0.71, 0.32 + 0.22 * run, wag * 1.8], [-0.79, 0.27 + 0.27 * run, wag * 2.4]], swept = [[-0.29, 0.1, 0], [-0.42, 0.075, 0.03 + wag * 0.5], [-0.54, 0.08, 0.09 + wag * 1.2], [-0.64, 0.08, 0.17 + wag * 2], [-0.7, 0.085, 0.27 + wag * 2.6]];
         brush(smoothPts(down.map((p, i) => v3(p, swept[i], s)), 9), UP);
         return moving || D.sit < 1;
       }
@@ -1276,7 +1289,7 @@
       for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; b.add(ball(k % 4 ? 0.036 : 0.056, 10), C.gold, Math.cos(a) * 1.045, Math.sin(a) * 1.045, 0.045, { s: [1, 1, 0.8] }); }
       b.mesh(M.ink, hoop);
     }
-    const loose = dogBone(0.18, 0.028).mesh(M.face, scene); loose.visible = false;       // the bone on its way home
+    const loose = walker.spareArm(); scene.add(loose); loose.visible = false;       // the arm on its way home
     const ringB = new Block(); ringB.add(new T.TorusGeometry(1, 0.05, 6, 40), C.gold, 0, 0, 0, { rx: Math.PI / 2 }); const ring = ringB.mesh(M.flat, scene, false); ring.visible = false;
     const L = { on: '', t: 0, dir: 1, px: 0, to: 0, shift: 0, wipe: -1, open: 0, act: -1, grow: -1, hits: 0, ring: 9, cb: null, zo: 0, yo: 0, dz: 0, dy: 0, view: 0, side: 0, bone: 0, fly: 0 };      // side: 0 before the threshold, 1 past it; bone: 1 in Caesar's mouth, 2 on its way back
     const key = (t, ...k) => { for (let j = k.length - 1; j >= 0; j--) if (t >= k[j][0]) { const a = k[j], b = k[j + 1]; return b ? mix(a[1], b[1], smooth(a[0], b[0], t)) : a[1]; } return k[0][1]; };
@@ -1328,9 +1341,9 @@
         if (g >= 1) { L.grow = -1; uEdge.value = 0; setCut(ALL_FLESH); walker.wear(true, false); }
       }
       /* the bone: Caesar gives it up at the first tap, or at once if the reader has moved on */
-      if (L.bone === 1 && !L.on && (L.hits > 0 || L.grow >= 0)) { L.bone = 2; L.fly = 0; L.from = caesar.bone.getWorldPosition(V(0, 0, 0)); loose.visible = true; }
+      if (L.bone === 1 && !L.on && (L.hits > 0 || L.grow >= 0)) { L.bone = 2; L.fly = 0; caesar.bone.matrixWorld.decompose(L.from = V(0, 0, 0), L.turn = new T.Quaternion(), L.size = V(1, 1, 1)); loose.visible = true; }
       if (L.bone === 2) {
-        L.fly += dt / 0.36; const f = Math.min(1, L.fly), a = walker.fore.localToWorld(V(0, -0.145, 0)); loose.position.copy(L.from).lerp(a, f); loose.position.y += 0.75 * Math.sin(f * Math.PI); loose.rotation.set(Math.PI / 2 + (1 - f) * 11, 0, (1 - f) * 2);
+        L.fly += dt / 0.4; const f = Math.min(1, L.fly), a = V(0, 0, 0), q = new T.Quaternion(), z = V(1, 1, 1); walker.fore.updateWorldMatrix(true, false); walker.fore.matrixWorld.decompose(a, q, z); loose.position.copy(L.from).lerp(a, f); loose.position.y += 0.75 * Math.sin(f * Math.PI); loose.scale.copy(L.size).lerp(z, f); loose.quaternion.copy(L.turn).slerp(q, f).premultiply(tmpQ.setFromAxisAngle(V(0, 0, 1), f * TAU));
         if (f >= 1) { L.bone = 0; loose.visible = false; walker.lack(false); if (L.grow < 0 && L.act >= 0) walker.wear(false, true); }
       }
       if (!L.on) caesar.bone.visible = L.bone === 1;
