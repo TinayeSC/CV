@@ -1124,7 +1124,7 @@
        takes no part in the portal's joke: he comes through it whole. */
     const caesar = (function () {
       const SIZE = 1.36, root = new T.Group(); scene.add(root); root.scale.setScalar(SIZE);
-      const TAN = '#cf9250', RUST = '#b4652b', CREAM = '#ecd2a0', DARK = '#40332a', GRIZ = '#8f7b60', MASK = '#2b221d', GREY = '#a39a8b', { joint, foot } = walker;
+      const TAN = '#cf9250', RUST = '#b4652b', CREAM = '#e6c691', DARK = '#40332a', GRIZ = '#8f7b60', MASK = '#2b221d', GREY = '#a39a8b', { joint, foot } = walker;
       /* a furred tube, refilled each frame; paint(u along, s: 1 top .. -1 under, n: noise) */
       function hose(rad, seg, shag, paint, mat = WHOLE.two) {
         const n = rad.length, g = new T.BufferGeometry(), pos = new Float32Array(n * (seg + 1) * 3), nor = new Float32Array(pos.length), col = [], hc = [], w = [];
@@ -1162,30 +1162,31 @@
       }
       const smoothPts = (pts, n) => new T.CatmullRomCurve3(pts, false, 'centripetal').getPoints(n - 1);
       const trunk = hose([0.02, 0.1, 0.148, 0.167, 0.17, 0.168, 0.17, 0.18, 0.192, 0.2, 0.196, 0.172, 0.12, 0.02], 22, 0.07, (u, s, n) => (s > 0.12 + n * 0.35 - (u > 0.3 && u < 0.66 ? 0.32 : 0) && u > 0.14 && u < 0.94 ? (n > 0.6 ? GRIZ : DARK) : s < -0.55 || u > 0.93 ? CREAM : u < 0.2 ? RUST : TAN), WHOLE.ear);
-      /* neck and chest are one coat: broad and deep in front of the shoulders, drawn in where the collar sits, full again behind the jaw */
+      /* a mane: one coat from his ears and cheeks down into chest and shoulders, hardly drawn in where the collar sits, his head sunk in the top of it */
       const COLLAR = 0.5, coat = (u, s, n) => (u < COLLAR
-        ? s > 0.12 + n * 0.45 ? (n > 0.55 ? GRIZ : DARK) : s > -0.5 + n * 0.35 ? (n > 0.6 ? '#dba566' : TAN) : n > 0.65 ? '#e2c48e' : CREAM
-        : s > 0.35 + n * 0.3 ? (u < 0.68 && n > 0.5 ? DARK : RUST) : s > -0.35 + n * 0.3 ? (n > 0.6 ? '#dba566' : TAN) : n > 0.65 ? '#e2c48e' : CREAM);
-      const neck = hose([0.13, 0.19, 0.214, 0.22, 0.212, 0.192, 0.174, 0.178, 0.178, 0.168, 0.148, 0.118, 0.07], 26, 0.03, coat, WHOLE.ear);
+        ? s > 0.2 + n * 0.25 ? (n > 0.55 ? GRIZ : DARK) : s > -0.45 + n * 0.25 ? (n > 0.6 ? '#d69c5b' : TAN) : n > 0.65 ? '#dcb67c' : CREAM
+        : s > 0.4 + n * 0.25 ? (u < 0.74 && n > 0.45 ? (n > 0.6 ? GRIZ : DARK) : RUST) : s > -0.4 + n * 0.25 ? (n > 0.6 ? '#d69c5b' : TAN) : n > 0.65 ? '#dcb67c' : CREAM);
+      const neck = hose([0.13, 0.2, 0.226, 0.234, 0.23, 0.216, 0.206, 0.21, 0.214, 0.205, 0.186, 0.156, 0.1], 26, 0.03, coat, WHOLE.ear);
       const fur = [];
-      for (const [u, n, len, lift] of [[0.24, 15, 0.17, 0.03], [0.32, 16, 0.17, 0.034], [0.4, 16, 0.16, 0.03], [0.465, 15, 0.14, 0.022], [0.62, 14, 0.12, 0.022], [0.71, 14, 0.14, 0.032], [0.8, 13, 0.15, 0.036], [0.88, 11, 0.14, 0.032]])
+      for (const [u, n, len, lift] of [[0.24, 20, 0.18, 0.03], [0.32, 22, 0.19, 0.036], [0.4, 22, 0.18, 0.034], [0.47, 21, 0.15, 0.026], [0.63, 21, 0.13, 0.026], [0.7, 21, 0.17, 0.038], [0.77, 20, 0.18, 0.044], [0.84, 19, 0.18, 0.048], [0.91, 18, 0.17, 0.048], [0.97, 16, 0.15, 0.042]])
         for (let k = 0; k < n; k++) { const q = noise(k * 2.3 + u * 90, u * 31 + 2), q2 = noise(k * 1.7 + 9, u * 57); fur.push([u + (q - 0.5) * 0.04, ((k + (fur.length % 2) * 0.5 + (q2 - 0.5) * 0.6) / n) * TAU, len * (0.75 + 0.5 * q2), (TAU / n) * (0.42 + 0.2 * q), lift * (0.6 + 0.8 * q)]); }
+      for (const f of fur) f[4] *= 1 - 0.75 * smooth(0.2, 0.8, Math.sin(f[1])) * smooth(0.74, 0.86, f[0]);      // flat behind the ears
       const mane = pelt(neck, fur, coat);
-      const brush = hose([0.035, 0.055, 0.076, 0.094, 0.104, 0.102, 0.088, 0.06, 0.008], 12, 0.18, (u, s, n) => (s > 0.2 && u < 0.6 && n > 0.35 ? DARK : n > 0.72 ? TAN : RUST), WHOLE.ear);
+      const brush = hose([0.045, 0.07, 0.092, 0.112, 0.124, 0.122, 0.104, 0.07, 0.008], 12, 0.18, (u, s, n) => (s > 0.2 && u < 0.6 && n > 0.35 ? DARK : n > 0.72 ? TAN : RUST), WHOLE.ear);
       const fronts = [0, 1].map(() => hose([0.088, 0.094, 0.078, 0.058, 0.048, 0.043, 0.041, 0.044], 10, 0.02, (u) => (u < 0.55 ? TAN : CREAM), WHOLE.ear));
       const hinds = [0, 1].map(() => hose([0.1, 0.138, 0.13, 0.096, 0.064, 0.05, 0.045, 0.041, 0.04, 0.044], 12, 0.03, (u, s, n) => (u < 0.25 && n > 0.6 ? RUST : u < 0.62 ? TAN : CREAM), WHOLE.ear));
       const paws = [0, 1, 2, 3].map(() => {
         const b = new Block(); b.add(ball(0.048, 12), CREAM, 0.022, 0.0, 0, { s: [1.45, 0.72, 1.02] }); for (let k = 0; k < 4; k++) { const z = (k - 1.5) * 0.024; b.add(ball(0.0165, 8), CREAM, 0.08 - Math.abs(k - 1.5) * 0.008, -0.008, z, { s: [1.2, 0.95, 0.9] }); b.add(ball(0.006, 6), MASK, 0.101 - Math.abs(k - 1.5) * 0.008, -0.013, z); }
         return b.mesh(WHOLE.face, root);
       });
-      const collar = new Block().add(new T.TorusGeometry(0.186, 0.0125, 8, 40), '#5a3420', 0, 0, 0, { rx: Math.PI / 2, s: [1, 1, 1.7] }).add(tube([[0.19, 0, 0.03], [0.212, -0.016, 0.05], [0.226, -0.05, 0.062]], [0.011, 0.013, 0.009], 6), '#5a3420').add(box(0.014, 0.036, 0.036), C.brass, 0.198, 0, 0).mesh(WHOLE.face, root);
+      const collar = new Block().add(new T.TorusGeometry(0.221, 0.0125, 8, 40), '#5a3420', 0, 0, 0, { rx: Math.PI / 2, s: [1, 1, 1.7] }).add(tube([[0.226, 0, 0.03], [0.248, -0.018, 0.05], [0.262, -0.056, 0.062]], [0.011, 0.013, 0.009], 6), '#5a3420').add(box(0.014, 0.036, 0.036), C.brass, 0.233, 0, 0).mesh(WHOLE.face, root);
 
       const head = new T.Group(), jaw = new T.Group(); root.add(head); head.scale.setScalar(1.2); head.add(jaw); jaw.position.set(0.045, -0.035, 0);
       {
         const b = new Block();
-        const skull = new T.SphereGeometry(0.106, 30, 22), dome = (p) => (p.y > 0.03 && p.x < 0.07 ? RUST : p.x > 0.05 && Math.abs(p.z) < 0.03 && p.y > -0.01 ? '#8a5228' : p.y < -0.015 || Math.abs(p.z) > 0.082 ? CREAM : TAN);
+        const skull = new T.SphereGeometry(0.106, 30, 22), dome = (p) => (p.y > 0.03 && p.x < 0.07 ? RUST : p.x > 0.05 && Math.abs(p.z) < 0.03 && p.y > -0.01 ? '#8a5228' : p.y < -0.015 && p.x > 0.03 ? CREAM : Math.abs(p.z) > 0.07 && p.x > -0.02 ? '#dcb074' : TAN);
         b.add(skull, dome, 0, 0, 0, { s: [1.08, 0.9, 0.98] });
-        for (const d of [-1, 1]) { b.add(ball(0.066, 14), CREAM, 0.012, -0.036, d * 0.056, { s: [1.05, 0.9, 0.85] }); b.add(new T.ConeGeometry(0.05, 0.13, 7), CREAM, -0.05, -0.075, d * 0.07, { rz: -0.9, rx: d * 0.25 }); }
+        for (const d of [-1, 1]) { b.add(ball(0.066, 14), (p) => (p.x > 0.02 ? CREAM : '#dcb074'), 0.012, -0.036, d * 0.056, { s: [1.05, 0.9, 0.85] }); b.add(new T.ConeGeometry(0.05, 0.13, 7), CREAM, -0.05, -0.075, d * 0.07, { rz: -0.9, rx: d * 0.25 }); }
         // the muzzle: black, the chin and lips gone grey
         b.add(tube([[0.055, -0.008, 0], [0.1, -0.012, 0], [0.16, -0.022, 0], [0.215, -0.03, 0], [0.238, -0.032, 0]], [0.062, 0.057, 0.046, 0.04, 0.022], 14), (p) => (p.x < 0.085 ? TAN : p.y > 0.008 && p.x < 0.13 ? '#6b4426' : MASK));
         b.add(ball(0.0215, 12), '#0f0b0a', 0.243, -0.014, 0, { s: [0.95, 0.85, 1.15] });
@@ -1234,15 +1235,15 @@
         const stand = [[-0.43, 0.55, 0], [-0.33, 0.585, 0], [-0.14, 0.575, 0], [0.06, 0.55, 0], [0.22, 0.555, 0], [0.36, 0.59, 0]], seat = [[-0.3, 0.09, 0], [-0.265, 0.18, 0], [-0.17, 0.32, 0], [-0.05, 0.45, 0], [0.05, 0.56, 0], [0.13, 0.665, 0]];
         const spine = stand.map((p, k) => { const q = v3(p, seat[k], s); q.y += bob * (k < 3 ? 1 : -0.7) + 0.003 * br * (k > 2 ? 1 : 0); return q; });
         trunk(smoothPts(spine, 14), UP);
-        const nb = v3([0.13, 0.5, 0], [-0.01, 0.47, 0], s), hb = v3([0.46, 0.81, 0], [0.185, 0.905, 0], s); hb.y += -bob * 0.8 + 0.004 * br - 0.05 * run; hb.x += 0.04 * run;
-        const nm = v3([0.305, 0.62, 0], [0.085, 0.68, 0], s), np = smoothPts([nb, nm, hb], 13); neck(np, UP); mane();
+        const nb = v3([0.13, 0.5, 0], [-0.02, 0.45, 0], s), hb = v3([0.47, 0.735, 0], [0.185, 0.815, 0], s); hb.y += -bob * 0.8 + 0.004 * br - 0.05 * run; hb.x += 0.04 * run;
+        const nm = v3([0.3, 0.59, 0], [0.07, 0.62, 0], s), np = smoothPts([nb, nm, hb], 13); neck(np, UP); mane();
         const nd = V(0, 0, 0).subVectors(np[7], np[5]).normalize(); collar.position.copy(np[6]); collar.quaternion.setFromUnitVectors(Y, nd);
 
         /* the head: ahead on the road; at rest at the reader, now and then up at the walker */
         const beat = (T0 * 0.13) % 1, show = bone.visible && !going, upAt = show ? 0 : awe ? 1 : smooth(0.55, 0.6, beat) * (1 - smooth(0.8, 0.85, beat)), k = Math.min(1, dt * 7), side = W.x < D.x ? 1 : -1;
         const toWalker = Math.atan2(depth, (W.x - D.x) || 0.01) - D.yaw, yawTo = clamp(Math.atan2(Math.sin(toWalker), Math.cos(toWalker)), -1.35, 1.35);
         D.look += (s * mix(-0.5 + 0.25 * Math.sin(T0 * 0.31), yawTo, upAt) - D.look) * k; D.up += (s * upAt * 0.42 - D.up) * k; D.tilt += (s * (awe ? 0.34 * side : 0.1 * Math.sin(T0 * 0.23)) - D.tilt) * k;
-        head.position.copy(hb).add(V(0.045, 0.02, 0)); head.rotation.set(D.tilt, D.look, D.up - 0.1 * (1 - s) - 0.02 * br * s, 'YXZ');
+        head.position.copy(hb).add(V(0.045, mix(0.02, -0.008, s), 0)); head.rotation.set(D.tilt, D.look, D.up - 0.1 * (1 - s) - 0.02 * br * s, 'YXZ');
         tongue.visible = !bone.visible; jaw.rotation.z = -(bone.visible ? 0.2 : awe ? 0.08 : 0.3 + 0.05 * br); ears.forEach((e, n) => { e.rotation.x = (n ? 1 : -1) * 0.16 - 0.3 * run + 0.02 * br; });
 
         /* legs: the diagonal pairs go together */
